@@ -39,11 +39,9 @@ export class EditCensureReasonsComponent implements OnInit {
 
     this.activatedRoute.params.subscribe(async params => {
       const targetInstance = params['instance'] as string;
-      let availableReasons = await toPromise(this.api.getUsedReasons([
-        this.authManager.currentInstanceSnapshot.name,
-      ]));
+      let availableReasons = await toPromise(this.api.getUsedReasons());
       if (availableReasons === null) {
-        this.messageService.createWarning(`Couldn't get list of reasons you've used previously, autocompletion won't work.`);
+        this.messageService.createWarning(`Couldn't get list of reasons that were used previously, autocompletion won't work.`);
         availableReasons = [];
       }
       this.availableReasons = availableReasons;
