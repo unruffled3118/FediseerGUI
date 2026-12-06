@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {DatabaseService} from "../../../services/database.service";
 import {TitleService} from "../../../services/title.service";
 import {FormControl, FormGroup, Validators} from "@angular/forms";
@@ -67,6 +68,8 @@ export class SynchronizeMastodonComponent implements OnInit {
   public instanceToStringCallback: OriginalToStringCallback<MastodonBlocklistItem> = instance => instance.domain;
   public loadingPreviewMastodonToFediseer: boolean = true;
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private readonly database: DatabaseService,
     private readonly titleService: TitleService,
@@ -104,7 +107,7 @@ export class SynchronizeMastodonComponent implements OnInit {
       censuresMode: this.syncSettings.censuresMode,
     });
 
-    this.form.valueChanges.subscribe(changes => {
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(changes => {
       // this is done as an assignment to a new object because typescript won't let you compile if you miss any
       this.database.mastodonSynchronizationSettings = {
         oauthClientId: this.syncSettings.oauthClientId,
@@ -180,6 +183,33 @@ export class SynchronizeMastodonComponent implements OnInit {
     }
   }
 
+  private addInstancesToBlocklist(
+    responses: Promise<unknown>[],
+    myInstance: string,
+    token: string,
+    items: NormalizedInstanceDetailResponse[],
+    severity: MastodonBlocklistSeverity,
+  ): void {
+    if (severity === MastodonBlocklistSeverity.Nothing) {
+      return;
+    }
+
+    for (const item of items) {
+      const reasons = [
+        ...item.censureReasons,
+        ...item.hesitationReasons,
+      ].join(', ');
+      responses.push(toPromise(this.mastodonApi.addInstanceToBlocklist(myInstance, token, item.domain, {
+        // Mastodon keeps the media rejection separate from the severity, so "RejectMedia" is a
+        // "noop" block with reject_media turned on.
+        severity: severity,
+        reject_media: severity === MastodonBlocklistSeverity.RejectMedia,
+        private_comment: reasons,
+        public_comment: this.form.controls.reasonsPublic.value ? reasons : undefined,
+      })));
+    }
+  }
+
   public async synchronize(filterFormResult: FilterFormResult): Promise<void> {
     if (this.purgeMode === null) {
       this.messageService.createError('There was an error with submitting the form.');
@@ -223,41 +253,25 @@ export class SynchronizeMastodonComponent implements OnInit {
     }
 
     const token = this.syncSettings.oauthToken!;
-    const responses: Promise<any>[] = [];
+    const responses: Promise<unknown>[] = [];
 
     for (const item of instancesToRemove) {
       responses.push(toPromise(this.mastodonApi.deleteFromBlocklist(myInstance, token, item.id)));
     }
-    for (const item of censuredInstances) {
-      const severity = this.form.controls.censuresMode.value ?? MastodonBlocklistSeverity.Suspend;
-      if (severity === MastodonBlocklistSeverity.Nothing) {
-        break;
-      }
-      const reasons = [
-        ...item.censureReasons,
-        ...item.hesitationReasons,
-      ].join(', ');
-      responses.push(toPromise(this.mastodonApi.addInstanceToBlocklist(myInstance, token, item.domain, {
-        severity: severity,
-        private_comment: reasons,
-        public_comment: this.form.controls.reasonsPublic.value ? reasons : undefined,
-      })));
-    }
-    for (const item of hesitatedInstances) {
-      const severity = this.form.controls.hesitationsMode.value ?? MastodonBlocklistSeverity.Silence;
-      if (severity === MastodonBlocklistSeverity.Nothing) {
-        break;
-      }
-      const reasons = [
-        ...item.censureReasons,
-        ...item.hesitationReasons,
-      ].join(', ');
-      responses.push(toPromise(this.mastodonApi.addInstanceToBlocklist(myInstance, token, item.domain, {
-        severity: severity,
-        private_comment: reasons,
-        public_comment: this.form.controls.reasonsPublic.value ? reasons : undefined,
-      })));
-    }
+    this.addInstancesToBlocklist(
+      responses,
+      myInstance,
+      token,
+      censuredInstances,
+      this.form.controls.censuresMode.value ?? MastodonBlocklistSeverity.Suspend,
+    );
+    this.addInstancesToBlocklist(
+      responses,
+      myInstance,
+      token,
+      hesitatedInstances,
+      this.form.controls.hesitationsMode.value ?? MastodonBlocklistSeverity.Silence,
+    );
 
     try {
       await Promise.all(responses);
