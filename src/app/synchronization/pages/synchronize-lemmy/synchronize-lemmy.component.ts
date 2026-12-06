@@ -21,6 +21,7 @@ import {LemmySynchronizationSettings} from "../../../types/lemmy-synchronization
 import {NewToStringCallback} from "../../components/blocklist-diff/blocklist-diff.component";
 import {SuccessResponse} from "../../../response/success.response";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
+import {mapWithConcurrency} from "../../../shared/helper/concurrency";
 
 @Component({
   selector: 'app-synchronize',
@@ -238,12 +239,11 @@ export class SynchronizeLemmyComponent implements OnInit {
       instance => !this.myCensuredInstances.includes(instance),
     );
 
-    const promises: Promise<ApiResponse<SuccessResponse>>[] = [];
-    for (const instance of instances) {
-      promises.push(toPromise(this.fediseerApi.censureInstance(instance, null)));
-    }
-
-    const responses = await Promise.all(promises);
+    const responses = await mapWithConcurrency(
+      instances,
+      5,
+      instance => toPromise(this.fediseerApi.censureInstance(instance, null)),
+    );
     if (this.apiResponseHelper.handleErrors(responses)) {
       this.loading = false;
       return;

@@ -36,7 +36,7 @@ export class CensuredInstancesComponent implements OnInit {
   public currentPage = 1;
   public pages: number[] = [];
   public loading: boolean = true;
-  public allSafelistedInstances: InstanceDetailResponse[] = [];
+  public allSafelistedDomains: string[] = [];
 
   public filterForm = new FormGroup({
     instances: new FormControl<string[]>(environment.defaultCensuresListInstanceFilter),
@@ -76,12 +76,12 @@ export class CensuredInstancesComponent implements OnInit {
       this.censuredByMe = response.successResponse!.instances.map(instance => instance.domain);
     }
 
-    const allSafelistedInstancesResponse = await toPromise(this.cachedApi.getAllSafelistedInstances());
-    if (this.apiResponseHelper.handleErrors([allSafelistedInstancesResponse])) {
+    try {
+      this.allSafelistedDomains = await toPromise(this.cachedApi.getAllSafelistedDomains());
+    } catch {
       this.loading = false;
       return;
     }
-    this.allSafelistedInstances = allSafelistedInstancesResponse.successResponse!.instances;
 
     const storedFilters = this.database.censureListFilters;
     if (!storedFilters.instances.length) {
@@ -164,9 +164,9 @@ export class CensuredInstancesComponent implements OnInit {
       sourceInstances = environment.defaultCensuresListInstanceFilter;
     }
     if (sourceInstances.indexOf(this.filterInstanceSpecialValueAll) > -1) {
-      sourceInstances = this.allSafelistedInstances.map(instance => instance.domain);
+      sourceInstances = this.allSafelistedDomains;
     } else {
-      const allInstancesString = this.allSafelistedInstances.map(instance => instance.domain);
+      const allInstancesString = this.allSafelistedDomains;
       sourceInstances = sourceInstances.filter(instance => allInstancesString.indexOf(instance) > -1);
       if (this.filterForm.controls.includeEndorsed.value) {
         const endorsedResponse = await toPromise(this.cachedApi.getEndorsementsByInstances(sourceInstances));

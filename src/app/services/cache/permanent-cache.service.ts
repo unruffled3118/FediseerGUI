@@ -11,6 +11,12 @@ interface PartialItem<T> {
 })
 export class PermanentCacheService implements Cache {
   private readonly prefix = 'app_cache';
+  private readonly versionKey = 'app_cache_version';
+  private readonly version = 2;
+
+  constructor() {
+    this.ensureVersion();
+  }
 
   getItem<T>(key: string): CacheItem<T> {
     const empty: CacheItem<T> = {
@@ -28,7 +34,13 @@ export class PermanentCacheService implements Cache {
       return empty;
     }
 
-    const partialItem: PartialItem<T> = JSON.parse(stored);
+    let partialItem: PartialItem<T>;
+    try {
+      partialItem = JSON.parse(stored);
+    } catch {
+      this.removeByKey(key);
+      return empty;
+    }
 
     const item: CacheItem<T> = {
       key: key,
@@ -37,11 +49,7 @@ export class PermanentCacheService implements Cache {
       expiresAt: partialItem.date ? new Date(partialItem.date) : undefined,
     };
 
-    if (!item.expiresAt) {
-      return item;
-    }
-
-    if ((new Date().getTime()) > item.expiresAt.getTime()) {
+    if (item.expiresAt && Date.now() > item.expiresAt.getTime()) {
       this.remove(item);
       return empty;
     }
@@ -54,20 +62,32 @@ export class PermanentCacheService implements Cache {
       return;
     }
 
-    localStorage.setItem(this.getKey(item.key), JSON.stringify({
+    const key = this.getKey(item.key);
+    const payload = JSON.stringify({
       date: item.expiresAt ? item.expiresAt.toISOString() : undefined,
       value: item.value,
-    }));
+    });
+
+    if (this.trySet(key, payload)) {
+      return;
+    }
+
+    // Storage is full. Drop expired entries, then retry once, then give up on caching
+    // rather than fail the request that triggered the write.
+    this.sweepExpired();
+    if (this.trySet(key, payload)) {
+      return;
+    }
+
+    this.clear();
+    this.trySet(key, payload);
   }
 
   public remove(item: CacheItem<any>): void {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    this.removeByKey(item.key)
+    this.removeByKey(item.key);
   }
 
-  public removeByKey(key: string) {
+  public removeByKey(key: string): void {
     if (typeof localStorage === 'undefined') {
       return;
     }
@@ -78,8 +98,10 @@ export class PermanentCacheService implements Cache {
     if (typeof localStorage === 'undefined') {
       return;
     }
-    for (const key of Object.keys(localStorage).filter(key => key.startsWith(`${this.prefix}.`))) {
-      localStorage.removeItem(key);
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(`${this.prefix}.`)) {
+        localStorage.removeItem(key);
+      }
     }
   }
 
@@ -102,6 +124,53 @@ export class PermanentCacheService implements Cache {
     }
 
     return result;
+  }
+
+  public sweepExpired(): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    for (const key of this.getKeysByPrefix('')) {
+      const stored = localStorage.getItem(this.getKey(key));
+      if (stored === null) {
+        continue;
+      }
+
+      try {
+        const item: PartialItem<unknown> = JSON.parse(stored);
+        if (item.date && Date.now() > new Date(item.date).getTime()) {
+          this.removeByKey(key);
+        }
+      } catch {
+        this.removeByKey(key);
+      }
+    }
+  }
+
+  private ensureVersion(): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    try {
+      if (localStorage.getItem(this.versionKey) === String(this.version)) {
+        return;
+      }
+      this.clear();
+      localStorage.setItem(this.versionKey, String(this.version));
+    } catch {
+      // Storage may be disabled. Nothing to migrate in that case.
+    }
+  }
+
+  private trySet(key: string, payload: string): boolean {
+    try {
+      localStorage.setItem(key, payload);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private getKey(key: string): string {

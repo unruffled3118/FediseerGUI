@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {ApiResponse, FediseerApiService} from "./fediseer-api.service";
 import {RuntimeCacheService} from "./cache/runtime-cache.service";
-import {map, Observable, of, Subscription, tap} from "rxjs";
+import {finalize, map, Observable, of, shareReplay, tap} from "rxjs";
 import {InstanceDetailResponse} from "../response/instance-detail.response";
 import {int} from "../types/number";
 import {PermanentCacheService} from "./cache/permanent-cache.service";
@@ -22,10 +22,18 @@ export interface CacheConfiguration {
   ttl?: int;
 }
 
+/**
+ * Cache keys are built from data identity only. The TTL lives in the value, never in the key,
+ * so calling the same data with a different TTL does not create a second copy.
+ * Sections are separated with a tilde and domain lists use a pipe, which cannot appear in a domain.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class CachedFediseerApiService {
+  private readonly inFlight = new Map<string, Observable<unknown>>();
+  private readonly reasonsRefreshes = new Set<string>();
+
   constructor(
     private readonly api: FediseerApiService,
     private readonly runtimeCache: RuntimeCacheService,
@@ -34,393 +42,387 @@ export class CachedFediseerApiService {
   ) {
   }
 
+  public sweepCaches(): void {
+    this.runtimeCache.sweepExpired();
+    this.permanentCache.sweepExpired();
+  }
+
   public getCurrentInstanceInfo(apiKey: string | null = null, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceDetailResponse>> {
     if (apiKey !== null) {
       // Login probes carry a key that is not stored yet. Never put it into a cache key.
       return this.api.getCurrentInstanceInfo(apiKey);
     }
 
-    cacheConfig.type ??= CacheType.Permanent;
     cacheConfig.ttl ??= 300;
 
-    const cacheKey = `api.current_instance.${cacheConfig.ttl}.${this.authManager.currentInstanceSnapshot.name}`;
-
-    const item = this.getCacheItem<InstanceDetailResponse>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getCurrentInstanceInfo(apiKey).pipe(
-      tap (this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('current_instance', this.authManager.currentInstanceSnapshot.name),
+      cacheConfig,
+      () => this.api.getCurrentInstanceInfo(),
     );
   }
 
   public getInstanceInfo(instance: string, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceDetailResponse>> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 60;
+    cacheConfig.ttl ??= 300;
 
-    const cacheKey = `api.instance_info.${cacheConfig.ttl}.${instance}`;
-
-    const item = this.getCacheItem<InstanceDetailResponse>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getInstanceInfo(instance).pipe(
-      tap (this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('instance_info', instance),
+      cacheConfig,
+      () => this.api.getInstanceInfo(instance),
     );
   }
 
   public getCensuresByInstances(instances: string[], page: int = 1, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 60;
+    cacheConfig.ttl ??= 120;
 
-    const cacheKey = `api.censures_by_instances${cacheConfig.ttl}.${instances.join('_')}.${page}`;
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getCensuresByInstances(instances, page).pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('censures_by_instances', this.domainsKey(instances), page),
+      cacheConfig,
+      () => this.api.getCensuresByInstances(instances, page),
     );
   }
 
   public getAllCensuresByInstances(instances: string[], cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 60;
+    cacheConfig.ttl ??= 120;
 
-    const cacheKey = `api.censures_by_instances${cacheConfig.ttl}.${instances.join('_')}`;
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getAllCensuresByInstances(instances).pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('censures_by_instances', this.domainsKey(instances), 'all'),
+      cacheConfig,
+      () => this.api.getAllCensuresByInstances(instances),
     );
   }
 
   public getSafelistedInstances(filter: SafelistFilter = {}, page: int = 1, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 120;
+    cacheConfig.ttl ??= 300;
 
-    const cacheKey = `api.safelist${cacheConfig.ttl}.${JSON.stringify(filter)}.${page}`;
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getSafelistedInstances(filter, page).pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('safelist', this.filterKey(filter), page),
+      cacheConfig,
+      () => this.api.getSafelistedInstances(filter, page),
     );
   }
 
   public getAllSafelistedInstances(safelistFilter: SafelistFilter = {}, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 120;
+    cacheConfig.ttl ??= 300;
 
-    const cacheKey = `api.safelist${cacheConfig.ttl}.${JSON.stringify(safelistFilter)}`;
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getAllSafelistedInstances(safelistFilter).pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('safelist', this.filterKey(safelistFilter), 'all'),
+      cacheConfig,
+      () => this.api.getAllSafelistedInstances(safelistFilter),
     );
   }
 
   public getAllSafelistedDomains(cacheConfig: CacheConfiguration = {}): Observable<string[]> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 3600;
+    cacheConfig.ttl ??= 3_600;
 
-    const cacheKey = `api.safelisted_domains${cacheConfig.ttl}`;
-    const item = this.getCacheItem<string[]>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return of(item.value!);
-    }
+    return this.cachedValue(
+      this.key('safelist_domains'),
+      cacheConfig,
+      () => this.api.getAllSafelistedDomains().pipe(
+        map (response => {
+          if (!response.success) {
+            throw new Error(response.errorResponse?.message ?? 'Failed loading the list of domains');
+          }
 
-    return this.api.getAllSafelistedDomains().pipe(
-      map (response => {
-        if (!response.success) {
-          throw new Error(response.errorResponse?.message ?? 'Failed loading the list of domains');
-        }
-
-        return response.successResponse!.domains;
-      }),
-      tap (domains => {
-        item.value = domains;
-        if (cacheConfig.ttl! >= 0) {
-          item.expiresAt = new Date(new Date().getTime() + (cacheConfig.ttl! * 1_000));
-        }
-        this.saveCacheItem(item, cacheConfig);
-      }),
+          return response.successResponse!.domains;
+        }),
+      ),
     );
   }
 
   public clearSafelistCache(): void {
-    this.runtimeCache.clearByPrefix('api.safelist');
-    this.permanentCache.clearByPrefix('api.safelist');
+    this.clearByPrefix('api~safelist');
+    this.clearByPrefix('api~tags');
   }
 
   public clearCensuresByInstanceCache(instance: string): void {
-    this.clearCachesByPrefix('api.censures_by_instances', instance);
+    this.clearInstanceKeys('api~censures_by_instances', instance);
+    this.clearByPrefix('api~reasons');
   }
 
   public clearHesitationsByInstanceCache(instance: string): void {
-    this.clearCachesByPrefix('api.hesitations_by_instances', instance);
-  }
-
-  private clearCachesByPrefix(prefix: string, instance: string): void {
-    const caches: Cache[] = [this.runtimeCache, this.permanentCache];
-    for (const cache of caches) {
-      for (const key of cache.getKeysByPrefix(prefix)) {
-        if (key.includes(instance)) {
-          cache.removeByKey(key);
-        }
-      }
-    }
+    this.clearInstanceKeys('api~hesitations_by_instances', instance);
   }
 
   public getHesitationsByInstances(instances: string[], page: int = 1, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 60;
+    cacheConfig.ttl ??= 120;
 
-    const cacheKey = `api.hesitations_by_instances${cacheConfig.ttl}.${instances.join('_')}.${page}`;
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getHesitationsByInstances(instances, page).pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('hesitations_by_instances', this.domainsKey(instances), page),
+      cacheConfig,
+      () => this.api.getHesitationsByInstances(instances, page),
     );
   }
 
   public getAllHesitationsByInstances(instances: string[], cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 60;
+    cacheConfig.ttl ??= 120;
 
-    const cacheKey = `api.hesitations_by_instances${cacheConfig.ttl}.${instances.join('_')}`;
-
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getAllHesitationsByInstances(instances).pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('hesitations_by_instances', this.domainsKey(instances), 'all'),
+      cacheConfig,
+      () => this.api.getAllHesitationsByInstances(instances),
     );
   }
 
   public getEndorsementsForInstance(instance: string, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 180;
+    cacheConfig.ttl ??= 300;
 
-    const cacheKey = `api.endorsements_for_instance${cacheConfig.ttl}.${instance}`;
-
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getEndorsementsForInstance(instance).pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('endorsements_for_instance', instance),
+      cacheConfig,
+      () => this.api.getEndorsementsForInstance(instance),
     );
   }
 
   public getEndorsementsByInstances(instances: string[], cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 60;
+    cacheConfig.ttl ??= 300;
 
-    const cacheKey = `api.endorsements_by_instances${cacheConfig.ttl}.${instances.join('_')}`;
-
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getEndorsementsByInstances(instances).pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('endorsements_by_instances', this.domainsKey(instances)),
+      cacheConfig,
+      () => this.api.getEndorsementsByInstances(instances),
     );
   }
 
   public getGuaranteesByInstance(instance: string, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    cacheConfig.type ??= CacheType.Permanent;
     cacheConfig.ttl ??= 300;
 
-    const cacheKey = `api.guarantees_by_instances${cacheConfig.ttl}.${instance}`;
-
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getGuaranteesByInstance(instance).pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('guarantees', instance),
+      cacheConfig,
+      () => this.api.getGuaranteesByInstance(instance),
     );
   }
 
   public getUsedEndorsementReasons(cacheConfig: CacheConfiguration = {}): Observable<string[] | null> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 300;
+    cacheConfig.ttl ??= 3_600;
 
-    const cacheKey = `api.endorsement_reasons${cacheConfig.ttl}`;
-
-    const item = this.getCacheItem<string[] | null>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return of(item.value!);
-    }
-
-    return this.api.getUsedEndorsementReasons().pipe(
-      tap(result => {
-        item.value = result;
-        if (item.value === null) {
-          return;
-        }
-        if (cacheConfig.ttl! >= 0) {
-          item.expiresAt = new Date(new Date().getTime() + (cacheConfig.ttl! * 1_000));
-        }
-        this.saveCacheItem(item, cacheConfig);
-      }),
+    return this.cachedValue(
+      this.key('used_endorsement_reasons', this.authManager.currentInstanceSnapshot.name),
+      cacheConfig,
+      () => this.api.getUsedEndorsementReasons(),
     );
   }
 
   public getUsedReasons(instances: string[] = [], cacheConfig: CacheConfiguration = {}): Observable<string[] | null> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 300;
+    cacheConfig.ttl ??= 86_400;
 
-    const permanentCacheConfig: CacheConfiguration = {
-      type: CacheType.Permanent,
-      clear: cacheConfig.clear,
-    };
+    const domains = this.domainsKey(instances) || 'all';
+    const key = this.key('reasons', domains);
+    const permanentKey = this.key('reasons_forever', domains);
+    const permanentConfig: CacheConfiguration = {type: CacheType.Permanent, ttl: 0};
 
-    const cacheKey = `api.reasons${cacheConfig.ttl}.${instances.join('_')}`;
-    const permanentCacheKey = `api.reasons.forever.${instances.join('_')}`;
-
-    const expirableCacheItem = this.getCacheItem<string[] | null>(cacheKey, cacheConfig)!;
-    const permanentCacheItem = this.getCacheItem<string[] | null>(permanentCacheKey, permanentCacheConfig)!;
-
-    if (expirableCacheItem.isHit && !cacheConfig.clear) {
-      return of(expirableCacheItem.value!);
+    const expirable = this.getCacheItem<string[] | null>(key, cacheConfig);
+    if (expirable.isHit && !cacheConfig.clear) {
+      return of(expirable.value!);
     }
 
-    const apiResponseHandler = (callback?: () => void) => (reasons: string[] | null) => {
-      if (reasons === null) {
-        return;
-      }
-
-      expirableCacheItem.value = reasons;
-      permanentCacheItem.value = reasons;
-
-      if (cacheConfig.ttl! >= 0) {
-        expirableCacheItem.expiresAt = new Date(new Date().getTime() + (cacheConfig.ttl! * 1_000));
-      }
-
-      this.saveCacheItem(expirableCacheItem, cacheConfig);
-      this.saveCacheItem(permanentCacheItem, permanentCacheConfig);
-
-      if (callback) {
-        callback();
-      }
+    const permanent = this.getCacheItem<string[] | null>(permanentKey, permanentConfig);
+    if (permanent.isHit && !cacheConfig.clear) {
+      this.refreshReasons(key, permanentKey, instances, cacheConfig);
+      return of(permanent.value!);
     }
 
-    if (permanentCacheItem.isHit && !cacheConfig.clear) {
-      return of(permanentCacheItem.value!)
-        .pipe(
-          tap (() => {
-            let sub: Subscription;
-            sub = this.api.getUsedReasons(instances).subscribe(apiResponseHandler(() => sub.unsubscribe()));
-          }),
-        )
+    const inflightKey = `${cacheConfig.type}:${key}`;
+    const existing = this.inFlight.get(inflightKey) as Observable<string[] | null> | undefined;
+    if (existing !== undefined) {
+      return existing;
     }
 
-    return this.api.getUsedReasons(instances).pipe(
-      tap(apiResponseHandler()),
+    const observable = this.api.getUsedReasons(instances).pipe(
+      tap (reasons => {
+        if (reasons === null) {
+          return;
+        }
+        this.saveReasons(key, permanentKey, reasons, cacheConfig, permanentConfig);
+      }),
+      finalize(() => this.inFlight.delete(inflightKey)),
+      shareReplay({bufferSize: 1, refCount: false}),
     );
+    this.inFlight.set(inflightKey, observable);
+
+    return observable;
   }
 
   public getAvailableTags(cacheConfig: CacheConfiguration = {}): Observable<string[]> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 300;
+    cacheConfig.ttl ??= 86_400;
 
-    const cacheKey = `api.tags${cacheConfig.ttl}`;
-
-    const item = this.getCacheItem<string[] | null>(cacheKey, cacheConfig)!;
-
-    if (item.isHit && !cacheConfig.clear) {
-      return of(item.value!);
-    }
-
-    return this.getAllSafelistedInstances()
-      .pipe(
+    return this.cachedValue(
+      this.key('tags'),
+      cacheConfig,
+      () => this.api.getAllSafelistedInstances().pipe(
         map (response => {
           if (!response.success) {
-            return [];
+            throw new Error(response.errorResponse?.message ?? 'Failed loading instance tags');
           }
 
-          return response.successResponse!.instances.flatMap(instance => instance.tags)
-            .filter((value, index, array) => array.indexOf(value) === index);
+          return [...new Set(response.successResponse!.instances.flatMap(instance => instance.tags))];
         }),
-        tap (result => {
-          item.value = result;
-          if (cacheConfig.ttl! >= 0) {
-            item.expiresAt = new Date(new Date().getTime() + (cacheConfig.ttl! * 1_000));
-          }
-          this.saveCacheItem(item, cacheConfig);
-        }),
-      )
+      ),
+    );
   }
 
   public getFediseerConfig(cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<FediseerConfigResponse>> {
-    cacheConfig.type ??= CacheType.Permanent;
-    cacheConfig.ttl ??= 60;
+    cacheConfig.ttl ??= 3_600;
 
-    const cacheKey = `api.fediseer_config${cacheConfig.ttl}`;
-    const item = this.getCacheItem<FediseerConfigResponse>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getFediseerConfig().pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('config'),
+      cacheConfig,
+      () => this.api.getFediseerConfig(),
     );
   }
 
   public getCensuresForInstance(instance: string, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    cacheConfig.type ??= CacheType.Permanent;
     cacheConfig.ttl ??= 300;
 
-    const cacheKey = `api.censures_for_instance${cacheConfig.ttl}.${instance}`;
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getCensuresForInstance(instance).pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('censures_for_instance', instance),
+      cacheConfig,
+      () => this.api.getCensuresForInstance(instance),
     );
   }
 
   public getHesitationsForInstance(instance: string, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    cacheConfig.type ??= CacheType.Permanent;
     cacheConfig.ttl ??= 300;
 
-    const cacheKey = `api.hesitations_for_instance${cacheConfig.ttl}.${instance}`;
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
-    if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
-    }
-
-    return this.api.getHesitationsForInstance(instance).pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.cached(
+      this.key('hesitations_for_instance', instance),
+      cacheConfig,
+      () => this.api.getHesitationsForInstance(instance),
     );
   }
 
   public clearCache(): void {
     this.runtimeCache.clear();
     this.permanentCache.clear();
+    this.inFlight.clear();
+    this.reasonsRefreshes.clear();
+  }
+
+  private cached<T>(
+    key: string,
+    cacheConfig: CacheConfiguration,
+    request: () => Observable<ApiResponse<T>>,
+  ): Observable<ApiResponse<T>> {
+    const item = this.getCacheItem<T>(key, cacheConfig);
+    if (item.isHit && !cacheConfig.clear) {
+      return this.getSuccessResponse(item);
+    }
+
+    const inflightKey = `${cacheConfig.type}:${key}`;
+    const existing = this.inFlight.get(inflightKey) as Observable<ApiResponse<T>> | undefined;
+    if (existing !== undefined) {
+      return existing;
+    }
+
+    const observable = request().pipe(
+      tap (this.storeResponse(item, cacheConfig)),
+      finalize(() => this.inFlight.delete(inflightKey)),
+      shareReplay({bufferSize: 1, refCount: false}),
+    );
+    this.inFlight.set(inflightKey, observable);
+
+    return observable;
+  }
+
+  private cachedValue<T>(
+    key: string,
+    cacheConfig: CacheConfiguration,
+    request: () => Observable<T>,
+  ): Observable<T> {
+    const item = this.getCacheItem<T>(key, cacheConfig);
+    if (item.isHit && !cacheConfig.clear) {
+      return of(item.value!);
+    }
+
+    const inflightKey = `${cacheConfig.type}:${key}`;
+    const existing = this.inFlight.get(inflightKey) as Observable<T> | undefined;
+    if (existing !== undefined) {
+      return existing;
+    }
+
+    const observable = request().pipe(
+      tap (value => {
+        item.value = value;
+        if (cacheConfig.ttl! >= 0) {
+          item.expiresAt = new Date(Date.now() + (cacheConfig.ttl! * 1_000));
+        }
+        this.saveCacheItem(item, cacheConfig);
+      }),
+      finalize(() => this.inFlight.delete(inflightKey)),
+      shareReplay({bufferSize: 1, refCount: false}),
+    );
+    this.inFlight.set(inflightKey, observable);
+
+    return observable;
+  }
+
+  private refreshReasons(key: string, permanentKey: string, instances: string[], cacheConfig: CacheConfiguration): void {
+    if (this.reasonsRefreshes.has(key)) {
+      return;
+    }
+    this.reasonsRefreshes.add(key);
+
+    this.api.getUsedReasons(instances).pipe(
+      finalize(() => this.reasonsRefreshes.delete(key)),
+    ).subscribe({
+      next: reasons => {
+        if (reasons === null) {
+          return;
+        }
+        this.saveReasons(key, permanentKey, reasons, cacheConfig, {type: CacheType.Permanent, ttl: 0});
+      },
+      error: () => {},
+    });
+  }
+
+  private saveReasons(key: string, permanentKey: string, reasons: string[], cacheConfig: CacheConfiguration, permanentConfig: CacheConfiguration): void {
+    const expirable = this.getCacheItem<string[] | null>(key, cacheConfig);
+    expirable.value = reasons;
+    if (cacheConfig.ttl! >= 0) {
+      expirable.expiresAt = new Date(Date.now() + (cacheConfig.ttl! * 1_000));
+    }
+    this.saveCacheItem(expirable, cacheConfig);
+
+    const permanent = this.getCacheItem<string[] | null>(permanentKey, permanentConfig);
+    permanent.value = reasons;
+    this.saveCacheItem(permanent, permanentConfig);
+  }
+
+  private clearByPrefix(prefix: string): void {
+    for (const cache of [this.runtimeCache, this.permanentCache]) {
+      for (const key of cache.getKeysByPrefix(prefix)) {
+        cache.removeByKey(key);
+      }
+    }
+  }
+
+  private clearInstanceKeys(prefix: string, instance: string): void {
+    const normalized = instance.toLowerCase();
+    for (const cache of [this.runtimeCache, this.permanentCache]) {
+      for (const key of cache.getKeysByPrefix(prefix)) {
+        const domains = key.split('~')[2]?.split('|') ?? [];
+        if (domains.includes(normalized)) {
+          cache.removeByKey(key);
+        }
+      }
+    }
+  }
+
+  private key(...parts: (string | number)[]): string {
+    return ['api', ...parts.map(String)].join('~');
+  }
+
+  private domainsKey(instances: string[]): string {
+    return [...new Set(instances.map(instance => instance.toLowerCase()))].sort().join('|');
+  }
+
+  private filterKey(filter: SafelistFilter): string {
+    return JSON.stringify({
+      tags: [...(filter.tags ?? [])].map(tag => tag.toLowerCase()).sort(),
+      minimumEndorsements: filter.minimumEndorsements ?? 0,
+      minimumGuarantors: filter.minimumGuarantors ?? 1,
+    });
   }
 
   private storeResponse<T>(item: CacheItem<T>, cache: CacheConfiguration): ((response: ApiResponse<T>) => void) {
@@ -431,10 +433,10 @@ export class CachedFediseerApiService {
 
       item.value = response.successResponse;
       if (cache.ttl! >= 0) {
-        item.expiresAt = new Date(new Date().getTime() + (cache.ttl! * 1_000));
+        item.expiresAt = new Date(Date.now() + (cache.ttl! * 1_000));
       }
       this.saveCacheItem(item, cache);
-    }
+    };
   }
 
   private getSuccessResponse<T>(item: CacheItem<T>): Observable<ApiResponse<T>> {
@@ -445,16 +447,12 @@ export class CachedFediseerApiService {
     });
   }
 
-  private getCacheItem<T>(name: string, config: CacheConfiguration): CacheItem<T> | null {
+  private getCacheItem<T>(name: string, config: CacheConfiguration): CacheItem<T> {
     config.type ??= CacheType.Runtime;
     config.clear ??= false;
     config.ttl ??= 60;
 
     const cache = this.getCache(config.type);
-
-    if (cache === null) {
-      return null;
-    }
 
     let cacheItem = cache.getItem<T>(name);
     if (cacheItem.isHit && config.clear) {
@@ -465,29 +463,14 @@ export class CachedFediseerApiService {
     return cacheItem;
   }
 
-  private saveCacheItem(cacheItem: CacheItem<any>, config: CacheConfiguration): void {
+  private saveCacheItem(cacheItem: CacheItem<unknown>, config: CacheConfiguration): void {
     config.ttl ??= 60;
     config.type ??= CacheType.Runtime;
 
-    const cache = this.getCache(config.type);
-    if (cache === null) {
-      throw new Error("Failed getting cache handler, invalid type");
-    }
-
-    cache.save(cacheItem);
+    this.getCache(config.type).save(cacheItem);
   }
 
-  private getCache(type: CacheType): Cache | null {
-    let cache: Cache | null = null;
-    switch (type) {
-      case CacheType.Runtime:
-        cache = this.runtimeCache;
-        break;
-      case CacheType.Permanent:
-        cache = this.permanentCache;
-        break;
-    }
-
-    return cache;
+  private getCache(type: CacheType): Cache {
+    return type === CacheType.Permanent ? this.permanentCache : this.runtimeCache;
   }
 }

@@ -102,9 +102,12 @@ export class SafelistedInstancesComponent implements OnInit {
       this.maxPage = Math.max(...this.pages);
 
       this.loading = false;
-
-      this.availableTags = await toPromise(this.cachedApi.getAvailableTags());
       this.loadingFilters = false;
+      // Tags are expensive to build. Load them in the background so the filter form is usable now.
+      this.cachedApi.getAvailableTags().subscribe({
+        next: tags => this.availableTags = tags,
+        error: () => {},
+      });
     });
   }
 

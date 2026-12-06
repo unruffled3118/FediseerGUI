@@ -49,7 +49,7 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
   public loadingSafelistedInstances = false;
   public loadingReasons = false;
 
-  public safelistedInstancesList: InstanceDetailResponse[] | null = null;
+  public safelistedDomains: string[] | null = null;
   public availableReasons: string[] | null = null;
 
   public myInstance: string = this.authManager.currentInstanceSnapshot.name;
@@ -169,7 +169,7 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
         return;
       }
 
-      this.loadCustomInstancesSelect(mode);
+      this.loadCustomInstancesSelect();
       this._modeChanged.next(mode);
     });
     this.form.controls.purgeBlocklist.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(purge => {
@@ -188,7 +188,7 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
     });
 
     if (this.form.controls.mode.value) {
-      this.loadCustomInstancesSelect(this.form.controls.mode.value);
+      this.loadCustomInstancesSelect();
       this._modeChanged.next(this.form.controls.mode.value);
     }
     if (this.form.controls.purgeBlocklist.value !== null) {
@@ -208,20 +208,14 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
     });
   }
 
-  private async loadCustomInstancesSelect(mode: SynchronizationMode) {
-    if (this.safelistedInstancesList === null) {
+  private async loadCustomInstancesSelect() {
+    if (this.safelistedDomains === null) {
       this.loadingSafelistedInstances = true;
-      const responses = await Promise.all([
-        toPromise(this.cachedApi.getAllSafelistedInstances()),
-        toPromise(this.cachedApi.getEndorsementsByInstances([this.authManager.currentInstanceSnapshot.name])),
-        toPromise(this.cachedApi.getGuaranteesByInstance(this.authManager.currentInstanceSnapshot.name)),
-      ]);
-
-      if (this.apiResponseHelper.handleErrors(responses)) {
-        return;
+      try {
+        this.safelistedDomains = await toPromise(this.cachedApi.getAllSafelistedDomains());
+      } catch {
+        this.safelistedDomains = [];
       }
-
-      this.safelistedInstancesList = responses[0].successResponse!.instances;
       this.loadingSafelistedInstances = false;
     }
   }

@@ -76,6 +76,7 @@ export class AppComponent implements OnInit {
   }
 
   public async ngOnInit(): Promise<void> {
+    this.cachedApi.sweepCaches();
     this.titleService.titleChanged.subscribe(title => this.title = title);
 
     this.availableLanguages = this.transloco.getAvailableLangs().map(value => typeof value === 'string' ? value : value.id);

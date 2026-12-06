@@ -18,8 +18,8 @@
     <app-loader *ngIf="loadingSafelistedInstances else safelistedInstancesSelect" />
     <ng-template #safelistedInstancesSelect>
       <label for="inputCustomInstances">Custom instances</label>
-      <select formControlName="customInstances" id="inputCustomInstances" *ngIf="safelistedInstancesList" tom-select multiple [maxItems]="null">
-        <option *ngFor="let option of safelistedInstancesList" [value]="option.domain">{{option.domain}}</option>
+      <select formControlName="customInstances" id="inputCustomInstances" *ngIf="safelistedDomains" tom-select multiple [maxItems]="null">
+        <option *ngFor="let domain of safelistedDomains" [value]="domain">{{domain}}</option>
       </select>
     </ng-template>
   </div>
@@ -66,7 +66,7 @@
     <app-loader *ngIf="loadingSafelistedInstances else instancesSelect" />
     <ng-template #instancesSelect>
       <select formControlName="ignoreInstanceList" tom-select multiple [create]="true" [maxItems]="null">
-        <option *ngFor="let option of safelistedInstancesList" [value]="option.domain">{{option.domain}}</option>
+        <option *ngFor="let domain of safelistedDomains" [value]="domain">{{domain}}</option>
       </select>
     </ng-template>
   </div>

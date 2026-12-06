@@ -22,6 +22,7 @@ import {SynchronizationMode} from "../../../types/synchronization-mode";
 import {NewToStringCallback, OriginalToStringCallback} from "../../components/blocklist-diff/blocklist-diff.component";
 import {NormalizedInstanceDetailResponse} from "../../../response/normalized-instance-detail.response";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
+import {mapWithConcurrency} from "../../../shared/helper/concurrency";
 import {ApiResponseHelperService} from "../../../services/api-response-helper.service";
 import {ApiResponse, FediseerApiService} from "../../../services/fediseer-api.service";
 import {SuccessResponse} from "../../../response/success.response";
@@ -221,7 +222,7 @@ export class SynchronizeMastodonComponent implements OnInit {
   }
 
   private addInstancesToBlocklist(
-    responses: Promise<unknown>[],
+    tasks: Array<() => Promise<unknown>>,
     myInstance: string,
     token: string,
     items: NormalizedInstanceDetailResponse[],
@@ -236,7 +237,7 @@ export class SynchronizeMastodonComponent implements OnInit {
         ...item.censureReasons,
         ...item.hesitationReasons,
       ].join(', ');
-      responses.push(toPromise(this.mastodonApi.addInstanceToBlocklist(myInstance, token, item.domain, {
+      tasks.push(() => toPromise(this.mastodonApi.addInstanceToBlocklist(myInstance, token, item.domain, {
         // Mastodon keeps the media rejection separate from the severity, so "RejectMedia" is a
         // "noop" block with reject_media turned on.
         severity: severity,
@@ -290,20 +291,20 @@ export class SynchronizeMastodonComponent implements OnInit {
     }
 
     const token = this.syncSettings.oauthToken!;
-    const responses: Promise<unknown>[] = [];
+    const tasks: Array<() => Promise<unknown>> = [];
 
     for (const item of instancesToRemove) {
-      responses.push(toPromise(this.mastodonApi.deleteFromBlocklist(myInstance, token, item.id)));
+      tasks.push(() => toPromise(this.mastodonApi.deleteFromBlocklist(myInstance, token, item.id)));
     }
     this.addInstancesToBlocklist(
-      responses,
+      tasks,
       myInstance,
       token,
       censuredInstances,
       this.form.controls.censuresMode.value ?? MastodonBlocklistSeverity.Suspend,
     );
     this.addInstancesToBlocklist(
-      responses,
+      tasks,
       myInstance,
       token,
       hesitatedInstances,
@@ -311,7 +312,7 @@ export class SynchronizeMastodonComponent implements OnInit {
     );
 
     try {
-      await Promise.all(responses);
+      await mapWithConcurrency(tasks, 5, task => task());
       this.messageService.createSuccess('The blocklist was successfully updated.');
     } catch (e) {
       this.messageService.createError('Failed to update the blocklist.')

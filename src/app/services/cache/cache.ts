@@ -13,4 +13,5 @@ export interface Cache {
   clear(): void;
   clearByPrefix(prefix: string): void;
   getKeysByPrefix(prefix: string): string[];
+  sweepExpired(): void;
 }

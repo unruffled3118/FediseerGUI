@@ -10,7 +10,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {int} from "../../../types/number";
 import {range} from "../../../shared/helper/range";
 import {FormControl, FormGroup} from "@angular/forms";
-import {map} from "rxjs";
+import {catchError, map, of} from "rxjs";
 import {TranslatorService} from "../../../services/translator.service";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
@@ -61,14 +61,8 @@ export class ActionLogComponent implements OnInit {
     this.titleService.title = this.translator.get('app.action_log');
 
     Promise.all([
-      toPromise(this.cachedApi.getAllSafelistedInstances().pipe(
-        map (response => {
-          if (this.apiResponseHelper.handleErrors([response])) {
-            return [];
-          }
-
-          return response.successResponse!.instances.map(instance => instance.domain);
-        }),
+      toPromise(this.cachedApi.getAllSafelistedDomains().pipe(
+        catchError(() => of([])),
       )),
       toPromise(this.api.getCensuredInstances().pipe(
         map (response => {

@@ -22,7 +22,8 @@ export class RuntimeCacheService implements Cache {
       return item;
     }
 
-    if ((new Date().getTime()) > item.expiresAt.getTime()) {
+    if (Date.now() > item.expiresAt.getTime()) {
+      delete this.cache[key];
       return empty;
     }
 
@@ -58,5 +59,15 @@ export class RuntimeCacheService implements Cache {
 
   public getKeysByPrefix(prefix: string): string[] {
     return Object.keys(this.cache).filter(key => key.startsWith(prefix));
+  }
+
+  public sweepExpired(): void {
+    const now = Date.now();
+    for (const key of Object.keys(this.cache)) {
+      const expiresAt = this.cache[key].expiresAt;
+      if (expiresAt && now > expiresAt.getTime()) {
+        delete this.cache[key];
+      }
+    }
   }
 }

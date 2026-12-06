@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {HttpClient, HttpErrorResponse} from "@angular/common/http";
 import {InstanceDetailResponse} from "../response/instance-detail.response";
 import {environment} from "../../environments/environment";
-import {catchError, EMPTY, expand, forkJoin, map, Observable, of, reduce, switchMap, tap} from "rxjs";
+import {catchError, forkJoin, map, Observable, of, switchMap} from "rxjs";
 import {AuthenticationManagerService} from "./authentication-manager.service";
 import {ErrorResponse} from "../response/error.response";
 import {InstanceListResponse} from "../response/instance-list.response";
@@ -12,12 +12,11 @@ import {NormalizedInstanceDetailResponse} from "../response/normalized-instance-
 import {EditableInstanceData} from "../types/editable-instance-data";
 import {ChangedResponse} from "../response/changed.response";
 import {ActionLogResponse} from "../response/action-log.response";
-import {RuntimeCacheService} from "./cache/runtime-cache.service";
-import {int} from "../types/number";
 import {ResetApiKeyResponse} from "../response/reset-api-key.response";
 import {PrivateMessageProxy} from "../types/private-message-proxy";
 import {SolicitationInstanceDetailResponse} from "../response/solicitation-instance-detail.response";
 import {ActionLogFilter} from "../types/action-log.filter";
+import {int} from "../types/number";
 import {SafelistFilter} from "../types/safelist-filter";
 import {FediseerConfigResponse} from "../response/fediseer-config.response";
 import {SafelistedDomainsResponse} from "../response/safelisted-domains.response";
@@ -47,7 +46,6 @@ export class FediseerApiService {
   constructor(
     private readonly httpClient: HttpClient,
     private readonly authManager: AuthenticationManagerService,
-    private readonly runtimeCache: RuntimeCacheService,
   ) {
   }
 
@@ -119,10 +117,10 @@ export class FediseerApiService {
     return this.sendRequest(HttpMethod.Delete, `guarantees/${instance}`);
   }
 
-  public getCensuresByInstances(instances: string[], page: int = 1): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
+  public getCensuresByInstances(instances: string[], page: int = 1, limit: int = this.defaultPerPage): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
     const body: {[key: string]: string} = {
       page: String(page),
-      limit: String(this.defaultPerPage),
+      limit: String(limit),
     };
     return this.sendRequest(
       HttpMethod.Get,
@@ -132,33 +130,7 @@ export class FediseerApiService {
   }
 
   public getAllCensuresByInstances(instances: string[]): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    const sendRequest = (page: int): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> => this.getCensuresByInstances(instances, page);
-
-    let currentPage = 1;
-
-    return sendRequest(currentPage).pipe(
-      expand (response => {
-        if (!response.success) {
-          return EMPTY;
-        }
-        if (!response.successResponse!.instances.length) {
-          return EMPTY;
-        }
-        if (response.successResponse!.instances.length < this.defaultPerPage) {
-          return EMPTY;
-        }
-
-        return sendRequest(++currentPage);
-      }),
-      reduce((acc, value) => {
-        if (!value.success || !acc.success) {
-          return acc;
-        }
-        acc.successResponse!.instances = [...acc.successResponse!.instances, ...value.successResponse!.instances];
-
-        return acc;
-      }),
-    );
+    return this.fetchAllPages(page => this.getCensuresByInstances(instances, page, this.maxPerPage), this.maxPerPage);
   }
 
   public getCensuresForInstance(instance: string): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
@@ -189,10 +161,10 @@ export class FediseerApiService {
     return this.sendRequest(HttpMethod.Patch, `censures/${instance}`, body);
   }
 
-  public getHesitationsByInstances(instances: string[], page: int = 1): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
+  public getHesitationsByInstances(instances: string[], page: int = 1, limit: int = this.defaultPerPage): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
     const body: {[key: string]: string} = {
       page: String(page),
-      limit: String(this.defaultPerPage),
+      limit: String(limit),
     };
     return this.sendRequest(
       HttpMethod.Get,
@@ -202,33 +174,7 @@ export class FediseerApiService {
   }
 
   public getAllHesitationsByInstances(instances: string[]): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    const sendRequest = (page: int): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> => this.getHesitationsByInstances(instances, page);
-
-    let currentPage = 1;
-
-    return sendRequest(currentPage).pipe(
-      expand (response => {
-        if (!response.success) {
-          return EMPTY;
-        }
-        if (!response.successResponse!.instances.length) {
-          return EMPTY;
-        }
-        if (response.successResponse!.instances.length < this.defaultPerPage) {
-          return EMPTY;
-        }
-
-        return sendRequest(++currentPage);
-      }),
-      reduce((acc, value) => {
-        if (!value.success || !acc.success) {
-          return acc;
-        }
-        acc.successResponse!.instances = [...acc.successResponse!.instances, ...value.successResponse!.instances];
-
-        return acc;
-      }),
-    );
+    return this.fetchAllPages(page => this.getHesitationsByInstances(instances, page, this.maxPerPage), this.maxPerPage);
   }
 
   public getHesitationsForInstance(instance: string): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
@@ -259,13 +205,13 @@ export class FediseerApiService {
     return this.sendRequest(HttpMethod.Patch, `hesitations/${instance}`, body);
   }
 
-  public getSafelistedInstances(filter: SafelistFilter = {}, page: int = 1): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
+  public getSafelistedInstances(filter: SafelistFilter = {}, page: int = 1, limit: int = this.defaultPerPage): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
     return this.sendRequest(
       HttpMethod.Get,
       `whitelist`,
       {
         page: String(page),
-        limit: String(this.defaultPerPage),
+        limit: String(limit),
         ...this.getSafelistFilterParams(filter),
       },
     );
@@ -285,58 +231,94 @@ export class FediseerApiService {
   }
 
   public getAllSafelistedDomains(filter: SafelistFilter = {}): Observable<ApiResponse<SafelistedDomainsResponse>> {
-    const sendRequest = (page: int): Observable<ApiResponse<SafelistedDomainsResponse>> => this.getSafelistedDomains(filter, page);
+    return this.fetchAllDomainPages(page => this.getSafelistedDomains(filter, page));
+  }
 
-    let currentPage = 1;
+  public getAllSafelistedInstances(filter: SafelistFilter = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
+    return this.fetchAllPages(page => this.getSafelistedInstances(filter, page, this.maxPerPage), this.maxPerPage);
+  }
 
-    return sendRequest(currentPage).pipe(
-      expand (response => {
-        if (!response.success) {
-          return EMPTY;
+  private fetchAllPages<T>(
+    fetchPage: (page: int) => Observable<ApiResponse<InstanceListResponse<T>>>,
+    pageSize: int,
+  ): Observable<ApiResponse<InstanceListResponse<T>>> {
+    return fetchPage(1).pipe(
+      switchMap(first => {
+        if (!first.success) {
+          return of(first);
         }
-        if (response.successResponse!.domains.length < this.maxPerPage) {
-          return EMPTY;
+
+        const firstPage = first.successResponse!;
+        const total = firstPage.total ?? 0;
+        if (firstPage.instances.length < pageSize) {
+          return of(first);
         }
 
-        return sendRequest(++currentPage);
-      }),
-      reduce((acc, value) => {
-        if (!value.success || !acc.success) {
-          return acc;
+        const pageCount = Math.min(Math.max(1, Math.ceil(total / pageSize)), 100);
+        if (pageCount <= 1) {
+          return of(first);
         }
-        acc.successResponse!.domains = [...acc.successResponse!.domains, ...value.successResponse!.domains];
 
-        return acc;
+        const pages = Array.from({length: pageCount - 1}, (_, index) => index + 2);
+
+        return forkJoin(pages.map(page => fetchPage(page))).pipe(
+          map (responses => {
+            const instances = [...firstPage.instances];
+            for (const response of responses) {
+              if (response.success) {
+                instances.push(...response.successResponse!.instances);
+              }
+            }
+
+            return {
+              success: true,
+              successResponse: {instances, total},
+              statusCode: first.statusCode,
+            };
+          }),
+        );
       }),
     );
   }
 
-  public getAllSafelistedInstances(filter: SafelistFilter = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    const sendRequest = (page: int): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> => this.getSafelistedInstances(filter, page);
-
-    let currentPage = 1;
-
-    return sendRequest(currentPage).pipe(
-      expand (response => {
-        if (!response.success) {
-          return EMPTY;
-        }
-        if (!response.successResponse!.instances.length) {
-          return EMPTY;
-        }
-        if (response.successResponse!.instances.length < this.defaultPerPage) {
-          return EMPTY;
+  private fetchAllDomainPages(
+    fetchPage: (page: int) => Observable<ApiResponse<SafelistedDomainsResponse>>,
+  ): Observable<ApiResponse<SafelistedDomainsResponse>> {
+    return fetchPage(1).pipe(
+      switchMap(first => {
+        if (!first.success) {
+          return of(first);
         }
 
-        return sendRequest(++currentPage);
-      }),
-      reduce((acc, value) => {
-        if (!value.success || !acc.success) {
-          return acc;
+        const firstPage = first.successResponse!;
+        const total = firstPage.total ?? 0;
+        if (firstPage.domains.length < this.maxPerPage) {
+          return of(first);
         }
-        acc.successResponse!.instances = [...acc.successResponse!.instances, ...value.successResponse!.instances];
 
-        return acc;
+        const pageCount = Math.min(Math.max(1, Math.ceil(total / this.maxPerPage)), 100);
+        if (pageCount <= 1) {
+          return of(first);
+        }
+
+        const pages = Array.from({length: pageCount - 1}, (_, index) => index + 2);
+
+        return forkJoin(pages.map(page => fetchPage(page))).pipe(
+          map (responses => {
+            const domains = [...firstPage.domains];
+            for (const response of responses) {
+              if (response.success) {
+                domains.push(...response.successResponse!.domains);
+              }
+            }
+
+            return {
+              success: true,
+              successResponse: {domains, total},
+              statusCode: first.statusCode,
+            };
+          }),
+        );
       }),
     );
   }
@@ -361,29 +343,63 @@ export class FediseerApiService {
   }
 
   public getCensuredInstances(): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    return this.getAllSafelistedInstances().pipe(
+    return this.getAllSafelistedDomains().pipe(
       switchMap(response => {
         if (!response.success) {
-          return of({
-            success: response.success,
+          return of<ApiResponse<InstanceListResponse<InstanceDetailResponse>>>({
+            success: false,
             errorResponse: response.errorResponse,
-            successResponse: response.successResponse,
             statusCode: response.statusCode,
           });
         }
 
-        const instances = response.successResponse!.instances.map(instance => instance.domain);
-        return this.getAllCensuresByInstances(instances);
+        // Reasons autocomplete does not need every instance. Sampling keeps the request bounded.
+        const domains = response.successResponse!.domains.slice(0, 300);
+        if (domains.length === 0) {
+          return of<ApiResponse<InstanceListResponse<InstanceDetailResponse>>>({
+            success: true,
+            successResponse: {instances: [], total: 0},
+            statusCode: 200,
+          });
+        }
+
+        const chunks: string[][] = [];
+        for (let index = 0; index < domains.length; index += this.maxPerPage) {
+          chunks.push(domains.slice(index, index + this.maxPerPage));
+        }
+
+        return forkJoin(chunks.map(chunk => this.getAllCensuresByInstances(chunk))).pipe(
+          map ((responses): ApiResponse<InstanceListResponse<InstanceDetailResponse>> => {
+            const instances: InstanceDetailResponse[] = [];
+            let failure: ApiResponse<InstanceListResponse<InstanceDetailResponse>> | null = null;
+            for (const current of responses) {
+              if (!current.success) {
+                failure = current;
+                continue;
+              }
+              instances.push(...current.successResponse!.instances);
+            }
+
+            if (failure !== null) {
+              return {
+                success: false,
+                errorResponse: failure.errorResponse,
+                statusCode: failure.statusCode,
+              };
+            }
+
+            return {
+              success: true,
+              successResponse: {instances, total: instances.length},
+              statusCode: 200,
+            };
+          }),
+        );
       }),
     );
   }
 
   public getUsedReasons(instances: string[] = []): Observable<string[] | null> {
-    const cacheItem = this.runtimeCache.getItem<string[]>(`used_reasons_${instances.join(',')}`);
-    if (cacheItem.isHit) {
-      return of(cacheItem.value!);
-    }
-
     const result = instances.length > 0 ? this.getAllCensuresByInstances(instances) : this.getCensuredInstances();
 
     return result.pipe(
@@ -392,57 +408,36 @@ export class FediseerApiService {
           return null;
         }
 
-        const instances = response.successResponse!.instances
-          .map(instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance));
-
-        let reasons: string[] = [];
-
-        for (const instance of instances) {
-          reasons = [...reasons, ...instance.unmergedCensureReasons];
+        const reasons = new Set<string>();
+        for (const instance of response.successResponse!.instances) {
+          const normalized = NormalizedInstanceDetailResponse.fromInstanceDetail(instance);
+          for (const reason of normalized.unmergedCensureReasons) {
+            reasons.add(reason);
+          }
         }
 
-        return [...new Set(reasons)];
+        return [...reasons];
       }),
-      tap (reasons => {
-        if (reasons === null) {
-          return;
-        }
-        cacheItem.value = reasons;
-        this.runtimeCache.save(cacheItem);
-      })
     );
   }
 
   public getUsedEndorsementReasons(): Observable<string[] | null> {
-    const cacheItem = this.runtimeCache.getItem<string[]>(`used_endorsement_reasons`);
-    if (cacheItem.isHit) {
-      return of(cacheItem.value!);
-    }
-
     return this.getEndorsementsByInstances([this.authManager.currentInstanceSnapshot.name]).pipe(
       map (response => {
         if (!response.success) {
           return null;
         }
 
-        const instances = response.successResponse!.instances
-          .map(instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance));
-
-        let reasons: string[] = [];
-
-        for (const instance of instances) {
-          reasons = [...reasons, ...instance.unmergedEndorsementReasons];
+        const reasons = new Set<string>();
+        for (const instance of response.successResponse!.instances) {
+          const normalized = NormalizedInstanceDetailResponse.fromInstanceDetail(instance);
+          for (const reason of normalized.unmergedEndorsementReasons) {
+            reasons.add(reason);
+          }
         }
 
-        return [...new Set(reasons)];
+        return [...reasons];
       }),
-      tap (reasons => {
-        if (reasons === null) {
-          return;
-        }
-        cacheItem.value = reasons;
-        this.runtimeCache.save(cacheItem);
-      })
     );
   }
 

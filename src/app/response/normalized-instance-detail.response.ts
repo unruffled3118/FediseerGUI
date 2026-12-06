@@ -74,27 +74,23 @@ export class NormalizedInstanceDetailResponse {
   }
 
   private static getReasons(source: string[]): [string[], string[]] {
-    let allReasons: string[] = [];
+    const allReasons: string[] = [];
     for (const reasonCsv of source) {
-      const reasons = reasonCsv.split(',').map(reason => reason.trim().toLowerCase());
-      allReasons = [...allReasons, ...reasons];
-    }
-
-    const reasonCounts: { [reason: string]: int } = {};
-    for (const reason of allReasons) {
-      reasonCounts[reason] ??= 0;
-      ++reasonCounts[reason];
-    }
-    const unmerged = [...allReasons];
-    allReasons = [];
-    for (const reason of Object.keys(reasonCounts)) {
-      if (reasonCounts[reason] > 1) {
-        allReasons.push(`${reason} (${reasonCounts[reason]}x)`);
-      } else {
-        allReasons.push(reason);
+      for (const reason of reasonCsv.split(',')) {
+        allReasons.push(reason.trim().toLowerCase());
       }
     }
 
-    return [allReasons, unmerged];
+    const reasonCounts = new Map<string, number>();
+    for (const reason of allReasons) {
+      reasonCounts.set(reason, (reasonCounts.get(reason) ?? 0) + 1);
+    }
+
+    const merged: string[] = [];
+    for (const [reason, count] of reasonCounts) {
+      merged.push(count > 1 ? `${reason} (${count}x)` : reason);
+    }
+
+    return [merged, allReasons];
   }
 }

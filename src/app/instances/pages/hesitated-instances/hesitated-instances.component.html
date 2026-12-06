@@ -13,7 +13,7 @@
                 <label for="inputFilterInstances">Include instances hesitated on by</label>
                 <select id="inputFilterInstances" tom-select [maxItems]="null" multiple formControlName="instances">
                   <option [value]="filterInstanceSpecialValueAll">All safelisted instances</option>
-                  <option *ngFor="let option of allSafelistedInstances" [value]="option.domain">{{option.domain}}</option>
+                  <option *ngFor="let option of allSafelistedDomains" [value]="option">{{option}}</option>
                 </select>
               </div>
             </div>

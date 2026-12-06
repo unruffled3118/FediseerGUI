@@ -11,6 +11,7 @@ import {ApiResponseHelperService} from "../../../services/api-response-helper.se
 import {NormalizedInstanceDetailResponse} from "../../../response/normalized-instance-detail.response";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 import {ListVisibility} from "../../../types/list-visibility";
+import {forkJoin, switchMap} from "rxjs";
 import {InstanceMoveEvent} from "../../../shared/components/instance-move-to-list/instance-move-to-list.component";
 
 @Component({
@@ -51,82 +52,91 @@ export class InstanceDetailComponent implements OnInit {
   ) {
   }
 
-  public async ngOnInit(): Promise<void> {
-    this.activatedRoute.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(async params => {
-      this.loading = true;
+  public ngOnInit(): void {
+    this.activatedRoute.params.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      switchMap(params => {
+        this.loading = true;
 
-      this.censuresReceived = [];
-      this.censuresGiven = [];
-      this.endorsementsReceived = [];
-      this.endorsementsGiven = [];
-      this.guaranteesGiven = [];
-      this.detail = null;
+        this.censuresReceived = [];
+        this.censuresGiven = [];
+        this.endorsementsReceived = [];
+        this.endorsementsGiven = [];
+        this.guaranteesGiven = [];
+        this.detail = null;
 
-      const instanceDomain = <string>params['instance'];
-      this.titleService.title = `${instanceDomain} | Instance detail`;
+        const instanceDomain = <string>params['instance'];
+        this.titleService.title = `${instanceDomain} | Instance detail`;
 
-      const responses = await Promise.all([
-        toPromise(this.api.getCensuresForInstance(instanceDomain)),
-        toPromise(this.cachedApi.getAllCensuresByInstances([instanceDomain])),
-        toPromise(this.cachedApi.getEndorsementsForInstance(instanceDomain)),
-        toPromise(this.cachedApi.getEndorsementsByInstances([instanceDomain])),
-        toPromise(this.cachedApi.getGuaranteesByInstance(instanceDomain)),
-        toPromise(this.cachedApi.getInstanceInfo(instanceDomain)),
-        toPromise(this.api.getHesitationsForInstance(instanceDomain)),
-        toPromise(this.cachedApi.getAllHesitationsByInstances([instanceDomain])),
-      ]);
-      const manuallyHandleableResponse = [
-        responses[1],
-        responses[3],
-        responses[7],
-      ];
-      const autoHandleResponse = [
-        responses[0],
-        responses[2],
-        responses[4],
-        responses[5],
-        responses[6],
-      ];
-      this.apiResponseHelper.handleErrors(autoHandleResponse, MessageType.Warning);
+        return forkJoin([
+          this.cachedApi.getCensuresForInstance(instanceDomain),
+          this.cachedApi.getAllCensuresByInstances([instanceDomain]),
+          this.cachedApi.getEndorsementsForInstance(instanceDomain),
+          this.cachedApi.getEndorsementsByInstances([instanceDomain]),
+          this.cachedApi.getGuaranteesByInstance(instanceDomain),
+          this.cachedApi.getInstanceInfo(instanceDomain),
+          this.cachedApi.getHesitationsForInstance(instanceDomain),
+          this.cachedApi.getAllHesitationsByInstances([instanceDomain]),
+        ]);
+      }),
+    ).subscribe({
+      next: responses => {
+        const manuallyHandleableResponse = [
+          responses[1],
+          responses[3],
+          responses[7],
+        ];
+        const autoHandleResponse = [
+          responses[0],
+          responses[2],
+          responses[4],
+          responses[5],
+          responses[6],
+        ];
+        this.apiResponseHelper.handleErrors(autoHandleResponse, MessageType.Warning);
 
-      for (const response of manuallyHandleableResponse) {
-        if (response.success || response.statusCode === 403) {
-          continue;
+        for (const response of manuallyHandleableResponse) {
+          if (response.success || response.statusCode === 403) {
+            continue;
+          }
+          this.apiResponseHelper.handleErrors([response]);
         }
-        this.apiResponseHelper.handleErrors([response]);
-      }
 
-      this.censuresReceived = responses[0].successResponse?.instances.map(
-        instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
-      ) ?? null;
-      this.censuresGiven = responses[1].successResponse?.instances.map(
-        instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
-      ) ?? null;
-      this.endorsementsReceived = responses[2].successResponse?.instances.map(
-        instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
-      ) ?? null;
-      this.endorsementsGiven = responses[3].successResponse?.instances.map(
-        instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
-      ) ?? null;
-      this.guaranteesGiven = responses[4].successResponse?.instances ?? null;
-      this.detail = responses[5].successResponse ?? null;
-      this.myInstance = !this.authManager.currentInstanceSnapshot.anonymous && this.detail?.domain === this.authManager.currentInstanceSnapshot.name;
-      this.myInstanceName = this.authManager.currentInstanceSnapshot.anonymous ? null : this.authManager.currentInstanceSnapshot.name;
-      this.hesitationsReceived = responses[6].successResponse!.instances.map(
-        instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
-      );
-      this.hesitationsGiven = responses[7].successResponse?.instances.map(
-        instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
-      ) ?? null;
+        this.censuresReceived = responses[0].successResponse?.instances.map(
+          instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
+        ) ?? null;
+        this.censuresGiven = responses[1].successResponse?.instances.map(
+          instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
+        ) ?? null;
+        this.endorsementsReceived = responses[2].successResponse?.instances.map(
+          instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
+        ) ?? null;
+        this.endorsementsGiven = responses[3].successResponse?.instances.map(
+          instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
+        ) ?? null;
+        this.guaranteesGiven = responses[4].successResponse?.instances ?? null;
+        this.detail = responses[5].successResponse ?? null;
+        this.myInstance = !this.authManager.currentInstanceSnapshot.anonymous && this.detail?.domain === this.authManager.currentInstanceSnapshot.name;
+        this.myInstanceName = this.authManager.currentInstanceSnapshot.anonymous ? null : this.authManager.currentInstanceSnapshot.name;
+        this.hesitationsReceived = responses[6].successResponse!.instances.map(
+          instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
+        );
+        this.hesitationsGiven = responses[7].successResponse?.instances.map(
+          instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
+        ) ?? null;
 
-      if (this.myInstanceName) {
-        this.myInstanceHasGivenCensure = this.censuresReceived !== null
-          && this.censuresReceived.filter(detail => detail.domain === this.myInstanceName).length > 0;
-        this.myInstanceHasGivenHesitation = this.hesitationsReceived !== null
-          && this.hesitationsReceived.filter(detail => detail.domain === this.myInstanceName).length > 0;
-      }
+        if (this.myInstanceName) {
+          this.myInstanceHasGivenCensure = this.censuresReceived !== null
+            && this.censuresReceived.filter(detail => detail.domain === this.myInstanceName).length > 0;
+          this.myInstanceHasGivenHesitation = this.hesitationsReceived !== null
+            && this.hesitationsReceived.filter(detail => detail.domain === this.myInstanceName).length > 0;
+        }
 
-      this.loading = false;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+      },
     });
   }
 
