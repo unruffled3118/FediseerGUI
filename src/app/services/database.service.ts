@@ -10,11 +10,17 @@ import {MastodonSynchronizationSettings} from "../types/mastodon-synchronization
 import {MastodonBlocklistSeverity} from "../response/mastodon-blocklist.response";
 import {BehaviorSubject, Observable} from "rxjs";
 
+/**
+ * Secrets (API keys and the Mastodon token) live in sessionStorage so they are gone when the
+ * browser session ends. localStorage keeps only non-secret preferences and account names.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class DatabaseService {
   private readonly storedInstanceKey = 'instance';
+  private readonly accountKeysKey = 'account_keys';
+  private readonly mastodonTokenKey = 'mastodon_oauth_token';
   private readonly lemmySynchronizationSettingsKey = 'sync_settings_lemmy';
   private readonly mastodonSynchronizationSettingsKey = 'sync_settings_mstdn';
   private readonly censureListFiltersKey = 'censure_list_filters';
@@ -24,7 +30,12 @@ export class DatabaseService {
   // The Lemmy password is kept in memory only. It must not survive a reload or a tab session.
   private lemmyPasswordValue: string | null = null;
 
-  private readonly _availableAccountsObservable = new BehaviorSubject<Instance[]>(this.availableAccounts);
+  private readonly _availableAccountsObservable: BehaviorSubject<Instance[]>;
+
+  constructor() {
+    this.migrateLegacyStorage();
+    this._availableAccountsObservable = new BehaviorSubject<Instance[]>(this.availableAccounts);
+  }
 
   public get availableAccountsObservable(): Observable<Instance[]> {
     return this._availableAccountsObservable;
@@ -32,35 +43,56 @@ export class DatabaseService {
 
   public get availableAccounts(): Instance[] {
     const stored = this.parseStored<unknown>(this.availableAccountsKey);
-    if (stored === null) {
-      const currentInstance = this.getStoredInstance();
-      if (currentInstance === null || currentInstance.anonymous) {
-        return [];
+    const keys = this.getSessionAccountKeys();
+    const names = Array.isArray(stored)
+      ? stored.filter((name): name is string => typeof name === 'string' && isValidDomain(name))
+      : [];
+
+    const accounts: Instance[] = [];
+    for (const name of names) {
+      const apiKey = keys[name];
+      if (typeof apiKey === 'string' && apiKey.length > 0) {
+        accounts.push(new AuthenticatedInstance(name, apiKey));
       }
-      this.availableAccounts = [currentInstance];
-      return [currentInstance];
-    }
-    if (!Array.isArray(stored)) {
-      this.removeStoredValue(this.availableAccountsKey);
-      return [];
     }
 
-    return stored
-      .map(candidate => this.parseInstance(candidate))
-      .filter((instance): instance is Instance => instance !== null && !instance.anonymous);
+    if (accounts.length === 0) {
+      const currentInstance = this.getStoredInstance();
+      if (currentInstance !== null && !currentInstance.anonymous) {
+        this.availableAccounts = [currentInstance];
+        return [currentInstance];
+      }
+    }
+
+    return accounts;
   }
 
   public set availableAccounts(instances: Instance[]) {
-    if (typeof localStorage === 'undefined') {
-      return;
+    const names: string[] = [];
+    const keys: {[domain: string]: string} = {};
+    for (const instance of instances) {
+      if (instance.anonymous || !isValidDomain(instance.name)) {
+        continue;
+      }
+      if (typeof instance.apiKey !== 'string' || instance.apiKey.length === 0) {
+        continue;
+      }
+      if (!names.includes(instance.name)) {
+        names.push(instance.name);
+      }
+      keys[instance.name] = instance.apiKey;
     }
-    localStorage.setItem(this.availableAccountsKey, JSON.stringify(instances));
-    this._availableAccountsObservable?.next(instances);
+
+    this.storeValue(this.availableAccountsKey, names);
+    this.storeSession(this.accountKeysKey, keys);
+    this._availableAccountsObservable?.next(
+      instances.filter(instance => !instance.anonymous && names.includes(instance.name)),
+    );
   }
 
   public addAvailableAccount(instance: Instance): void {
     const availableAccounts = this.availableAccounts;
-    if (availableAccounts.map(instance => instance.name).includes(instance.name)) {
+    if (availableAccounts.map(account => account.name).includes(instance.name)) {
       return;
     }
     availableAccounts.push(instance);
@@ -68,16 +100,14 @@ export class DatabaseService {
   }
 
   public removeAvailableAccount(instance: Instance | string): void {
-    if (typeof instance !== 'string') {
-      instance = instance.name;
-    }
-    this.availableAccounts = this.availableAccounts.filter(storedAccount => storedAccount.name !== instance);
+    const name = typeof instance === 'string' ? instance : instance.name;
+    this.availableAccounts = this.availableAccounts.filter(account => account.name !== name);
   }
 
   public getStoredInstance(): Instance | null {
-    const parsed = this.parseInstance(this.parseStored<unknown>(this.storedInstanceKey));
+    const parsed = this.parseInstance(this.parseSession<unknown>(this.storedInstanceKey));
     if (parsed === null) {
-      this.removeStoredValue(this.storedInstanceKey);
+      this.removeSession(this.storedInstanceKey);
       return null;
     }
 
@@ -93,18 +123,15 @@ export class DatabaseService {
   }
 
   public setStoredInstance(instance: Instance): void {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    localStorage.setItem(this.storedInstanceKey, JSON.stringify(instance));
+    this.storeSession(this.storedInstanceKey, instance);
   }
 
   public removeStoredInstance(): void {
-    this.removeStoredValue(this.storedInstanceKey);
+    this.removeSession(this.storedInstanceKey);
   }
 
   public get mastodonSynchronizationSettings(): MastodonSynchronizationSettings {
-    return this.parseStoredObject<MastodonSynchronizationSettings>(this.mastodonSynchronizationSettingsKey, {
+    const settings = this.parseStoredObject<MastodonSynchronizationSettings>(this.mastodonSynchronizationSettingsKey, {
       purge: false,
       mode: SynchronizationMode.Own,
       customInstances: [],
@@ -117,10 +144,26 @@ export class DatabaseService {
       censuresMode: MastodonBlocklistSeverity.Suspend,
       hesitationsMode: MastodonBlocklistSeverity.Silence,
     });
+
+    if (settings.oauthToken) {
+      // Migrate a token that older versions persisted.
+      this.storeSession(this.mastodonTokenKey, settings.oauthToken);
+      settings.oauthToken = undefined;
+      this.storeValue(this.mastodonSynchronizationSettingsKey, this.withoutMastodonSecrets(settings));
+    }
+
+    settings.oauthToken = this.parseSession<string>(this.mastodonTokenKey) ?? undefined;
+
+    return settings;
   }
 
   public set mastodonSynchronizationSettings(settings: MastodonSynchronizationSettings) {
-    this.storeValue(this.mastodonSynchronizationSettingsKey, settings);
+    this.storeValue(this.mastodonSynchronizationSettingsKey, this.withoutMastodonSecrets(settings));
+    if (settings.oauthToken) {
+      this.storeSession(this.mastodonTokenKey, settings.oauthToken);
+    } else {
+      this.removeSession(this.mastodonTokenKey);
+    }
   }
 
   public get lemmySynchronizationSettings(): LemmySynchronizationSettings {
@@ -177,6 +220,56 @@ export class DatabaseService {
     localStorage.setItem(this.storedLanguageKey, language);
   }
 
+  private migrateLegacyStorage(): void {
+    if (typeof localStorage === 'undefined' || typeof sessionStorage === 'undefined') {
+      return;
+    }
+
+    const legacyInstance = localStorage.getItem(this.storedInstanceKey);
+    if (legacyInstance !== null) {
+      if (sessionStorage.getItem(this.storedInstanceKey) === null) {
+        sessionStorage.setItem(this.storedInstanceKey, legacyInstance);
+      }
+      localStorage.removeItem(this.storedInstanceKey);
+    }
+
+    const legacyAccounts = this.parseStored<unknown>(this.availableAccountsKey);
+    if (!Array.isArray(legacyAccounts) || legacyAccounts.every(entry => typeof entry === 'string')) {
+      return;
+    }
+
+    const names: string[] = [];
+    const keys = this.getSessionAccountKeys();
+    for (const entry of legacyAccounts) {
+      if (entry === null || typeof entry !== 'object') {
+        continue;
+      }
+
+      const candidate = entry as {name?: unknown, apiKey?: unknown, anonymous?: unknown};
+      if (candidate.anonymous === true) {
+        continue;
+      }
+      if (typeof candidate.name !== 'string' || !isValidDomain(candidate.name)) {
+        continue;
+      }
+      if (!names.includes(candidate.name)) {
+        names.push(candidate.name);
+      }
+      if (typeof candidate.apiKey === 'string' && candidate.apiKey.length > 0) {
+        keys[candidate.name] = candidate.apiKey;
+      }
+    }
+
+    this.storeValue(this.availableAccountsKey, names);
+    this.storeSession(this.accountKeysKey, keys);
+  }
+
+  private withoutMastodonSecrets(settings: MastodonSynchronizationSettings): MastodonSynchronizationSettings {
+    const {oauthToken, oauthClientId, oauthClientSecret, ...rest} = settings;
+
+    return rest;
+  }
+
   private parseInstance(candidate: unknown): Instance | null {
     if (candidate === null || typeof candidate !== 'object' || Array.isArray(candidate)) {
       return null;
@@ -191,6 +284,22 @@ export class DatabaseService {
     }
 
     return new AuthenticatedInstance(entry.name, entry.apiKey);
+  }
+
+  private getSessionAccountKeys(): {[domain: string]: string} {
+    const stored = this.parseSession<{[domain: string]: string}>(this.accountKeysKey);
+    if (stored === null || typeof stored !== 'object' || Array.isArray(stored)) {
+      return {};
+    }
+
+    const keys: {[domain: string]: string} = {};
+    for (const [domain, apiKey] of Object.entries(stored)) {
+      if (isValidDomain(domain) && typeof apiKey === 'string' && apiKey.length > 0) {
+        keys[domain] = apiKey;
+      }
+    }
+
+    return keys;
   }
 
   private parseStored<T>(key: string): T | null {
@@ -219,6 +328,23 @@ export class DatabaseService {
     return {...defaults, ...stored};
   }
 
+  private parseSession<T>(key: string): T | null {
+    if (typeof sessionStorage === 'undefined') {
+      return null;
+    }
+    const stored = sessionStorage.getItem(key);
+    if (stored === null) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(stored) as T;
+    } catch {
+      this.removeSession(key);
+      return null;
+    }
+  }
+
   private storeValue(key: string, value: unknown): void {
     if (typeof localStorage === 'undefined') {
       return;
@@ -231,11 +357,31 @@ export class DatabaseService {
     }
   }
 
+  private storeSession(key: string, value: unknown): void {
+    if (typeof sessionStorage === 'undefined') {
+      return;
+    }
+
+    try {
+      sessionStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Session storage can be disabled. The in-memory state still works for this page.
+    }
+  }
+
   private removeStoredValue(key: string): void {
     if (typeof localStorage === 'undefined') {
       return;
     }
 
     localStorage.removeItem(key);
+  }
+
+  private removeSession(key: string): void {
+    if (typeof sessionStorage === 'undefined') {
+      return;
+    }
+
+    sessionStorage.removeItem(key);
   }
 }

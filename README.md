@@ -69,6 +69,15 @@ Configuration is done using environment variables.
 
 The app is running on port 80 inside the container.
 
+## Sessions and storage
+
+Account names, language and filter preferences are stored in localStorage. API keys and the
+Mastodon access token are stored in sessionStorage, so closing the browser session logs you out
+and a new tab starts anonymous. The Lemmy password is kept in memory only for the current page.
+
+If you used a version before this fork, the old localStorage `instance` entry and account keys are
+migrated into sessionStorage and removed from localStorage on first load.
+
 ## Keeping up with upstream
 
 The fork tracks `Fediseer/FediseerGUI` as the `upstream` remote:
