@@ -10,7 +10,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {int} from "../../../types/number";
 import {range} from "../../../shared/helper/range";
 import {FormControl, FormGroup} from "@angular/forms";
-import {catchError, map, of} from "rxjs";
+import {catchError, of} from "rxjs";
 import {TranslatorService} from "../../../services/translator.service";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
@@ -22,13 +22,14 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
 })
 export class ActionLogComponent implements OnInit {
   private readonly apiPagesPerPage = 2;
+  /** The censure api slows down on big samples, and this list only feeds a dropdown. */
+  private readonly censuredDomainSample = 300;
 
   protected readonly ActionLogReportType = ActionLogReportType;
   protected readonly ActionLogReportActivity = ActionLogReportActivity;
 
   public loading = true;
   public actionLog: ActionLogResponse | null = null;
-  public filtersLoading = true;
 
   public pages: int[] = range(5);
   public currentPage: int = 1;
@@ -58,28 +59,17 @@ export class ActionLogComponent implements OnInit {
   ) {
   }
 
-  public async ngOnInit(): Promise<void> {
+  public ngOnInit(): void {
     this.titleService.title = this.translator.get('app.action_log');
 
-    Promise.all([
-      toPromise(this.cachedApi.getAllSafelistedDomains().pipe(
-        catchError(() => of([])),
-      )),
-      toPromise(this.api.getCensuredInstances().pipe(
-        map (response => {
-          if (this.apiResponseHelper.handleErrors([response])) {
-            return [];
-          }
-
-          return response.successResponse!.instances.map(instance => instance.domain);
-        }),
-      )),
-    ]).then(responses => {
-      this.safelistedDomains = responses[0];
-      this.blocklistedDomains = responses[1];
-
-      this.filtersLoading = false;
-    });
+    // The domain suggestions fill in on their own. Type, activity and the submit
+    // button work straight away, and the log below is a separate request.
+    toPromise(this.cachedApi.getAllSafelistedDomains().pipe(
+      catchError(() => of([])),
+    )).then(domains => {
+      this.safelistedDomains = domains;
+      return this.loadCensuredDomains(domains);
+    }).catch(() => undefined);
 
 
     this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(async params => {
@@ -124,6 +114,34 @@ export class ActionLogComponent implements OnInit {
 
       this.loading = false;
     });
+  }
+
+  private async loadCensuredDomains(safelisted: string[]): Promise<void> {
+    if (safelisted.length === 0) {
+      this.blocklistedDomains = [];
+      return;
+    }
+
+    const sample = safelisted.slice(0, this.censuredDomainSample);
+    const chunks: string[][] = [];
+    for (let index = 0; index < sample.length; index += this.api.maxPerPage) {
+      chunks.push(sample.slice(index, index + this.api.maxPerPage));
+    }
+
+    const responses = await Promise.all(
+      chunks.map(chunk => toPromise(this.api.getCensuredDomainsByInstances(chunk))),
+    );
+
+    if (this.apiResponseHelper.handleErrors(responses)) {
+      return;
+    }
+
+    const censured: string[] = [];
+    for (const response of responses) {
+      censured.push(...response.successResponse!.domains);
+    }
+
+    this.blocklistedDomains = censured;
   }
 
   public goToPage(page: int): void {

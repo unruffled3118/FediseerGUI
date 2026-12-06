@@ -133,6 +133,19 @@ export class FediseerApiService {
     return this.fetchAllPages(page => this.getCensuresByInstances(instances, page, this.maxPerPage), this.maxPerPage);
   }
 
+  /**
+   * Names only, for suggestion lists. Same endpoint as getAllCensuresByInstances,
+   * but the api answers with about 6 kB of domains instead of pages of full
+   * instance records, so one request replaces a page-through of fifteen.
+   */
+  public getCensuredDomainsByInstances(instances: string[]): Observable<ApiResponse<SafelistedDomainsResponse>> {
+    return this.sendRequest(
+      HttpMethod.Get,
+      `censures_given/${instances.join(',')}`,
+      {domains: 'true'},
+    );
+  }
+
   public getCensuresForInstance(instance: string): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
     return this.sendRequest(HttpMethod.Get, `censures/${instance}`);
   }
@@ -464,10 +477,10 @@ export class FediseerApiService {
     if (filter.type !== undefined) {
       body['report_type'] = filter.type;
     }
-    if (filter.sourceDomains !== undefined) {
+    if (filter.sourceDomains?.length) {
       body['source_domains_csv'] = filter.sourceDomains.join(',');
     }
-    if (filter.targetDomains !== undefined) {
+    if (filter.targetDomains?.length) {
       body['target_domains_csv'] = filter.targetDomains.join(',');
     }
 
