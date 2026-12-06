@@ -2,7 +2,7 @@
 pkgs.mkShell {
     nativeBuildInputs = with pkgs.buildPackages; [
       git
-      nodejs_18
+      nodejs_22
       nodePackages."@angular/cli"
       yarn
     ];
