@@ -65,11 +65,11 @@
             </td>
             <td>
               <code *ngIf="!detail.tags.length">N/A</code>
-              <ng-container *ngIf="detail.tags.length">
-                <a routerLink="/instances/safelisted" [queryParams]="{tags: tag}" class="btn btn-sm btn-outline-primary" *ngFor="let tag of detail.tags">
+              <div class="instance-tags" *ngIf="detail.tags.length">
+                <a routerLink="/instances/safelisted" [queryParams]="{tags: tag}" class="btn btn-sm btn-outline-primary instance-tag" *ngFor="let tag of detail.tags">
                   {{tag}}
                 </a>
-              </ng-container>
+              </div>
             </td>
           </tr>
           <tr>

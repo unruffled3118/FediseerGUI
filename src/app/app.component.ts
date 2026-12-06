@@ -150,7 +150,6 @@ export class AppComponent implements OnInit {
     this.searchForm.controls.searchContent.valueChanges.pipe(
       debounceTime(300),
       switchMap(searchText => {
-        this.searchResults = {};
         const query = (searchText ?? '').trim().toLowerCase();
         if (query === '') {
           return of({query: '', domains: [] as string[]});
@@ -165,19 +164,24 @@ export class AppComponent implements OnInit {
         );
       }),
     ).subscribe(({query, domains}) => {
+      // Replace the object instead of mutating it so the pure keys pipe recomputes.
+      const results: {[instance: string]: {title: string, link: string}} = {};
+
       for (const domain of domains.slice(0, 20)) {
-        this.searchResults[domain] = {
+        results[domain] = {
           title: domain,
           link: `/instances/detail/${domain}`
         };
       }
 
-      if (query !== '' && query.includes('.') && !this.searchResults[query]) {
-        this.searchResults[query] = {
+      if (query !== '' && query.includes('.') && !results[query]) {
+        results[query] = {
           title: query,
           link: `/instances/detail/${query}`
         };
       }
+
+      this.searchResults = results;
     });
   }
 

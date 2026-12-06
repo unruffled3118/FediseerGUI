@@ -94,11 +94,11 @@
             </td>
             <td>
               <code *ngIf="!instance.tags.length">N/A</code>
-              <ng-container *ngIf="instance.tags.length">
-                <a routerLink="/instances/safelisted" [queryParams]="{tags: tag}" class="btn btn-sm btn-outline-primary" *ngFor="let tag of instance.tags">
+              <div class="instance-tags" *ngIf="instance.tags.length">
+                <a routerLink="/instances/safelisted" [queryParams]="{tags: tag}" class="btn btn-sm btn-outline-primary instance-tag" *ngFor="let tag of instance.tags">
                   {{tag}}
                 </a>
-              </ng-container>
+              </div>
             </td>
             <td>
               <app-instance-status [status]="instance.state" />
