@@ -172,8 +172,10 @@ git remote add upstream https://github.com/Fediseer/FediseerGUI.git
 git fetch upstream
 ```
 
-`serverless.yml` is inherited from upstream and describes their AWS deployment. This fork ships the Docker
-image above and does not use it.
+`serverless.yml` is gone. It described upstream's AWS deployment, depended on a custom resource Lambda in
+their AWS account, and declared no functions, so it could not deploy anything outside that account. It
+is still readable in the history below `v0.20.0` (`git show v0.20.0:serverless.yml`) if you ever want the
+CloudFront stack back.
 
 ## Attribution and license
 
