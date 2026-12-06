@@ -1,4 +1,4 @@
-import {Component, Input, OnChanges, OnInit, SimpleChanges} from '@angular/core';
+import {Component, Input, OnChanges, OnInit} from '@angular/core';
 import {InstanceDetailResponse} from "../../../response/instance-detail.response";
 import {Resolvable} from "../../../types/resolvable";
 
@@ -27,11 +27,15 @@ export class BlocklistDiffComponent<TOriginalInstance, TNewInstance> implements 
   public removed: string[] = [];
   public originalListString: string[] = [];
 
-  public async ngOnInit(): Promise<void> {
-    this.ngOnChanges(<any>[]);
+  public ngOnInit(): void {
+    this.recalculate();
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  ngOnChanges(): void {
+    this.recalculate();
+  }
+
+  private recalculate(): void {
     const originalInstances = this.originalList.map(item => this.originalToStringCallback(item));
     const newInstances = this.newList.map(item => this.newToStringCallback(item));
 

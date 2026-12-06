@@ -10,7 +10,6 @@ import {SharedModule} from "./shared/shared.module";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {TranslocoRootModule} from './transloco-root.module';
 import {defaultTranslocoMarkupTranspilers, provideTranslationMarkupTranspiler} from "ngx-transloco-markup";
-import {translocoMarkupRouterLinkRenderer} from "ngx-transloco-markup-router-link";
 import {CodeTagTranspiler} from "./services/transloco-transpiler/code-tag.transpiler";
 import {NgOptimizedImage} from "@angular/common";
 
@@ -32,7 +31,6 @@ import {NgOptimizedImage} from "@angular/common";
   providers: [
     provideClientHydration(),
     defaultTranslocoMarkupTranspilers(),
-    translocoMarkupRouterLinkRenderer(),
     provideTranslationMarkupTranspiler(CodeTagTranspiler),
   ],
   bootstrap: [AppComponent]

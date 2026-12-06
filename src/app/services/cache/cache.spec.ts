@@ -58,4 +58,16 @@ describe('cache services', () => {
       });
     });
   }
+
+  it('sweeps expired permanent entries', () => {
+    const permanent = new PermanentCacheService();
+    localStorage.setItem('app_cache.api.tags', JSON.stringify({
+      date: new Date(Date.now() - 1_000).toISOString(),
+      value: ['old'],
+    }));
+
+    permanent.sweepExpired();
+
+    expect(localStorage.getItem('app_cache.api.tags')).toBeNull();
+  });
 });

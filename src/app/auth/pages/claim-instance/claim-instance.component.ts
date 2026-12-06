@@ -45,7 +45,7 @@ export class ClaimInstanceComponent implements OnInit {
     }
 
     this.loading = true;
-    const instance = this.form.controls.instance.value!;
+    const instance = this.form.controls.instance.value!.trim();
     if (!isValidDomain(instance)) {
       this.messageService.createError('The instance must be a bare domain, for example lemmy.world.');
       this.loading = false;

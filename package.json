@@ -10,7 +10,7 @@
   "bugs": {
     "url": "https://github.com/unruffled3118/FediseerGUI/issues"
   },
-  "author": "Dominik Chrástecký",
+  "author": "Dominik Chr\u00e1steck\u00fd",
   "maintainers": [
     {
       "name": "unruffled",
@@ -42,13 +42,11 @@
     "@angular/platform-server": "^17.3.2",
     "@angular/router": "^17.3.2",
     "@angular/ssr": "^17.3.3",
-    "@ng-bootstrap/ng-bootstrap": "^15.1.1",
+    "@ng-bootstrap/ng-bootstrap": "^16.0.0",
     "@ngneat/transloco": "5.0.9",
     "@popperjs/core": "^2.11.8",
-    "@types/node": "^20.5.9",
     "express": "^4.15.2",
     "ngx-transloco-markup": "^5.1.0",
-    "ngx-transloco-markup-router-link": "^4.0.0",
     "rxjs": "~7.8.0",
     "tom-select": "^2.2.2",
     "tslib": "^2.3.0",
@@ -60,7 +58,7 @@
     "@angular/compiler-cli": "^17.3.2",
     "@types/express": "^4.17.0",
     "@types/jasmine": "~4.3.0",
-    "@types/node": "^16.11.7",
+    "@types/node": "^20.5.9",
     "browser-sync": "^3.0.0",
     "jasmine-core": "~4.6.0",
     "karma": "~6.4.0",

@@ -10,7 +10,7 @@ export function isValidDomain(value: string): boolean {
     return false;
   }
 
-  const domain = value.trim();
+  const domain = value;
   if (domain.length === 0 || domain.length > 253) {
     return false;
   }
