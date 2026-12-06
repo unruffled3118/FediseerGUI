@@ -17,7 +17,7 @@ export const environment = {
   apiUrl: getEnvironmentVariable('FEDISEER_API_URL', 'https://fediseer.com/api'),
   apiVersion: getEnvironmentVariable('FEDISEER_API_VERSION', 'v1'),
   appName: getEnvironmentVariable('FEDISEER_APP_NAME', 'FediseerGUI'),
-  appVersion: getEnvironmentVariable('FEDISEER_APP_VERSION', '0.21.0'),
+  appVersion: getEnvironmentVariable('FEDISEER_APP_VERSION', '0.21.1'),
   maintainer: getEnvironmentVariable('FEDISEER_APP_MAINTAINER', 'unruffled@duck.com'),
   maintainerUrl: getEnvironmentVariable('FEDISEER_MAINTAINER_URL', 'https://github.com/unruffled3118'),
   defaultCensuresListInstanceFilter: getEnvironmentVariable('FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES', [FilterSpecialValueAllInstances]),

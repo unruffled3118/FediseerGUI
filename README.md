@@ -93,7 +93,7 @@ This fork publishes its own image as
 The workflow in `.github/workflows/docker.yaml` publishes `ghcr.io/<repository owner>/fediseer-gui`:
 
 - a push to `master` publishes `:dev`
-- a `v*` tag publishes the version tags, for example `:0.21.0`, `:0.21` and `:0`
+- a `v*` tag publishes the version tags, for example `:0.21.1`, `:0.21` and `:0`
 
 Upstream publishes its own image as [`ghcr.io/fediseer/fediseer-gui`](https://ghcr.io/fediseer/fediseer-gui),
 which does not contain this fork's changes. See [Releasing](#releasing) for how the tags are produced.
@@ -109,7 +109,7 @@ Configuration is done using environment variables.
 | FEDISEER_MAINTAINER_URL | The link used for the maintainer name in the footer. | https://github.com/unruffled3118 |
 | FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES | The default instances to use in the censure list filters. List them as comma separated values, for example `lemmings.world,lemmy.dbzer0.com`. The special value `__all__` means all guaranteed instances. | `__all__` |
 | FEDISEER_SOURCE_CODE_LINK | The URL to the source code repository. | https://github.com/unruffled3118/FediseerGUI |
-| FEDISEER_APP_VERSION | The current version of the Fediseer GUI. | 0.21.0, from [environment.ts](src/environments/environment.ts) |
+| FEDISEER_APP_VERSION | The current version of the Fediseer GUI. | 0.21.1, from [environment.ts](src/environments/environment.ts) |
 | FEDISEER_ENABLE_SSR | Set to any value to enable server-side rendering. | `none` |
 | FEDISEER_DONATE_LINK | The link to the donation page, can be anything. | https://liberapay.com/Fediseer/ |
 
@@ -126,18 +126,19 @@ deployment cannot end up advertising the wrong maintainer.
 
 ## Releasing
 
-The version lives in three places and they move together in one commit:
+The version lives in four places and they move together in one commit:
 
 - `package.json`, the `version` field
 - `src/environments/environment.ts`, the `appVersion` fallback
 - `src/environments/environment.development.ts`, which reports the same number with a `-dev` suffix so a
   development build cannot be mistaken for a release
+- this file, in the defaults table above and the tag commands below
 
 Tag the release commit and push that tag on its own:
 
 ```sh
-git tag -a v0.21.0 -m "0.21.0"
-git push origin v0.21.0
+git tag -a v0.21.1 -m "0.21.1"
+git push origin v0.21.1
 ```
 
 The tag is what publishes the versioned container images. Write the notes with a GitHub Release from the
