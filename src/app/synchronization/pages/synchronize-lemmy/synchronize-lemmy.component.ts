@@ -87,13 +87,14 @@ export class SynchronizeLemmyComponent implements OnInit {
     this.originallyBlockedInstances = instances;
     this.sourceBlockedInstances = instances;
 
-    const myCensures = await toPromise(this.cachedFediseerApi.getAllCensuresByInstances([
-      this.authManager.currentInstanceSnapshot.name,
-    ]));
-    if (this.apiResponseHelper.handleErrors([myCensures])) {
+    try {
+      this.myCensuredInstances = await toPromise(this.cachedFediseerApi.getCensuredDomains([
+        this.authManager.currentInstanceSnapshot.name,
+      ]));
+    } catch (error) {
+      this.messageService.createError(`There was an api error: ${(error as Error).message}`);
       return;
     }
-    this.myCensuredInstances = myCensures.successResponse!.instances.map(instance => instance.domain);
     this.loadingPreviewLemmyToFediseer = false;
 
     this.form.valueChanges.pipe(
