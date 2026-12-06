@@ -17,7 +17,7 @@
                 <th>{{'app.reasons' | transloco}}</th>
                 <th>{{'app.evidence' | transloco}}</th>
                 <th>{{'app.rebuttal' | transloco}}</th>
-                <th>{{'app.actions' | transloco}}</th>
+                <th class="table-actions-cell">{{'app.actions' | transloco}}</th>
               </tr>
             </thead>
             <tbody>
@@ -63,8 +63,8 @@
                   </td>
                   <td class="table-actions-cell">
                     <div class="table-actions">
-                      <button class="btn btn-danger btn-sm" (click)="removeRebuttal(instance)">{{'app.generic_buttons.remove' | transloco}}</button>
                       <a class="btn btn-primary btn-sm" routerLink="/rebuttals/edit/{{instance.domain}}">{{'app.generic_buttons.edit' | transloco}}</a>
+                      <button class="btn btn-outline-danger btn-sm" (click)="removeRebuttal(instance)">{{'app.generic_buttons.remove' | transloco}}</button>
                     </div>
                   </td>
                 </tr>

@@ -23,10 +23,12 @@
   padding-left: 1.15rem;
 }
 
-/* Action cells hold buttons only: shrink to their content, keep one row. */
+/* Action cells hold buttons only: shrink to their content, keep one row, and
+   line the buttons up with the header against the right edge. */
 .table-actions-cell {
   width: 1%;
   white-space: nowrap;
+  text-align: right;
 }
 
 .table-actions {
@@ -34,4 +36,32 @@
   flex-wrap: nowrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* Destructive buttons in table rows are outline style, so a page of rows does
+   not read as a wall of red. AdminLTE's light red (#dc3545) reaches 4.53:1 on
+   white and its dark red (#e74c3c) only 2.47:1 on the dark card, so each theme
+   gets a value that clears 4.5:1. */
+.btn-outline-danger {
+  color: #c82333;
+  border-color: #c82333;
+}
+
+.btn-outline-danger:hover,
+.btn-outline-danger:focus {
+  background-color: #c82333;
+  border-color: #c82333;
+  color: #fff;
+}
+
+body.dark-mode .btn-outline-danger {
+  color: #ffa8a8;
+  border-color: rgba(255, 168, 168, 0.5);
+}
+
+body.dark-mode .btn-outline-danger:hover,
+body.dark-mode .btn-outline-danger:focus {
+  background-color: #ffa8a8;
+  border-color: #ffa8a8;
+  color: #212529;
 }

@@ -1,5 +1,5 @@
 <form [formGroup]="form" *ngIf="!loading">
-  <select formControlName="targetList" class="form-control">
+  <select formControlName="targetList" class="form-control form-control-sm">
     <option [value]="InstanceList.None">
       <ng-container *ngIf="form.controls.targetList.value === InstanceList.None">{{'app.instance_lists.none' | transloco}}</ng-container>
       <ng-container *ngIf="form.controls.targetList.value !== InstanceList.None">{{'app.instance_lists.none.move' | transloco}}</ng-container>

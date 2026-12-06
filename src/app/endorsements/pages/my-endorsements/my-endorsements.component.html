@@ -55,7 +55,7 @@
                 <th>{{"app.instance" | transloco}}</th>
                 <th>{{"app.reasons" | transloco}}</th>
                 <th>{{"app.instance.status" | transloco}}</th>
-                <th>{{"app.actions" | transloco}}</th>
+                <th class="table-actions-cell">{{"app.actions" | transloco}}</th>
               </tr>
               </thead>
               <tbody>
@@ -82,7 +82,7 @@
                 <td class="table-actions-cell">
                   <div class="table-actions">
                     <a routerLink="/endorsements/my/edit/{{endorsed.domain}}" class="btn btn-primary btn-sm">{{'app.generic_buttons.edit' | transloco}}</a>
-                    <button class="btn btn-danger btn-sm" (click)="cancelEndorsement(endorsed.domain)">{{'app.generic_buttons.cancel' | transloco}}</button>
+                    <button class="btn btn-outline-danger btn-sm" (click)="cancelEndorsement(endorsed.domain)">{{'app.generic_buttons.cancel' | transloco}}</button>
                   </div>
                 </td>
               </tr>
