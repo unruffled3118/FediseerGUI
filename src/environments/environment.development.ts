@@ -5,9 +5,10 @@ export const environment = {
   apiVersion: 'v1',
   appName: 'FediseerGUI-Dev',
   appVersion: '0.0.1',
-  maintainer: '@rikudou@lemmings.world',
+  maintainer: 'unruffled@duck.com',
+  maintainerUrl: 'https://github.com/unruffled3118',
   defaultCensuresListInstanceFilter: [FilterSpecialValueAllInstances],
-  sourceCodeLink: 'https://github.com/Fediseer/FediseerGUI',
+  sourceCodeLink: 'https://github.com/unruffled3118/FediseerGUI',
   donateLink: 'https://liberapay.com/Fediseer/',
   production: false,
 };

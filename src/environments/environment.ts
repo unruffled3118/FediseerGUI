@@ -17,9 +17,10 @@ export const environment = {
   apiVersion: getEnvironmentVariable('FEDISEER_API_VERSION', 'v1'),
   appName: getEnvironmentVariable('FEDISEER_APP_NAME', 'FediseerGUI'),
   appVersion: getEnvironmentVariable('FEDISEER_APP_VERSION', '0.18.3'),
-  maintainer: getEnvironmentVariable('FEDISEER_APP_MAINTAINER', '@rikudou@lemmings.world'),
+  maintainer: getEnvironmentVariable('FEDISEER_APP_MAINTAINER', 'unruffled@duck.com'),
+  maintainerUrl: getEnvironmentVariable('FEDISEER_MAINTAINER_URL', 'https://github.com/unruffled3118'),
   defaultCensuresListInstanceFilter: getEnvironmentVariable('FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES', [FilterSpecialValueAllInstances]),
-  sourceCodeLink: getEnvironmentVariable('FEDISEER_SOURCE_CODE_LINK', 'https://github.com/Fediseer/FediseerGUI'),
+  sourceCodeLink: getEnvironmentVariable('FEDISEER_SOURCE_CODE_LINK', 'https://github.com/unruffled3118/FediseerGUI'),
   donateLink: getEnvironmentVariable('FEDISEER_DONATE_LINK', 'https://liberapay.com/Fediseer/'),
   production: true,
 };

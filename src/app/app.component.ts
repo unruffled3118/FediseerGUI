@@ -48,7 +48,7 @@ export class AppComponent implements OnInit {
   public endorsementsBadgeUrl: string | null = null;
   public guaranteesBadgeUrl: string | null = null;
   public software: string | null = null;
-  public maintainerLink: string | null = null;
+  public maintainerLink: string | null = environment.maintainerUrl;
   public availableAccounts: Observable<Instance[]> = this.database.availableAccountsObservable;
 
   public availableLanguages: string[] = [];
@@ -100,8 +100,6 @@ export class AppComponent implements OnInit {
       this.document.body.classList.remove('dark-mode');
     }
     this.darkModeEnabled = darkModeDetected;
-
-    this.createMaintainerLink();
 
     if (typeof window !== 'undefined' && window.outerWidth <= this.autoCollapse) {
       await this.toggleSideMenu();
@@ -235,15 +233,6 @@ export class AppComponent implements OnInit {
       body.classList.add('sidebar-closed');
     }
     body.classList.add('sidebar-collapse');
-  }
-
-  private createMaintainerLink(): void {
-    const normalized = this.maintainer.startsWith('@') ? this.maintainer.substring(1) : this.maintainer;
-    const urlized = new URL(`https://${normalized}`);
-    const username = urlized.username;
-    const host = urlized.host;
-
-    this.maintainerLink = `https://lemmyverse.link/u/${username}@${host}`;
   }
 
   public async openSwitchAccountModal(modal: TemplateRef<any>) {

@@ -1,6 +1,24 @@
 {
   "name": "fediseer-gui",
   "version": "0.0.0",
+  "description": "Fork of the Fediseer GUI, maintained by unruffled.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/unruffled3118/FediseerGUI.git"
+  },
+  "homepage": "https://github.com/unruffled3118/FediseerGUI#readme",
+  "bugs": {
+    "url": "https://github.com/unruffled3118/FediseerGUI/issues"
+  },
+  "author": "Dominik Chrástecký",
+  "maintainers": [
+    {
+      "name": "unruffled",
+      "email": "unruffled@duck.com",
+      "url": "https://github.com/unruffled3118"
+    }
+  ],
+  "license": "MIT",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

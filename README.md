@@ -1,9 +1,26 @@
-# Frontend for Fediseer
+# Fediseer GUI (fork)
+
+This is a fork of [Fediseer/FediseerGUI](https://github.com/Fediseer/FediseerGUI), maintained by
+[unruffled](https://github.com/unruffled3118) (unruffled@duck.com). The original project was created by
+[@rikudou@lemmings.world](https://lemmyverse.link/u/rikudou@lemmings.world). The upstream repository
+remains the canonical source for the design and most of the code.
+
+## Fork changes
+
+- Censure and hesitation cache entries are now removed when they are invalidated.
+- The sidebar search uses `whitelist?domains=true` instead of downloading `/all_instances`.
+- Pagination on the safelisted instances page survives a filter change.
+- The Mastodon "Reject media" option now sends `reject_media`.
+- The Docker entrypoint reads `FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES` and no longer appends duplicate assignments on restart.
+- Component subscriptions are torn down when the component is destroyed.
+- Unit tests cover the cache primitives and the page-list transitions.
 
 ## Running
 
+- clone this fork:
+  - `git clone https://github.com/unruffled3118/FediseerGUI.git`
 - edit [environment.ts](src/environments/environment.ts) to your liking
-  - especially change the maintainer, please
+  - change the maintainer to your own handle if you deploy your own copy
 - `yarn install`
   - to install dependencies
 - `yarn build`
@@ -12,12 +29,12 @@
 - configure your webserver to route all pages to `index.html`
 
 > You can build the app using a single docker command:
-> `docker run --rm -v $(pwd):/app -w /app -u $(id -u):$(id -g) node:18 bash -c 'yarn install && yarn build'`
+> `docker run --rm -v $(pwd):/app -w /app -u $(id -u):$(id -g) node:20 bash -c 'yarn install && yarn build'`
 
 ## Running with server side rendering
 
 - edit [environment.ts](src/environments/environment.ts) to your liking
-  - especially change the maintainer, please
+  - change the maintainer to your own handle if you deploy your own copy
 - `yarn install`
   - to install dependencies
 - `yarn build:ssr`
@@ -29,20 +46,41 @@
 
 ## Running using Docker
 
-A ready-to-use docker image is available as [`ghcr.io/fediseer/fediseer-gui`](https://ghcr.io/fediseer/fediseer-gui).
+The upstream project publishes a ready-to-use image as
+[`ghcr.io/fediseer/fediseer-gui`](https://ghcr.io/fediseer/fediseer-gui). This fork does not publish
+its own image yet. The workflow in `.github/workflows/docker.yaml` publishes
+`ghcr.io/<repository owner>/fediseer-gui` when `master` is pushed, so a fork under your own account
+builds its own image.
 
 Configuration is done using environment variables.
 
-| Environment variable                           | Description                                                                                                                                                                                                              | Default value                                                           |
-|------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| FEDISEER_API_URL                               | The URL of the Fediseer api.                                                                                                                                                                                             | https://fediseer.com/api                                                |
-| FEDISEER_API_VERSION                           | The api version of the Fediseer api.                                                                                                                                                                                     | v1                                                                      |
-| FEDISEER_APP_NAME                              | The internal app name used.                                                                                                                                                                                              | FediseerGUI                                                             |
-| FEDISEER_APP_MAINTAINER                        | The name of the maintainer in the format of @[username]@[instance]. **This variable cannot be empty**.                                                                                                                   | `none`                                                                  |
-| FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES | The default instances to use in the censure list filters. List them as a comma separated values, for example `lemmings.world,lemmy.dbzer0.com`. The special value `__all__` can be used to mean all guaranteed instances | \_\_all__                                                               |
-| FEDISEER_SOURCE_CODE_LINK                      | The URL to the source code repository. You may want to set it to your fork URL if you're not using my version.                                                                                                           | https://github.com/Fediseer/FediseerGUI                                 |
-| FEDISEER_APP_VERSION                           | The current version of the Fediseer GUI.                                                                                                                                                                                 | gets the default from [environment.ts](src/environments/environment.ts) |
-| FEDISEER_ENABLE_SSR                            | Set to any value to enable server-side rendering                                                                                                                                                                         | `none`                                                                  |
-| FEDISEER_DONATE_LINK                           | The link to the donation page, can be anything                                                                                                                                                                           | https://liberapay.com/Fediseer/                                         |
+| Environment variable | Description | Default value |
+| --- | --- | --- |
+| FEDISEER_API_URL | The URL of the Fediseer api. | https://fediseer.com/api |
+| FEDISEER_API_VERSION | The api version of the Fediseer api. | v1 |
+| FEDISEER_APP_NAME | The internal app name used. | FediseerGUI |
+| FEDISEER_APP_MAINTAINER | A maintainer identifier used in the footer and the Client-Agent header. Required when running the Docker image. | unruffled@duck.com |
+| FEDISEER_MAINTAINER_URL | The link used for the maintainer name in the footer. | https://github.com/unruffled3118 |
+| FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES | The default instances to use in the censure list filters. List them as comma separated values, for example `lemmings.world,lemmy.dbzer0.com`. The special value `__all__` means all guaranteed instances. | `__all__` |
+| FEDISEER_SOURCE_CODE_LINK | The URL to the source code repository. | https://github.com/unruffled3118/FediseerGUI |
+| FEDISEER_APP_VERSION | The current version of the Fediseer GUI. | default from [environment.ts](src/environments/environment.ts) |
+| FEDISEER_ENABLE_SSR | Set to any value to enable server-side rendering. | `none` |
+| FEDISEER_DONATE_LINK | The link to the donation page, can be anything. | https://liberapay.com/Fediseer/ |
 
 The app is running on port 80 inside the container.
+
+## Keeping up with upstream
+
+The fork tracks `Fediseer/FediseerGUI` as the `upstream` remote:
+
+```sh
+git fetch upstream
+git merge upstream/master
+```
+
+## Attribution and license
+
+Fediseer GUI was created by Dominik Chrástecký ([@rikudou@lemmings.world](https://lemmyverse.link/u/rikudou@lemmings.world))
+and is released under the MIT license. This fork is maintained by
+[unruffled](https://github.com/unruffled3118) (unruffled@duck.com) and keeps the original
+copyright notice. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
