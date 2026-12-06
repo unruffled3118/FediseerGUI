@@ -92,6 +92,49 @@ export class CachedFediseerApiService {
     );
   }
 
+  /**
+   * Which of these instances have been censured, as domains only. Pages that need a
+   * membership check used to download every censure with its full record for this.
+   * The 'domains' suffix keeps the key under the censures prefix, so the existing
+   * invalidation clears it too.
+   */
+  public getCensuredDomains(instances: string[], cacheConfig: CacheConfiguration = {}): Observable<string[]> {
+    cacheConfig.ttl ??= 600;
+
+    return this.cachedValue(
+      this.key('censures_by_instances', this.domainsKey(instances), 'domains'),
+      cacheConfig,
+      () => this.api.getCensuredDomainsByInstances(instances).pipe(
+        map (response => {
+          if (!response.success) {
+            throw new Error(response.errorResponse?.message ?? 'Failed loading the censured domains');
+          }
+
+          return response.successResponse!.domains;
+        }),
+      ),
+    );
+  }
+
+  /** Same as getCensuredDomains, for hesitations. */
+  public getHesitatedDomains(instances: string[], cacheConfig: CacheConfiguration = {}): Observable<string[]> {
+    cacheConfig.ttl ??= 120;
+
+    return this.cachedValue(
+      this.key('hesitations_by_instances', this.domainsKey(instances), 'domains'),
+      cacheConfig,
+      () => this.api.getHesitatedDomainsByInstances(instances).pipe(
+        map (response => {
+          if (!response.success) {
+            throw new Error(response.errorResponse?.message ?? 'Failed loading the hesitated domains');
+          }
+
+          return response.successResponse!.domains;
+        }),
+      ),
+    );
+  }
+
   public getSafelistedInstances(filter: SafelistFilter = {}, page: int = 1, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
     cacheConfig.ttl ??= 300;
 
@@ -265,7 +308,10 @@ export class CachedFediseerApiService {
     return this.cachedValue(
       this.key('tags'),
       cacheConfig,
-      () => this.api.getAllSafelistedInstances().pipe(
+      // The tag picker accepts free text, so one page of instances is enough to seed
+      // the suggestions. Downloading every safelisted instance with its full record
+      // to build the union of tags cost seven pages of about 500 kB each.
+      () => this.api.getSafelistedInstances({}, 1, this.api.maxPerPage).pipe(
         map (response => {
           if (!response.success) {
             throw new Error(response.errorResponse?.message ?? 'Failed loading instance tags');

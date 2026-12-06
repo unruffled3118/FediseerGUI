@@ -192,6 +192,15 @@ export class FediseerApiService {
     return this.fetchAllPages(page => this.getHesitationsByInstances(instances, page, this.maxPerPage), this.maxPerPage);
   }
 
+  /** Names only, for list membership checks. See getCensuredDomainsByInstances. */
+  public getHesitatedDomainsByInstances(instances: string[]): Observable<ApiResponse<SafelistedDomainsResponse>> {
+    return this.sendRequest(
+      HttpMethod.Get,
+      `hesitations_given/${instances.join(',')}`,
+      {domains: 'true'},
+    );
+  }
+
   public getHesitationsForInstance(instance: string): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
     return this.sendRequest(HttpMethod.Get, `hesitations/${instance}`);
   }

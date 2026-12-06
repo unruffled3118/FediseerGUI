@@ -76,30 +76,28 @@ export class InstanceMoveToListComponent implements OnInit {
       let lock: Lock | null = null;
       try {
         lock = await this.lockService.acquire(`instance_move_to_list`);
-        const responses = await Promise.all([
-          toPromise(this.cachedApi.getAllHesitationsByInstances([myInstance])),
-          toPromise(this.cachedApi.getAllCensuresByInstances([myInstance])),
+        const [hesitated, censured, guarantees, endorsements] = await Promise.all([
+          toPromise(this.cachedApi.getHesitatedDomains([myInstance])),
+          toPromise(this.cachedApi.getCensuredDomains([myInstance])),
           toPromise(this.cachedApi.getGuaranteesByInstance(myInstance)),
           toPromise(this.cachedApi.getEndorsementsByInstances([myInstance])),
         ]);
 
-        if (this.apiResponseHelper.handleErrors(responses)) {
+        if (this.apiResponseHelper.handleErrors([guarantees, endorsements])) {
           return;
         }
-        const instanceResponses = responses.map(
-          response => response.successResponse!.instances.map(
-            instance => instance.domain,
-          ),
-        );
+
+        const guaranteed = guarantees.successResponse!.instances.map(instance => instance.domain);
+        const endorsed = endorsements.successResponse!.instances.map(instance => instance.domain);
 
         this.originalList = InstanceList.None;
-        if (instanceResponses[0].includes(this.instance)) {
+        if (hesitated.includes(this.instance)) {
           this.originalList = InstanceList.Hesitations;
-        } else if (instanceResponses[1].includes(this.instance)) {
+        } else if (censured.includes(this.instance)) {
           this.originalList = InstanceList.Censures;
-        } else if (instanceResponses[2].includes(this.instance)) {
+        } else if (guaranteed.includes(this.instance)) {
           this.originalList = InstanceList.Guarantees;
-        } else if (instanceResponses[3].includes(this.instance)) {
+        } else if (endorsed.includes(this.instance)) {
           this.originalList = InstanceList.Endorsements;
         }
       } catch {
@@ -185,8 +183,8 @@ export class InstanceMoveToListComponent implements OnInit {
 
     const currentInstance = this.authManager.currentInstanceSnapshot.name;
     this.cachedApi.getGuaranteesByInstance(currentInstance, {clear: true}).subscribe();
-    this.cachedApi.getAllCensuresByInstances([currentInstance], {clear: true}).subscribe();
-    this.cachedApi.getAllHesitationsByInstances([currentInstance], {clear: true}).subscribe();
+    this.cachedApi.clearCensuresByInstanceCache(currentInstance);
+    this.cachedApi.clearHesitationsByInstanceCache(currentInstance);
 
     this.originalList = targetList;
     this._instanceMoved.next({
@@ -202,7 +200,7 @@ export class InstanceMoveToListComponent implements OnInit {
     switch (list) {
       case InstanceList.Censures:
         removeResult = await toPromise(this.api.cancelCensure(this.instance));
-        this.cachedApi.getAllCensuresByInstances([currentInstance], {clear: true}).subscribe();
+        this.cachedApi.clearCensuresByInstanceCache(currentInstance);
         break;
       case InstanceList.Guarantees:
         removeResult = await toPromise(this.api.cancelGuarantee(this.instance));
@@ -210,7 +208,7 @@ export class InstanceMoveToListComponent implements OnInit {
         break;
       case InstanceList.Hesitations:
         removeResult = await toPromise(this.api.cancelHesitation(this.instance));
-        this.cachedApi.getAllHesitationsByInstances([currentInstance], {clear: true}).subscribe();
+        this.cachedApi.clearHesitationsByInstanceCache(currentInstance);
         break;
       case InstanceList.Endorsements:
         removeResult = await toPromise(this.api.cancelEndorsement(this.instance));

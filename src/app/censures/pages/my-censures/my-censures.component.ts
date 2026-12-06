@@ -1,4 +1,6 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {ActivatedRoute, Router} from "@angular/router";
 import {TitleService} from "../../../services/title.service";
 import {AuthenticationManagerService} from "../../../services/authentication-manager.service";
 import {FediseerApiService} from "../../../services/fediseer-api.service";
@@ -11,6 +13,8 @@ import {NormalizedInstanceDetailResponse} from "../../../response/normalized-ins
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 import {InstanceMoveEvent} from "../../../shared/components/instance-move-to-list/instance-move-to-list.component";
 import {TranslatorService} from "../../../services/translator.service";
+import {int} from "../../../types/number";
+import {updatePageList} from "../../../shared/helper/page-list";
 
 @Component({
     selector: 'app-my-censures',
@@ -25,6 +29,13 @@ export class MyCensuresComponent implements OnInit {
   public loading = true;
   public software: string | null = null;
 
+  public currentPage: int = 1;
+  public maxPage = 1;
+  public pages: int[] = [];
+  public lastPageReached = false;
+
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private readonly titleService: TitleService,
     private readonly authManager: AuthenticationManagerService,
@@ -33,28 +44,32 @@ export class MyCensuresComponent implements OnInit {
     private readonly apiResponseHelper: ApiResponseHelperService,
     private readonly cachedApi: CachedFediseerApiService,
     private readonly translator: TranslatorService,
+    private readonly activatedRoute: ActivatedRoute,
+    private readonly router: Router,
   ) {
   }
 
-  public async ngOnInit(): Promise<void> {
+  public ngOnInit(): void {
     this.titleService.title = this.translator.get('app.censures.my.title');
 
-    const responses = await Promise.all([
-      toPromise(this.cachedApi.getAllCensuresByInstances([this.authManager.currentInstanceSnapshot.name])),
-      toPromise(this.cachedApi.getCurrentInstanceInfo()),
-    ])
+    this.loadInstanceInfo();
 
-    if (this.apiResponseHelper.handleErrors(responses)) {
-      this.loading = false;
+    this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(query => {
+      this.currentPage = query['page'] ? Number(query['page']) : 1;
+      this.loadPage();
+    });
+  }
+
+  public async goToPage(page: int): Promise<void> {
+    if (page < 1) {
       return;
     }
 
-    this.instances = responses[0].successResponse!.instances
-      .map(instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance));
-    this.guaranteed = responses[1].successResponse!.guarantor !== undefined;
-    this.software = responses[1].successResponse!.software.toLowerCase();
-
-    this.loading = false;
+    await this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {page: page},
+      queryParamsHandling: 'merge',
+    });
   }
 
   public async onMovingInstanceFailed(event: InstanceMoveEvent) {
@@ -69,5 +84,36 @@ export class MyCensuresComponent implements OnInit {
       censuredInstance => censuredInstance.domain !== event.instance,
     );
     this.loading = false;
+  }
+
+  private async loadPage(): Promise<void> {
+    this.loading = true;
+
+    const response = await toPromise(this.cachedApi.getCensuresByInstances(
+      [this.authManager.currentInstanceSnapshot.name],
+      this.currentPage,
+    ));
+    if (this.apiResponseHelper.handleErrors([response])) {
+      this.loading = false;
+      return;
+    }
+
+    this.instances = response.successResponse!.instances
+      .map(instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance));
+    this.lastPageReached = this.instances.length !== this.api.defaultPerPage;
+    this.pages = updatePageList(this.pages, this.currentPage, !this.lastPageReached);
+    this.maxPage = Math.max(...this.pages);
+
+    this.loading = false;
+  }
+
+  private async loadInstanceInfo(): Promise<void> {
+    const response = await toPromise(this.cachedApi.getCurrentInstanceInfo());
+    if (this.apiResponseHelper.handleErrors([response])) {
+      return;
+    }
+
+    this.guaranteed = response.successResponse!.guarantor !== undefined;
+    this.software = response.successResponse!.software.toLowerCase();
   }
 }

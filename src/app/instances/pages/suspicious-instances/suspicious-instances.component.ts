@@ -49,12 +49,12 @@ export class SuspiciousInstancesComponent implements OnInit {
     this.titleService.title = 'Suspicious instances';
 
     if (!this.currentInstance.anonymous) {
-      const response = await toPromise(this.cachedApi.getAllCensuresByInstances([this.currentInstance.name]));
-      if (this.apiResponseHelper.handleErrors([response])) {
+      try {
+        this.censuredByMe = await toPromise(this.cachedApi.getCensuredDomains([this.currentInstance.name]));
+      } catch {
         this.loading = false;
         return;
       }
-      this.censuredByMe = response.successResponse!.instances.map(instance => instance.domain);
     }
 
     const response = await toPromise(this.api.getSuspiciousInstances());
@@ -92,12 +92,18 @@ export class SuspiciousInstancesComponent implements OnInit {
     }
 
     if (censured) {
-      this.cachedApi.getAllCensuresByInstances(
+      this.cachedApi.getCensuredDomains(
         [this.currentInstance.name],
         {clear: true},
-      ).subscribe(() => {
-        this.censuredByMe = this.censuredByMe.filter(endorsedInstance => endorsedInstance !== instance);
-        this.loading = false;
+      ).subscribe({
+        next: domains => {
+          this.censuredByMe = domains;
+          this.loading = false;
+        },
+        error: () => {
+          this.censuredByMe = this.censuredByMe.filter(censuredInstance => censuredInstance !== instance);
+          this.loading = false;
+        },
       });
     }
   }

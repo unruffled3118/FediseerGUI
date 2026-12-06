@@ -66,14 +66,14 @@ export class CensuredInstancesComponent implements OnInit {
     this.titleService.title = 'Censured instances';
 
     if (!this.currentInstance.anonymous) {
-      const response = await toPromise(this.cachedApi.getAllCensuresByInstances([this.currentInstance.name], {
-        ttl: 600,
-      }));
-      if (this.apiResponseHelper.handleErrors([response])) {
+      try {
+        this.censuredByMe = await toPromise(this.cachedApi.getCensuredDomains([this.currentInstance.name], {
+          ttl: 600,
+        }));
+      } catch {
         this.loading = false;
         return;
       }
-      this.censuredByMe = response.successResponse!.instances.map(instance => instance.domain);
     }
 
     try {
@@ -139,12 +139,18 @@ export class CensuredInstancesComponent implements OnInit {
     }
 
     if (censured) {
-      this.cachedApi.getAllCensuresByInstances(
+      this.cachedApi.getCensuredDomains(
         [this.currentInstance.name],
         {clear: true},
-      ).subscribe(() => {
-        this.censuredByMe = this.censuredByMe.filter(endorsedInstance => endorsedInstance !== instance);
-        this.loading = false;
+      ).subscribe({
+        next: domains => {
+          this.censuredByMe = domains;
+          this.loading = false;
+        },
+        error: () => {
+          this.censuredByMe = this.censuredByMe.filter(censuredInstance => censuredInstance !== instance);
+          this.loading = false;
+        },
       });
     }
   }
