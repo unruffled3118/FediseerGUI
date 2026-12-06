@@ -46,6 +46,7 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
   protected readonly SynchronizationMode = SynchronizationMode;
 
   private cache: Record<string, InstanceDetailResponse[] | null> = {};
+  private endorsedLoad: {instance: string, promise: Promise<InstanceDetailResponse[]>} | null = null;
 
   public loadingSafelistedInstances = false;
   public loadingReasons = false;
@@ -99,9 +100,14 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
   }
 
   private async getFormResult(): Promise<FilterFormResult | null> {
-    const censured = await this.getInstancesToBan(false);
-    const hesitated = await this.getInstancesToBan(true);
-    const all = await this.getInstancesToBan(null);
+    // All three passes read the same two lists, and the cached api shares an in-flight
+    // request, so they can run together. Run one after the other they made the preview
+    // wait for the censures, then for the hesitations, then for a repeat of both.
+    const [censured, hesitated, all] = await Promise.all([
+      this.getInstancesToBan(false),
+      this.getInstancesToBan(true),
+      this.getInstancesToBan(null),
+    ]);
     if (censured === null || hesitated === null || all === null) {
       this.messageService.createError('Failed calculating the list of instances to ban.');
       return null;
@@ -252,25 +258,25 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
     cacheKey += String(Number(this.form.controls.includeHesitations.value));
     cacheKey += String(hesitationsMode);
 
+    const endorsed = this.loadEndorsed(myInstance);
+
     this.cache[myInstanceCacheKey] ??= await (async () => {
-      const censures = hesitationsMode === true ? [] : await this.getCensuresByInstances([myInstance]);
-      const hesitations = hesitationsMode === false || (hesitationsMode === null && !this.form.controls.includeHesitations.value)
-        ? []
-        : await this.getHesitationsByInstances([myInstance]);
+      const wantsCensures = hesitationsMode !== true;
+      const wantsHesitations = hesitationsMode === true
+        || (hesitationsMode === null && this.form.controls.includeHesitations.value);
+
+      // Both lists feed the same preview, so ask for them together. They used to be
+      // fetched one after the other, which doubled the wait on a slow api.
+      const [censures, hesitations] = await Promise.all([
+        wantsCensures ? this.getCensuresByInstances([myInstance]) : Promise.resolve([]),
+        wantsHesitations ? this.getHesitationsByInstances([myInstance]) : Promise.resolve([]),
+      ]);
 
       if (censures === null || hesitations === null) {
         return null;
       }
 
       return [...censures, ...hesitations];
-    })();
-    this.cache[`endorsed:${myInstance}`] ??= await (async () => {
-      const response = await toPromise(this.cachedApi.getEndorsementsByInstances([myInstance]));
-      if (this.apiResponseHelper.handleErrors([response])) {
-        return [];
-      }
-
-      return response.successResponse!.instances;
     })();
     this.cache[cacheKey] ??= await (async () => {
       let sourceFrom: string[];
@@ -291,10 +297,14 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
       let foreignInstanceBlocklist: InstanceDetailResponse[] = [];
       if (sourceFrom.length) {
         foreignInstanceBlocklist =  await (async () => {
-          const censures = hesitationsMode === true ? [] : await this.getCensuresByInstances(sourceFrom);
-          const hesitations = hesitationsMode === false || (hesitationsMode === null && !this.form.controls.includeHesitations.value)
-            ? []
-            : await this.getHesitationsByInstances(sourceFrom);
+          const wantsCensures = hesitationsMode !== true;
+          const wantsHesitations = hesitationsMode === true
+            || (hesitationsMode === null && this.form.controls.includeHesitations.value);
+
+          const [censures, hesitations] = await Promise.all([
+            wantsCensures ? this.getCensuresByInstances(sourceFrom) : Promise.resolve([]),
+            wantsHesitations ? this.getHesitationsByInstances(sourceFrom) : Promise.resolve([]),
+          ]);
 
           if (censures === null || hesitations === null) {
             return [];
@@ -317,7 +327,7 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
         }
       }
 
-      const myEndorsed = this.cache[`endorsed:${myInstance}`]!.map(instance => instance.domain);
+      const myEndorsed = (await endorsed).map(instance => instance.domain);
       const result = [...this.cache[myInstanceCacheKey]!, ...foreignInstanceBlocklist];
       const handled: string[] = [];
 
@@ -335,6 +345,37 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
     })();
 
     return this.cache[cacheKey]!;
+  }
+
+  /**
+   * The endorsements do not depend on the censure and hesitation lists, so this is started
+   * as soon as the diff is computed and awaited where it is needed. One in-flight promise
+   * per instance keeps the three concurrent passes from reporting the same failure thrice.
+   */
+  private loadEndorsed(myInstance: string): Promise<InstanceDetailResponse[]> {
+    const cached = this.cache[`endorsed:${myInstance}`];
+    if (cached !== undefined && cached !== null) {
+      return Promise.resolve(cached);
+    }
+
+    if (this.endorsedLoad?.instance === myInstance) {
+      return this.endorsedLoad.promise;
+    }
+
+    const promise = (async () => {
+      const response = await toPromise(this.cachedApi.getEndorsementsByInstances([myInstance]));
+      if (this.apiResponseHelper.handleErrors([response])) {
+        return [];
+      }
+
+      const instances = response.successResponse!.instances;
+      this.cache[`endorsed:${myInstance}`] = instances;
+
+      return instances;
+    })();
+    this.endorsedLoad = {instance: myInstance, promise};
+
+    return promise;
   }
 
   private async getCensuresByInstances(instances: string[]): Promise<InstanceDetailResponse[] | null> {
