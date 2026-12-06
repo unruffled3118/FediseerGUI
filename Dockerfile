@@ -4,7 +4,7 @@ ENV NG_CLI_ANALYTICS="false"
 
 COPY . /app
 WORKDIR /app
-RUN yarn install
+RUN yarn install --frozen-lockfile
 RUN yarn build
 
 FROM nginx
