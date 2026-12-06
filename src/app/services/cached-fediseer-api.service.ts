@@ -157,6 +157,10 @@ export class CachedFediseerApiService {
 
   public getAllSafelistedDomains(cacheConfig: CacheConfiguration = {}): Observable<string[]> {
     cacheConfig.ttl ??= 3_600;
+    // The safelist is public and the same for every session, and several pages want it
+    // for a dropdown. Keeping it in the permanent cache means a reload reuses it instead
+    // of paying the seven page download again.
+    cacheConfig.type ??= CacheType.Permanent;
 
     return this.cachedValue(
       this.key('safelist_domains'),
@@ -185,6 +189,19 @@ export class CachedFediseerApiService {
 
   public clearHesitationsByInstanceCache(instance: string): void {
     this.clearInstanceKeys('api~hesitations_by_instances', instance);
+  }
+
+  /**
+   * The edit pages read the censures an instance has received to find the one they gave,
+   * so that entry needs clearing when the reasons change. The existing helpers only cover
+   * the list keys.
+   */
+  public clearReceivedCensureCache(instance: string): void {
+    this.clearInstanceKeys('api~censures_for_instance', instance);
+  }
+
+  public clearReceivedHesitationCache(instance: string): void {
+    this.clearInstanceKeys('api~hesitations_for_instance', instance);
   }
 
   public getHesitationsByInstances(instances: string[], page: int = 1, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
@@ -320,6 +337,17 @@ export class CachedFediseerApiService {
           return [...new Set(response.successResponse!.instances.flatMap(instance => instance.tags))];
         }),
       ),
+    );
+  }
+
+  public getBadgeImage(url: string, cacheConfig: CacheConfiguration = {}): Observable<string> {
+    cacheConfig.ttl ??= 900;
+    cacheConfig.type ??= CacheType.Permanent;
+
+    return this.cachedValue(
+      this.key('badge', url),
+      cacheConfig,
+      () => this.api.getBadgeImage(url),
     );
   }
 

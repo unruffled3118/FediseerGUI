@@ -56,21 +56,21 @@ export class EditCensureReasonsComponent implements OnInit {
       this.availableReasons = availableReasons;
 
       const existing = await toPromise(
-        this.api.getAllCensuresByInstances([this.authManager.currentInstanceSnapshot.name]).pipe(
+        this.cachedApi.getCensuresForInstance(targetInstance).pipe(
           map(response => {
             if (this.apiResponseHelper.handleErrors([response])) {
               return null;
             }
 
-            const instance = response.successResponse!.instances.filter(
-              instance => instance.domain === targetInstance,
+            const instance = response.successResponse!.instances.find(
+              instance => instance.domain === this.authManager.currentInstanceSnapshot.name,
             );
-            if (!instance.length) {
+            if (instance === undefined) {
               this.messageService.createError(this.translator.get('error.censures.instance_not_censured'));
               return null;
             }
 
-            return instance[0];
+            return instance;
           }),
         ),
       );
@@ -106,13 +106,12 @@ export class EditCensureReasonsComponent implements OnInit {
         return;
       }
 
-      this.cachedApi.getAllCensuresByInstances([this.authManager.currentInstanceSnapshot.name], {clear: true})
-        .subscribe(() => {
-          this.loading = false;
-          this.router.navigateByUrl('/censures/my').then(() => {
-            this.messageService.createSuccess(this.translator.get('app.censures.success.update'));
-          });
-        });
+      this.cachedApi.clearCensuresByInstanceCache(this.authManager.currentInstanceSnapshot.name);
+      this.cachedApi.clearReceivedCensureCache(this.form.controls.instance.value!);
+      this.loading = false;
+      this.router.navigateByUrl('/censures/my').then(() => {
+        this.messageService.createSuccess(this.translator.get('app.censures.success.update'));
+      });
     });
   }
 }

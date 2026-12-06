@@ -59,6 +59,17 @@ export class FediseerApiService {
     return this.createUrl(`badges/guarantees/${this.authManager.currentInstanceSnapshot.name}.svg`);
   }
 
+  /**
+   * The badge endpoints answer with an svg and no cache headers, so a plain img tag makes
+   * the browser revalidate both images on every reload. Reading them once and holding them
+   * as a data url keeps that down to one fetch per cache window.
+   */
+  public getBadgeImage(url: string): Observable<string> {
+    return this.httpClient.get(url, {responseType: 'text'}).pipe(
+      map (svg => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`),
+    );
+  }
+
   public getCurrentInstanceInfo(apiKey: string | null = null): Observable<ApiResponse<InstanceDetailResponse>> {
     const headers: {apikey?: string} = {};
     if (apiKey !== null) {

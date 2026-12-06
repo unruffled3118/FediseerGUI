@@ -54,21 +54,21 @@ export class EditHesitationReasonsComponent implements OnInit {
       this.availableReasons = availableReasons;
 
       const existing = await toPromise(
-        this.api.getAllHesitationsByInstances([this.authManager.currentInstanceSnapshot.name]).pipe(
+        this.cachedApi.getHesitationsForInstance(targetInstance).pipe(
           map(response => {
             if (this.apiResponseHelper.handleErrors([response])) {
               return null;
             }
 
-            const instance = response.successResponse!.instances.filter(
-              instance => instance.domain === targetInstance,
+            const instance = response.successResponse!.instances.find(
+              instance => instance.domain === this.authManager.currentInstanceSnapshot.name,
             );
-            if (!instance.length) {
+            if (instance === undefined) {
               this.messageService.createError(`Couldn't find this instance amongst your hesitations. Are you sure you've hesitated on it?`);
               return null;
             }
 
-            return instance[0];
+            return instance;
           }),
         ),
       );
@@ -104,6 +104,8 @@ export class EditHesitationReasonsComponent implements OnInit {
         return;
       }
 
+      this.cachedApi.clearHesitationsByInstanceCache(this.authManager.currentInstanceSnapshot.name);
+      this.cachedApi.clearReceivedHesitationCache(this.form.controls.instance.value!);
       this.loading = false;
       this.router.navigateByUrl('/hesitations/my').then(() => {
         this.messageService.createSuccess(`${this.form.controls.instance.value} was successfully updated!`);

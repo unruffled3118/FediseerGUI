@@ -80,6 +80,13 @@ export class AppComponent implements OnInit {
     this.cachedApi.sweepCaches();
     this.titleService.titleChanged.subscribe(title => this.title = title);
 
+    // Several pages need the safelist for a domain dropdown, and asking for it costs seven
+    // requests while the cache is cold. Warm it once here so those pages find it ready.
+    this.cachedApi.getAllSafelistedDomains().subscribe({
+      // Warming is best effort. A page that needs the list reports its own failure.
+      error: () => { /* ignore */ },
+    });
+
     this.availableLanguages = this.transloco.getAvailableLangs().map(value => typeof value === 'string' ? value : value.id);
     if (this.database.storedLanguage) {
       this.transloco.setActiveLang(this.database.storedLanguage);
@@ -130,14 +137,14 @@ export class AppComponent implements OnInit {
       }
     });
     this.authenticationManager.currentInstance.subscribe(instance => {
+      this.endorsementsBadgeUrl = null;
+      this.guaranteesBadgeUrl = null;
+
       if (instance.anonymous) {
-        this.endorsementsBadgeUrl = null;
-        this.guaranteesBadgeUrl = null;
         return;
       }
 
-      this.endorsementsBadgeUrl = this.api.endorsementsBadgeUrl;
-      this.guaranteesBadgeUrl = this.api.guaranteesBadgeUrl;
+      this.loadBadges();
 
       this.cachedApi.getCurrentInstanceInfo(null, {clear: true}).subscribe(response => {
         if (this.apiResponseHelper.handleErrors([response])) {
@@ -231,6 +238,18 @@ export class AppComponent implements OnInit {
   @HostListener('document:keydown.escape')
   public onEscapePressed() {
     this.searchFocused = false;
+  }
+
+  private loadBadges(): void {
+    this.cachedApi.getBadgeImage(this.api.endorsementsBadgeUrl).subscribe({
+      next: image => this.endorsementsBadgeUrl = image,
+      error: () => this.endorsementsBadgeUrl = null,
+    });
+
+    this.cachedApi.getBadgeImage(this.api.guaranteesBadgeUrl).subscribe({
+      next: image => this.guaranteesBadgeUrl = image,
+      error: () => this.guaranteesBadgeUrl = null,
+    });
   }
 
   private async hideMenu(): Promise<void> {
