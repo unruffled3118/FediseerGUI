@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TitleService} from "../../../services/title.service";
 import {ApiResponse, FediseerApiService} from "../../../services/fediseer-api.service";
 import {MessageService} from "../../../services/message.service";
@@ -22,15 +23,13 @@ import {int} from "../../../types/number";
 export class SafelistedInstancesComponent implements OnInit {
   private readonly perPage = 30;
 
-  private initialLoadComplete: boolean = false;
-
   public instances: InstanceDetailResponse[] = [];
   public currentInstance: Instance = this.authManager.currentInstanceSnapshot;
   public endorsedByMe: string[] = [];
   public maxPage = 1;
   public currentPage: int = 1;
   public lastPageReached = false;
-  public pages: number[] | null = null;
+  public pages: number[] = [1];
   public loading: boolean = true;
   public loadingFilters: boolean = true;
 
@@ -41,6 +40,8 @@ export class SafelistedInstancesComponent implements OnInit {
     minimumEndorsements: new FormControl<int>(0, [Validators.min(0)]),
     minimumGuarantors: new FormControl<int>(1, [Validators.min(0)]),
   });
+
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private readonly titleService: TitleService,
@@ -57,7 +58,7 @@ export class SafelistedInstancesComponent implements OnInit {
   public async ngOnInit(): Promise<void> {
     this.titleService.title = 'Safelisted instances';
 
-    this.activatedRoute.queryParams.subscribe(async queryParams => {
+    this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(async queryParams => {
       this.loading = true;
       this.currentPage = queryParams['page'] ? Number(queryParams['page']) : 1;
 
@@ -93,27 +94,22 @@ export class SafelistedInstancesComponent implements OnInit {
         return;
       }
 
-      if (this.pages === null) {
-        this.pages = Array.from(
-          Array(Math.ceil(response.successResponse!.total / this.api.defaultPerPage)).keys(),
-        ).map(key => key + 1);
-      }
-
       this.instances = response.successResponse!.instances;
 
-      if (this.instances.length !== this.api.defaultPerPage) {
-        this.lastPageReached = true;
+      if (!this.pages.includes(this.currentPage)) {
+        this.pages.push(this.currentPage);
       }
+      this.lastPageReached = this.instances.length !== this.api.defaultPerPage;
+      if (!this.lastPageReached && !this.pages.includes(this.currentPage + 1)) {
+        this.pages.push(this.currentPage + 1);
+      }
+      this.pages.sort((a, b) => a - b);
       this.maxPage = Math.max(...this.pages);
 
       this.loading = false;
 
       this.availableTags = await toPromise(this.cachedApi.getAvailableTags());
       this.loadingFilters = false;
-
-      if (!this.initialLoadComplete) {
-        this.initialLoadComplete = true;
-      }
     });
   }
 
@@ -174,7 +170,7 @@ export class SafelistedInstancesComponent implements OnInit {
   }
 
   public async submitFilterForm(): Promise<void> {
-    this.pages = [];
+    this.pages = [1];
     this.lastPageReached = false;
     await this.loadInstances();
   }
