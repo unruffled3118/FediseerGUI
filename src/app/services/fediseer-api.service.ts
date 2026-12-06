@@ -42,6 +42,8 @@ enum HttpMethod {
 export class FediseerApiService {
   public readonly defaultPerPage: int = 30;
   public readonly maxPerPage: int = 100; // from api
+  /** How many safelisted domains the reason autocomplete samples. */
+  private readonly censuredDomainSample = 300;
 
   constructor(
     private readonly httpClient: HttpClient,
@@ -355,7 +357,11 @@ export class FediseerApiService {
     return this.sendRequest(HttpMethod.Get, `instances`);
   }
 
-  public getCensuredInstances(): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
+  public getCensuredInstances(safelistedDomains: string[] | null = null): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
+    if (safelistedDomains !== null) {
+      return this.getCensuresForDomainSample(safelistedDomains);
+    }
+
     return this.getAllSafelistedDomains().pipe(
       switchMap(response => {
         if (!response.success) {
@@ -366,54 +372,65 @@ export class FediseerApiService {
           });
         }
 
-        // Reasons autocomplete does not need every instance. Sampling keeps the request bounded.
-        const domains = response.successResponse!.domains.slice(0, 300);
-        if (domains.length === 0) {
-          return of<ApiResponse<InstanceListResponse<InstanceDetailResponse>>>({
-            success: true,
-            successResponse: {instances: [], total: 0},
-            statusCode: 200,
-          });
-        }
-
-        const chunks: string[][] = [];
-        for (let index = 0; index < domains.length; index += this.maxPerPage) {
-          chunks.push(domains.slice(index, index + this.maxPerPage));
-        }
-
-        return forkJoin(chunks.map(chunk => this.getAllCensuresByInstances(chunk))).pipe(
-          map ((responses): ApiResponse<InstanceListResponse<InstanceDetailResponse>> => {
-            const instances: InstanceDetailResponse[] = [];
-            let failure: ApiResponse<InstanceListResponse<InstanceDetailResponse>> | null = null;
-            for (const current of responses) {
-              if (!current.success) {
-                failure = current;
-                continue;
-              }
-              instances.push(...current.successResponse!.instances);
-            }
-
-            if (failure !== null) {
-              return {
-                success: false,
-                errorResponse: failure.errorResponse,
-                statusCode: failure.statusCode,
-              };
-            }
-
-            return {
-              success: true,
-              successResponse: {instances, total: instances.length},
-              statusCode: 200,
-            };
-          }),
-        );
+        return this.getCensuresForDomainSample(response.successResponse!.domains);
       }),
     );
   }
 
-  public getUsedReasons(instances: string[] = []): Observable<string[] | null> {
-    const result = instances.length > 0 ? this.getAllCensuresByInstances(instances) : this.getCensuredInstances();
+  /**
+   * Reasons autocomplete needs a sample of censures, not the full records of every
+   * censured instance. Sampling the first 300 domains and taking page one of each
+   * chunk gives the same handful of reason strings for a fixed number of requests
+   * instead of paging through every result.
+   */
+  private getCensuresForDomainSample(safelistedDomains: string[]): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
+    const domains = safelistedDomains.slice(0, this.censuredDomainSample);
+    if (domains.length === 0) {
+      return of<ApiResponse<InstanceListResponse<InstanceDetailResponse>>>({
+        success: true,
+        successResponse: {instances: [], total: 0},
+        statusCode: 200,
+      });
+    }
+
+    const chunks: string[][] = [];
+    for (let index = 0; index < domains.length; index += this.maxPerPage) {
+      chunks.push(domains.slice(index, index + this.maxPerPage));
+    }
+
+    return forkJoin(chunks.map(chunk => this.getCensuresByInstances(chunk, 1, this.maxPerPage))).pipe(
+      map ((responses): ApiResponse<InstanceListResponse<InstanceDetailResponse>> => {
+        const instances: InstanceDetailResponse[] = [];
+        let failure: ApiResponse<InstanceListResponse<InstanceDetailResponse>> | null = null;
+        for (const current of responses) {
+          if (!current.success) {
+            failure = current;
+            continue;
+          }
+          instances.push(...current.successResponse!.instances);
+        }
+
+        if (failure !== null) {
+          return {
+            success: false,
+            errorResponse: failure.errorResponse,
+            statusCode: failure.statusCode,
+          };
+        }
+
+        return {
+          success: true,
+          successResponse: {instances, total: instances.length},
+          statusCode: 200,
+        };
+      }),
+    );
+  }
+
+  public getUsedReasons(instances: string[] = [], safelistedDomains: string[] | null = null): Observable<string[] | null> {
+    const result = instances.length > 0
+      ? this.getAllCensuresByInstances(instances)
+      : this.getCensuredInstances(safelistedDomains);
 
     return result.pipe(
       map (response => {

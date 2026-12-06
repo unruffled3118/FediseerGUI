@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {ApiResponse, FediseerApiService} from "./fediseer-api.service";
 import {RuntimeCacheService} from "./cache/runtime-cache.service";
-import {finalize, map, Observable, of, shareReplay, tap} from "rxjs";
+import {catchError, finalize, map, Observable, of, shareReplay, switchMap, tap} from "rxjs";
 import {InstanceDetailResponse} from "../response/instance-detail.response";
 import {int} from "../types/number";
 import {PermanentCacheService} from "./cache/permanent-cache.service";
@@ -229,7 +229,7 @@ export class CachedFediseerApiService {
       return existing;
     }
 
-    const observable = this.api.getUsedReasons(instances).pipe(
+    const observable = this.fetchUsedReasons(instances).pipe(
       tap (reasons => {
         if (reasons === null) {
           return;
@@ -242,6 +242,21 @@ export class CachedFediseerApiService {
     this.inFlight.set(inflightKey, observable);
 
     return observable;
+  }
+
+  /**
+   * The reason autocomplete samples the safelist, so hand it the cached domain list
+   * rather than letting it download all seven pages again on every page that wants it.
+   */
+  private fetchUsedReasons(instances: string[]): Observable<string[] | null> {
+    if (instances.length > 0) {
+      return this.api.getUsedReasons(instances);
+    }
+
+    return this.getAllSafelistedDomains().pipe(
+      catchError(() => of([] as string[])),
+      switchMap(domains => this.api.getUsedReasons([], domains)),
+    );
   }
 
   public getAvailableTags(cacheConfig: CacheConfiguration = {}): Observable<string[]> {
@@ -363,7 +378,7 @@ export class CachedFediseerApiService {
     }
     this.reasonsRefreshes.add(key);
 
-    this.api.getUsedReasons(instances).pipe(
+    this.fetchUsedReasons(instances).pipe(
       finalize(() => this.reasonsRefreshes.delete(key)),
     ).subscribe({
       next: reasons => {
