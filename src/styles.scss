@@ -7,3 +7,31 @@
 .switchAccountModal {
   z-index: 5000;
 }
+
+/* Tables
+   Cells carry long prose and unbroken URLs. break-word keeps an over-long token
+   inside its cell without letting it decide the min-content width of the
+   column, which is what crushed the narrower columns before.
+   Wide tables get a .table-responsive wrapper so they scroll inside the card
+   instead of spilling past it. */
+.table td {
+  overflow-wrap: break-word;
+}
+
+.table td ul {
+  margin-bottom: 0;
+  padding-left: 1.15rem;
+}
+
+/* Action cells hold buttons only: shrink to their content, keep one row. */
+.table-actions-cell {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.table-actions {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+}

@@ -65,43 +65,45 @@
         <h3 class="card-title">{{"app.action_log" | transloco}}</h3>
       </div>
       <div class="card-body">
-        <table class="table table-bordered">
-          <tr>
-            <th>{{"app.action_log.source" | transloco}}</th>
-            <th>{{"app.action_log.target" | transloco}}</th>
-            <th>{{"app.action_log.type" | transloco}}</th>
-            <th>{{"app.action_log.activity" | transloco}}</th>
-            <th>{{"app.action_log.datetime" | transloco}}</th>
-          </tr>
-          <tr *ngFor="let item of actionLog">
-            <td>
-              <a routerLink="/instances/detail/{{item.source_domain}}">
-                {{item.source_domain}}
-              </a>
-            </td>
-            <td>
-              <ng-container *ngIf="item.target_domain === '[REDACTED]'">{{item.target_domain}}</ng-container>
-              <a *ngIf="item.target_domain !== '[REDACTED]'" routerLink="/instances/detail/{{item.target_domain}}">
-                {{item.target_domain}}
-              </a>
-            </td>
-            <td>
-              <ng-container *ngIf="item.report_type === ActionLogReportType.Censure">{{"app.censure" | transloco}}</ng-container>
-              <ng-container *ngIf="item.report_type === ActionLogReportType.Endorsement">{{"app.endorsement" | transloco}}</ng-container>
-              <ng-container *ngIf="item.report_type === ActionLogReportType.Hesitation">{{"app.hesitation" | transloco}}</ng-container>
-              <ng-container *ngIf="item.report_type === ActionLogReportType.Guarantee">{{"app.guarantee" | transloco}}</ng-container>
-              <ng-container *ngIf="item.report_type === ActionLogReportType.Solicitation">{{"app.solicitation" | transloco}}</ng-container>
-              <ng-container *ngIf="item.report_type === ActionLogReportType.Claim">{{"app.instance_claim" | transloco}}</ng-container>
-              <ng-container *ngIf="item.report_type === ActionLogReportType.Rebuttal">{{"app.rebuttal" | transloco}}</ng-container>
-            </td>
-            <td>
-              <ng-container *ngIf="item.report_activity === ActionLogReportActivity.Added">{{"app.action_log.activity.created" | transloco}}</ng-container>
-              <ng-container *ngIf="item.report_activity === ActionLogReportActivity.Deleted">{{"app.action_log.activity.deleted" | transloco}}</ng-container>
-              <ng-container *ngIf="item.report_activity === ActionLogReportActivity.Modified">{{"app.action_log.activity.modified" | transloco}}</ng-container>
-            </td>
-            <td>{{item.created | formatDatetime}}</td>
-          </tr>
-        </table>
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <tr>
+              <th>{{"app.action_log.source" | transloco}}</th>
+              <th>{{"app.action_log.target" | transloco}}</th>
+              <th>{{"app.action_log.type" | transloco}}</th>
+              <th>{{"app.action_log.activity" | transloco}}</th>
+              <th>{{"app.action_log.datetime" | transloco}}</th>
+            </tr>
+            <tr *ngFor="let item of actionLog">
+              <td>
+                <a routerLink="/instances/detail/{{item.source_domain}}">
+                  {{item.source_domain}}
+                </a>
+              </td>
+              <td>
+                <ng-container *ngIf="item.target_domain === '[REDACTED]'">{{item.target_domain}}</ng-container>
+                <a *ngIf="item.target_domain !== '[REDACTED]'" routerLink="/instances/detail/{{item.target_domain}}">
+                  {{item.target_domain}}
+                </a>
+              </td>
+              <td>
+                <ng-container *ngIf="item.report_type === ActionLogReportType.Censure">{{"app.censure" | transloco}}</ng-container>
+                <ng-container *ngIf="item.report_type === ActionLogReportType.Endorsement">{{"app.endorsement" | transloco}}</ng-container>
+                <ng-container *ngIf="item.report_type === ActionLogReportType.Hesitation">{{"app.hesitation" | transloco}}</ng-container>
+                <ng-container *ngIf="item.report_type === ActionLogReportType.Guarantee">{{"app.guarantee" | transloco}}</ng-container>
+                <ng-container *ngIf="item.report_type === ActionLogReportType.Solicitation">{{"app.solicitation" | transloco}}</ng-container>
+                <ng-container *ngIf="item.report_type === ActionLogReportType.Claim">{{"app.instance_claim" | transloco}}</ng-container>
+                <ng-container *ngIf="item.report_type === ActionLogReportType.Rebuttal">{{"app.rebuttal" | transloco}}</ng-container>
+              </td>
+              <td>
+                <ng-container *ngIf="item.report_activity === ActionLogReportActivity.Added">{{"app.action_log.activity.created" | transloco}}</ng-container>
+                <ng-container *ngIf="item.report_activity === ActionLogReportActivity.Deleted">{{"app.action_log.activity.deleted" | transloco}}</ng-container>
+                <ng-container *ngIf="item.report_activity === ActionLogReportActivity.Modified">{{"app.action_log.activity.modified" | transloco}}</ng-container>
+              </td>
+              <td>{{item.created | formatDatetime}}</td>
+            </tr>
+          </table>
+        </div>
       </div>
       <div class="card-footer">
         <ul class="pagination text-center">

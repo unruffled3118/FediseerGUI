@@ -53,38 +53,40 @@
         <p *ngIf="!currentInstance.anonymous">
           If you're looking for managing of your own censure list, go to <a routerLink="/censures/my">your censures</a>.
         </p>
-        <table class="table table-bordered">
-          <thead>
-          <tr>
-            <th>Instance</th>
-            <th>Reasons</th>
-            <th>Evidence</th>
-            <th *ngIf="!currentInstance.anonymous">Censured by me?</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let instance of instances">
-            <td><a routerLink="/instances/detail/{{instance.domain}}">{{instance.domain}}</a></td>
-            <td>
-              <code *ngIf="!instance.censureReasons.length; else listReasons">N/A</code>
-              <ng-template #listReasons>
-                <ul>
-                  <li *ngFor="let reason of instance.censureReasons">{{reason}}</li>
-                </ul>
-              </ng-template>
-            </td>
-            <td>
-              <code *ngIf="!instance.censuresEvidence">N/A</code>
-              <ng-container *ngIf="instance.censuresEvidence">{{instance.censuresEvidence}}</ng-container>
-            </td>
-            <td *ngIf="!currentInstance.anonymous">
-              <a href="javascript:void(0)" (click)="toggleCensure(instance.domain)">
-                <app-yes-no [yes]="censuredByMe.indexOf(instance.domain) > -1"></app-yes-no>
-              </a>
-            </td>
-          </tr>
-          </tbody>
-        </table>
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead>
+            <tr>
+              <th>Instance</th>
+              <th>Reasons</th>
+              <th>Evidence</th>
+              <th *ngIf="!currentInstance.anonymous">Censured by me?</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let instance of instances">
+              <td><a routerLink="/instances/detail/{{instance.domain}}">{{instance.domain}}</a></td>
+              <td>
+                <code *ngIf="!instance.censureReasons.length; else listReasons">N/A</code>
+                <ng-template #listReasons>
+                  <ul>
+                    <li *ngFor="let reason of instance.censureReasons">{{reason}}</li>
+                  </ul>
+                </ng-template>
+              </td>
+              <td>
+                <code *ngIf="!instance.censuresEvidence">N/A</code>
+                <ng-container *ngIf="instance.censuresEvidence">{{instance.censuresEvidence}}</ng-container>
+              </td>
+              <td *ngIf="!currentInstance.anonymous">
+                <a href="javascript:void(0)" (click)="toggleCensure(instance.domain)">
+                  <app-yes-no [yes]="censuredByMe.indexOf(instance.domain) > -1"></app-yes-no>
+                </a>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       <div class="card-footer">
         <ul class="pagination text-center">

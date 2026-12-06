@@ -24,55 +24,58 @@
               software: 'Mastodon'
             }" />
           </p>
-          <table class="table table-bordered">
-            <thead>
-            <tr>
-              <th>{{'app.instance' | transloco}}</th>
-              <th>{{'app.reasons' | transloco}}</th>
-              <th>{{'app.evidence' | transloco}}</th>
-              <th>{{'app.instance.status' | transloco}}</th>
-              <th>{{'app.actions' | transloco}}</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr *ngIf="guaranteed">
-              <td colspan="5">
-                <a routerLink="/censures/censure" class="btn btn-primary">{{'app.censures.button.create_censure_link' | transloco}}</a>
-              </td>
-            </tr>
-            <tr *ngIf="!instances.length">
-              <td colspan="5" *ngIf="guaranteed">{{'app.censures.no_censures_message' | transloco}}</td>
-              <td colspan="5" *ngIf="!guaranteed">{{'app.censures.unguaranteed' | transloco}}</td>
-            </tr>
-            <tr *ngFor="let instance of instances">
-              <td><a routerLink="/instances/detail/{{instance.domain}}">{{instance.domain}}</a></td>
-              <td>
-                <ul>
-                  <li *ngFor="let reason of instance.censureReasons">{{reason}}</li>
-                </ul>
-              </td>
-              <td>
-                <ng-container *ngIf="instance.censuresEvidence.length">{{instance.censuresEvidence}}</ng-container>
-                <code *ngIf="!instance.censuresEvidence.length">{{'app.not_applicable' | transloco}}</code>
-              </td>
-              <td>
-                <app-instance-status [status]="instance.state" />
-              </td>
-              <td>
-                <a routerLink="/censures/my/edit/{{instance.domain}}" type="button" class="btn btn-primary">
-                  {{'app.generic_buttons.edit' | transloco}}
-                </a>
-                &nbsp;
-                <app-instance-move-to-list
-                  instance="{{instance.domain}}"
-                  (movingInstanceFailed)="onMovingInstanceFailed($event)"
-                  (instanceMoved)="onInstanceMoved($event)"
-                  (started)="loading = true"
-                />
-              </td>
-            </tr>
-            </tbody>
-          </table>
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead>
+              <tr>
+                <th>{{'app.instance' | transloco}}</th>
+                <th>{{'app.reasons' | transloco}}</th>
+                <th>{{'app.evidence' | transloco}}</th>
+                <th>{{'app.instance.status' | transloco}}</th>
+                <th>{{'app.actions' | transloco}}</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngIf="guaranteed">
+                <td colspan="5">
+                  <a routerLink="/censures/censure" class="btn btn-primary">{{'app.censures.button.create_censure_link' | transloco}}</a>
+                </td>
+              </tr>
+              <tr *ngIf="!instances.length">
+                <td colspan="5" *ngIf="guaranteed">{{'app.censures.no_censures_message' | transloco}}</td>
+                <td colspan="5" *ngIf="!guaranteed">{{'app.censures.unguaranteed' | transloco}}</td>
+              </tr>
+              <tr *ngFor="let instance of instances">
+                <td><a routerLink="/instances/detail/{{instance.domain}}">{{instance.domain}}</a></td>
+                <td>
+                  <ul>
+                    <li *ngFor="let reason of instance.censureReasons">{{reason}}</li>
+                  </ul>
+                </td>
+                <td>
+                  <ng-container *ngIf="instance.censuresEvidence.length">{{instance.censuresEvidence}}</ng-container>
+                  <code *ngIf="!instance.censuresEvidence.length">{{'app.not_applicable' | transloco}}</code>
+                </td>
+                <td>
+                  <app-instance-status [status]="instance.state" />
+                </td>
+                <td class="table-actions-cell">
+                  <div class="table-actions">
+                    <a routerLink="/censures/my/edit/{{instance.domain}}" class="btn btn-primary btn-sm">
+                      {{'app.generic_buttons.edit' | transloco}}
+                    </a>
+                    <app-instance-move-to-list
+                      instance="{{instance.domain}}"
+                      (movingInstanceFailed)="onMovingInstanceFailed($event)"
+                      (instanceMoved)="onInstanceMoved($event)"
+                      (started)="loading = true"
+                    />
+                  </div>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
