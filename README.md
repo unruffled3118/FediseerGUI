@@ -1,9 +1,9 @@
 # Fediseer GUI (fork)
 
-This is a fork of [Fediseer/FediseerGUI](https://github.com/Fediseer/FediseerGUI), maintained by
+This is a hard fork of [Fediseer/FediseerGUI](https://github.com/Fediseer/FediseerGUI), maintained by
 [unruffled](https://github.com/unruffled3118) (unruffled@duck.com). The original project was created by
-[@rikudou@lemmings.world](https://lemmyverse.link/u/rikudou@lemmings.world). The upstream repository
-remains the canonical source for the design and most of the code.
+[@rikudou@lemmings.world](https://lemmyverse.link/u/rikudou@lemmings.world). The fork starts at upstream
+`v0.20.0` and does not take upstream changes after it. See [Fork status](#fork-status).
 
 ## Fork changes
 
@@ -81,13 +81,21 @@ and a new tab starts anonymous. The Lemmy password is kept in memory only for th
 If you used a version before this fork, the old localStorage `instance` entry and account keys are
 migrated into sessionStorage and removed from localStorage on first load.
 
-## Keeping up with upstream
+## Fork status
 
-The fork tracks `Fediseer/FediseerGUI` as the `upstream` remote:
+This is a hard fork. It starts from `Fediseer/FediseerGUI` at tag `v0.20.0` and does not merge upstream
+changes, so the `upstream` remote has been removed. Fixes made upstream after that tag are not included
+here.
+
+The upstream history stays in the log below `v0.20.0`, because the licence requires keeping the original
+copyright notice. Everything from `v0.20.0` upwards is this fork's own work, listed in
+[Fork changes](#fork-changes).
+
+Re-adding upstream is possible but deliberate rather than routine:
 
 ```sh
+git remote add upstream https://github.com/Fediseer/FediseerGUI.git
 git fetch upstream
-git merge upstream/master
 ```
 
 ## Attribution and license
