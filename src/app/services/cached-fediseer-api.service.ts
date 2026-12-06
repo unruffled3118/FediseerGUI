@@ -145,22 +145,17 @@ export class CachedFediseerApiService {
   }
 
   public clearCensuresByInstanceCache(instance: string): void {
-    const caches: Cache[] = [this.runtimeCache, this.permanentCache];
-    for (const cache of caches) {
-      const keys = cache.getKeysByPrefix('app_cache.api.censures_by_instances');
-      for (const key of keys) {
-        if (key.includes(instance)) {
-          cache.removeByKey(key);
-        }
-      }
-    }
+    this.clearCachesByPrefix('api.censures_by_instances', instance);
   }
 
   public clearHesitationsByInstanceCache(instance: string): void {
+    this.clearCachesByPrefix('api.hesitations_by_instances', instance);
+  }
+
+  private clearCachesByPrefix(prefix: string, instance: string): void {
     const caches: Cache[] = [this.runtimeCache, this.permanentCache];
     for (const cache of caches) {
-      const keys = cache.getKeysByPrefix('app_cache.api.hesitations_by_instances');
-      for (const key of keys) {
+      for (const key of cache.getKeysByPrefix(prefix)) {
         if (key.includes(instance)) {
           cache.removeByKey(key);
         }

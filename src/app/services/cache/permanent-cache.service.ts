@@ -85,7 +85,7 @@ export class PermanentCacheService implements Cache {
 
   public clearByPrefix(prefix: string): void {
     for (const key of this.getKeysByPrefix(prefix)) {
-      localStorage.removeItem(key);
+      this.removeByKey(key);
     }
   }
 
@@ -94,8 +94,11 @@ export class PermanentCacheService implements Cache {
       return [];
     }
     const result: string[] = [];
-    for (const key of Object.keys(localStorage).filter(key => key.startsWith(`${this.prefix}.${prefix}`))) {
-      result.push(key);
+    const fullPrefix = this.getKey(prefix);
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(fullPrefix)) {
+        result.push(key.substring(this.prefix.length + 1));
+      }
     }
 
     return result;
