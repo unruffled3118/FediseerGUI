@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {TitleService} from "../../../services/title.service";
 import {MessageService} from "../../../services/message.service";
@@ -25,6 +26,8 @@ export class CensureInstanceComponent implements OnInit {
   public loading: boolean = true;
   public availableReasons: string[] = [];
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private readonly titleService: TitleService,
     private readonly messageService: MessageService,
@@ -40,7 +43,7 @@ export class CensureInstanceComponent implements OnInit {
   public async ngOnInit(): Promise<void> {
     this.titleService.title = this.translator.get('app.censures.title');
 
-    this.activatedRoute.queryParams.subscribe(query => {
+    this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(query => {
       if (!query['instance']) {
         return;
       }

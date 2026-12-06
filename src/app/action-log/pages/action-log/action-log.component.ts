@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TitleService} from "../../../services/title.service";
 import {FediseerApiService} from "../../../services/fediseer-api.service";
 import {ActionLogReportActivity, ActionLogReportType, ActionLogResponse} from "../../../response/action-log.response";
@@ -42,6 +43,8 @@ export class ActionLogComponent implements OnInit {
     targetDomains: new FormControl<string[]>([]),
   });
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private readonly titleService: TitleService,
     private readonly api: FediseerApiService,
@@ -84,7 +87,7 @@ export class ActionLogComponent implements OnInit {
     });
 
 
-    this.activatedRoute.queryParams.subscribe(async params => {
+    this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(async params => {
       this.loading = true;
       this.currentPage = Number(params['page'] ?? 1);
 

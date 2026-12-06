@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Instance} from "../../../user/instance";
 import {TitleService} from "../../../services/title.service";
 import {ApiResponse, FediseerApiService} from "../../../services/fediseer-api.service";
@@ -28,6 +29,8 @@ export class SuspiciousInstancesComponent implements OnInit {
   public currentPage = 1;
   public pages: number[] = [];
   public loading: boolean = true;
+
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private readonly titleService: TitleService,
@@ -67,7 +70,7 @@ export class SuspiciousInstancesComponent implements OnInit {
 
     this.loading = false;
 
-    this.activatedRoute.queryParams.subscribe(query => {
+    this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(query => {
       this.currentPage = query['page'] ? Number(query['page']) : 1;
       this.instances = this.allInstances.slice((this.currentPage - 1) * this.perPage, this.currentPage * this.perPage);
     });

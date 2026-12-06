@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {TitleService} from "../../../services/title.service";
 import {MessageService} from "../../../services/message.service";
@@ -26,6 +27,8 @@ export class EditCensureReasonsComponent implements OnInit {
   public loading: boolean = true;
   public availableReasons: string[] = [];
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private readonly titleService: TitleService,
     private readonly messageService: MessageService,
@@ -42,7 +45,7 @@ export class EditCensureReasonsComponent implements OnInit {
   public async ngOnInit(): Promise<void> {
     this.titleService.title = this.translator.get('app.censures.update_reasons.title');
 
-    this.activatedRoute.params.subscribe(async params => {
+    this.activatedRoute.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(async params => {
       const targetInstance = params['instance'] as string;
       let availableReasons = await toPromise(this.cachedApi.getUsedReasons());
       if (availableReasons === null) {

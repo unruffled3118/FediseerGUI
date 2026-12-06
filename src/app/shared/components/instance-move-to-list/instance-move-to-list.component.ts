@@ -1,4 +1,5 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 import {ApiResponse, FediseerApiService} from "../../../services/fediseer-api.service";
 import {toPromise} from "../../../types/resolvable";
@@ -56,6 +57,8 @@ export class InstanceMoveToListComponent implements OnInit {
     targetList: new FormControl<InstanceList>(InstanceList.None),
   });
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private readonly cachedApi: CachedFediseerApiService,
     private readonly api: FediseerApiService,
@@ -104,7 +107,7 @@ export class InstanceMoveToListComponent implements OnInit {
       targetList: this.originalList,
     });
 
-    this.form.controls.targetList.valueChanges.subscribe(list => {
+    this.form.controls.targetList.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(list => {
       if (list === null) {
         return;
       }

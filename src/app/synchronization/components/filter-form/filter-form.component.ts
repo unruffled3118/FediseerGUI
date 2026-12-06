@@ -1,4 +1,5 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {SynchronizationMode} from "../../../types/synchronization-mode";
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {toPromise} from "../../../types/resolvable";
@@ -63,6 +64,8 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
     ignoreInstances: new FormControl<boolean>(false),
     ignoreInstanceList: new FormControl<string[]>([]),
   });
+
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private readonly api: FediseerApiService,
@@ -132,7 +135,7 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
       customInstances: settings.customInstances,
     });
 
-    this.form.valueChanges.subscribe(changes => {
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(changes => {
       this._instancesToBanCalculationStarted.next();
 
       const settings = this.getSettingsCallback(this.database);
@@ -151,6 +154,7 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
 
     this.form.valueChanges.pipe(
       debounceTime(500),
+      takeUntilDestroyed(this.destroyRef),
     ).subscribe(changes => {
       this.getFormResult().then(result => {
         if (result === null) {
@@ -160,7 +164,7 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
       });
     });
 
-    this.form.controls.mode.valueChanges.subscribe(mode => {
+    this.form.controls.mode.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(mode => {
       if (mode === null) {
         return;
       }
@@ -168,14 +172,14 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
       this.loadCustomInstancesSelect(mode);
       this._modeChanged.next(mode);
     });
-    this.form.controls.purgeBlocklist.valueChanges.subscribe(purge => {
+    this.form.controls.purgeBlocklist.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(purge => {
       if (purge === null) {
         return;
       }
 
       this._purgeChanged.next(purge);
     });
-    this.form.controls.filterByReasons.valueChanges.subscribe(filter => {
+    this.form.controls.filterByReasons.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(filter => {
       if (!filter) {
         return;
       }

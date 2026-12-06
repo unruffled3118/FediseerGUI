@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TitleService} from "../../../services/title.service";
 import {Instance} from "../../../user/instance";
 import {ApiResponse, FediseerApiService} from "../../../services/fediseer-api.service";
@@ -45,6 +46,8 @@ export class CensuredInstancesComponent implements OnInit {
     onlyMatching: new FormControl<boolean>(false),
     matchingReasons: new FormControl<string[]>([]),
   });
+
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private readonly titleService: TitleService,
@@ -115,7 +118,7 @@ export class CensuredInstancesComponent implements OnInit {
 
     await this.loadInstances(false);
 
-    this.activatedRoute.queryParams.subscribe(query => {
+    this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(query => {
       this.currentPage = query['page'] ? Number(query['page']) : 1;
       this.loadInstances(false);
     });

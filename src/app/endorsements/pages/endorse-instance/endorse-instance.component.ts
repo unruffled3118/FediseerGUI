@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TitleService} from "../../../services/title.service";
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {MessageService} from "../../../services/message.service";
@@ -23,6 +24,8 @@ export class EndorseInstanceComponent implements OnInit {
   public loading: boolean = true;
   public availableReasons: string[] = [];
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private readonly titleService: TitleService,
     private readonly messageService: MessageService,
@@ -38,7 +41,7 @@ export class EndorseInstanceComponent implements OnInit {
   public async ngOnInit(): Promise<void> {
     this.titleService.title = this.translator.get('app.endorsements.add.title');
 
-    this.activatedRoute.queryParams.subscribe(query => {
+    this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(query => {
       if (!query['instance']) {
         return;
       }

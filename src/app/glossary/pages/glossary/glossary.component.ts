@@ -1,4 +1,5 @@
-import {AfterViewInit, Component, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnInit, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TitleService} from "../../../services/title.service";
 import {AuthenticationManagerService} from "../../../services/authentication-manager.service";
 import {Instance} from "../../../user/instance";
@@ -15,6 +16,8 @@ export class GlossaryComponent implements OnInit, AfterViewInit {
 
   private fragment: string | null = null;
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private readonly titleService: TitleService,
     private readonly authManager: AuthenticationManagerService,
@@ -25,7 +28,7 @@ export class GlossaryComponent implements OnInit, AfterViewInit {
 
   public async ngOnInit(): Promise<void> {
     this.titleService.title = this.translator.get('app.glossary');
-    this.route.fragment.subscribe(fragment => { this.fragment = fragment; });
+    this.route.fragment.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(fragment => { this.fragment = fragment; });
   }
 
   public async ngAfterViewInit(): Promise<void> {

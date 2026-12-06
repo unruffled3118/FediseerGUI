@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TitleService} from "../../../services/title.service";
 import {FediseerApiService} from "../../../services/fediseer-api.service";
 import {AuthenticationManagerService} from "../../../services/authentication-manager.service";
@@ -17,6 +18,8 @@ export class SuspiciousInstanceDetailComponent implements OnInit {
   public loading: boolean = true;
   public detail: SuspiciousInstanceDetailResponse | null = null;
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private readonly titleService: TitleService,
     private readonly api: FediseerApiService,
@@ -29,7 +32,7 @@ export class SuspiciousInstanceDetailComponent implements OnInit {
   }
 
   public async ngOnInit(): Promise<void> {
-    this.activatedRoute.params.subscribe(async params => {
+    this.activatedRoute.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(async params => {
       this.loading = true;
 
       const instanceDomain = <string>params['instance'];

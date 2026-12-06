@@ -1,4 +1,5 @@
-import {Component} from '@angular/core';
+import {Component, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FilterSpecialValueAllInstances} from "../../../shared/constants";
 import {NormalizedInstanceDetailResponse} from "../../../response/normalized-instance-detail.response";
 import {Instance} from "../../../user/instance";
@@ -45,6 +46,8 @@ export class HesitatedInstancesComponent {
     onlyMatching: new FormControl<boolean>(false),
     matchingReasons: new FormControl<string[]>([]),
   });
+
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private readonly titleService: TitleService,
@@ -113,7 +116,7 @@ export class HesitatedInstancesComponent {
 
     await this.loadInstances(false);
 
-    this.activatedRoute.queryParams.subscribe(query => {
+    this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(query => {
       this.currentPage = query['page'] ? Number(query['page']) : 1;
       this.loadInstances(false);
     });

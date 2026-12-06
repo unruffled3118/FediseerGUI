@@ -1,4 +1,5 @@
-import {Component} from '@angular/core';
+import {Component, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {TitleService} from "../../../services/title.service";
 import {MessageService} from "../../../services/message.service";
@@ -25,6 +26,8 @@ export class EditHesitationReasonsComponent {
   public loading: boolean = true;
   public availableReasons: string[] = [];
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private readonly titleService: TitleService,
     private readonly messageService: MessageService,
@@ -40,7 +43,7 @@ export class EditHesitationReasonsComponent {
   public async ngOnInit(): Promise<void> {
     this.titleService.title = 'Update hesitation reasons';
 
-    this.activatedRoute.params.subscribe(async params => {
+    this.activatedRoute.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(async params => {
       const targetInstance = params['instance'] as string;
       let availableReasons = await toPromise(this.cachedApi.getUsedReasons());
       if (availableReasons === null) {
