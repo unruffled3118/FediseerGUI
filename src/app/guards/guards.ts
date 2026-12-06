@@ -1,4 +1,4 @@
-import {CanActivateFn, Router, UrlSegmentGroup, UrlTree} from "@angular/router";
+import {CanActivateFn, Router} from "@angular/router";
 import {AuthenticationManagerService} from "../services/authentication-manager.service";
 import {inject} from "@angular/core";
 import {map} from "rxjs";

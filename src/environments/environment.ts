@@ -5,11 +5,12 @@ function getEnvironmentVariable<T>(variable: string, defaultValue: T): T {
     return defaultValue;
   }
 
-  if (typeof (<any>window)[variable] === 'undefined') {
+  const value = (window as unknown as Record<string, unknown>)[variable];
+  if (typeof value === 'undefined') {
     return defaultValue;
   }
 
-  return <T>(<any>window)[variable];
+  return value as T;
 }
 
 export const environment = {

@@ -21,8 +21,8 @@ import {TranslatorService} from "../../../services/translator.service";
 export class MyCensuresComponent implements OnInit {
   public instances: NormalizedInstanceDetailResponse[] = [];
   public instance: Observable<Instance> = this.authManager.currentInstance;
-  public guaranteed: boolean = false;
-  public loading: boolean = true;
+  public guaranteed = false;
+  public loading = true;
   public software: string | null = null;
 
   constructor(

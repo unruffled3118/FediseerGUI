@@ -83,7 +83,7 @@ export class MastodonApiService {
 
           return request(nextUrl.toString());
         }),
-        reduce((acc, value) => acc.concat(value.body!), <MastodonBlocklistResponse>[]),
+        reduce((acc, value) => acc.concat(value.body!), ([] as MastodonBlocklistResponse)),
       );
     });
   }
@@ -106,11 +106,11 @@ export class MastodonApiService {
     });
   }
 
-  public deleteFromBlocklist(instance: string, token: string, instanceId: string): Observable<{}> {
+  public deleteFromBlocklist(instance: string, token: string, instanceId: string): Observable<object> {
     return defer(() => {
       assertValidDomain(instance);
 
-      return this.httpClient.delete<{}>(`https://${instance}/api/v1/admin/domain_blocks/${instanceId}`, {
+      return this.httpClient.delete<object>(`https://${instance}/api/v1/admin/domain_blocks/${instanceId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',

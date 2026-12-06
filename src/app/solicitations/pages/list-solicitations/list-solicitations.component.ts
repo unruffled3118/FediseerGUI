@@ -17,7 +17,7 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
     standalone: false
 })
 export class ListSolicitationsComponent implements OnInit {
-  public loading: boolean = true;
+  public loading = true;
   public instances: SolicitationInstanceDetailResponse[] = [];
   public currentInstance: Instance = this.authManager.currentInstanceSnapshot;
   public currentInstanceDetail: InstanceDetailResponse | null = null;

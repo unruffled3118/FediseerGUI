@@ -18,9 +18,9 @@ import {InstanceMoveEvent} from "../../../shared/components/instance-move-to-lis
     standalone: false
 })
 export class MyHesitationsComponent implements OnInit {
-  public loading: boolean = true;
+  public loading = true;
   public instances: NormalizedInstanceDetailResponse[] = [];
-  public guaranteed: boolean = false;
+  public guaranteed = false;
   public instance: Observable<Instance> = this.authManager.currentInstance;
   public software: string | null = null;
 

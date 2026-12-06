@@ -6,7 +6,7 @@ import {AuthenticationManagerService} from "../../../services/authentication-man
 import {LemmyApiService} from "../../../services/lemmy-api.service";
 import {toPromise} from "../../../types/resolvable";
 import {debounceTime} from "rxjs";
-import {ApiResponse, FediseerApiService} from "../../../services/fediseer-api.service";
+import {FediseerApiService} from "../../../services/fediseer-api.service";
 import {ApiResponseHelperService} from "../../../services/api-response-helper.service";
 import {MessageService} from "../../../services/message.service";
 import { HttpErrorResponse } from "@angular/common/http";
@@ -19,7 +19,6 @@ import {
 } from "../../components/filter-form/filter-form.component";
 import {LemmySynchronizationSettings} from "../../../types/lemmy-synchronization-settings";
 import {NewToStringCallback} from "../../components/blocklist-diff/blocklist-diff.component";
-import {SuccessResponse} from "../../../response/success.response";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 import {mapWithConcurrency} from "../../../shared/helper/concurrency";
 
@@ -124,7 +123,7 @@ export class SynchronizeLemmyComponent implements OnInit {
         this.form.controls.totp.value,
       ));
     } catch (e) {
-      const error = (<HttpErrorResponse>e).error.error;
+      const error = (e as HttpErrorResponse).error.error;
       switch (error) {
         case 'missing_totp_token':
           this.messageService.createError(`You're missing the TOTP token.`);
@@ -152,7 +151,7 @@ export class SynchronizeLemmyComponent implements OnInit {
 
       return true;
     } catch (e) {
-      const error = (<HttpErrorResponse>e).error.error;
+      const error = (e as HttpErrorResponse).error.error;
       this.messageService.createError(`There was an error: ${error}`);
       return null;
     }
@@ -162,7 +161,7 @@ export class SynchronizeLemmyComponent implements OnInit {
     try {
       return await toPromise(this.lemmyApi.getBlockedInstances(instance));
     } catch (e) {
-      const error = (<HttpErrorResponse>e).error.error;
+      const error = (e as HttpErrorResponse).error.error;
       this.messageService.createError(`There was an error: ${error}`);
       return null;
     }
@@ -205,7 +204,7 @@ export class SynchronizeLemmyComponent implements OnInit {
       try {
         await toPromise(this.lemmyApi.updateBlocklist(myInstance, jwt, newInstances));
       } catch (e) {
-        const error = (<HttpErrorResponse>e).error.error;
+        const error = (e as HttpErrorResponse).error.error;
         this.messageService.createError(`There was an error: ${error}`);
         return;
       }

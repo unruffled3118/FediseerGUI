@@ -29,7 +29,7 @@ export class SuspiciousInstancesComponent implements OnInit {
   public maxPage = 1;
   public currentPage = 1;
   public pages: number[] = [];
-  public loading: boolean = true;
+  public loading = true;
 
   private readonly destroyRef = inject(DestroyRef);
 

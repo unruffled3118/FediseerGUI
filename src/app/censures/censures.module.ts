@@ -5,7 +5,6 @@ import { MyCensuresComponent } from './pages/my-censures/my-censures.component';
 import { CensureInstanceComponent } from './pages/censure-instance/censure-instance.component';
 import {ReactiveFormsModule} from "@angular/forms";
 import {SharedModule} from "../shared/shared.module";
-import { SynchronizeLemmyComponent } from '../synchronization/pages/synchronize-lemmy/synchronize-lemmy.component';
 import {Guards} from "../guards/guards";
 import { EditCensureReasonsComponent } from './pages/edit-censure-reasons/edit-censure-reasons.component';
 

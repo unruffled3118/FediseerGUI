@@ -18,7 +18,7 @@ export class GuaranteeInstanceComponent implements OnInit {
   public form = new FormGroup({
     instance: new FormControl<string>('', [Validators.required]),
   });
-  public loading: boolean = false;
+  public loading = false;
 
   constructor(
     private readonly titleService: TitleService,

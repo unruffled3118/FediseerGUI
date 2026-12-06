@@ -21,8 +21,8 @@ export class MyEndorsementsComponent implements OnInit {
   public endorsementsForMyInstance: NormalizedInstanceDetailResponse[] = [];
   public endorsementsByMyInstance: NormalizedInstanceDetailResponse[] = [];
   public instance: Observable<Instance> = this.authManager.currentInstance;
-  public guaranteed: boolean = false;
-  public loading: boolean = true;
+  public guaranteed = false;
+  public loading = true;
 
   constructor(
     private readonly titleService: TitleService,

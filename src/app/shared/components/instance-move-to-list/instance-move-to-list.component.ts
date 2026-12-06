@@ -38,7 +38,7 @@ export class InstanceMoveToListComponent implements OnInit {
   private _instanceMoveFailed: EventEmitter<InstanceMoveEvent> = new EventEmitter<InstanceMoveEvent>();
   private _started: EventEmitter<void> = new EventEmitter<void>();
 
-  @Input({required: true}) instance: string = '';
+  @Input({required: true}) instance = '';
   @Input() originalList: InstanceList | null = null;
 
   @Output() get instanceMoved(): Observable<InstanceMoveEvent> {
@@ -53,7 +53,7 @@ export class InstanceMoveToListComponent implements OnInit {
     return this._started;
   }
 
-  public loading: boolean = true;
+  public loading = true;
   public form = new FormGroup({
     targetList: new FormControl<InstanceList>(InstanceList.None),
   });

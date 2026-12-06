@@ -32,8 +32,8 @@ export class SafelistedInstancesComponent implements OnInit {
   public currentPage: int = 1;
   public lastPageReached = false;
   public pages: number[] = [1];
-  public loading: boolean = true;
-  public loadingFilters: boolean = true;
+  public loading = true;
+  public loadingFilters = true;
 
   public availableTags: string[] = [];
 
@@ -107,7 +107,8 @@ export class SafelistedInstancesComponent implements OnInit {
       // Tags are expensive to build. Load them in the background so the filter form is usable now.
       this.cachedApi.getAvailableTags().subscribe({
         next: tags => this.availableTags = tags,
-        error: () => {},
+        // Tags only feed the filter dropdown; an empty list still leaves the page usable.
+        error: () => { /* ignore */ },
       });
     });
   }

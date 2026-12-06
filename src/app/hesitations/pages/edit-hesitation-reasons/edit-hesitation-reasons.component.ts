@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {TitleService} from "../../../services/title.service";
@@ -18,13 +18,13 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
     styleUrls: ['./edit-hesitation-reasons.component.scss'],
     standalone: false
 })
-export class EditHesitationReasonsComponent {
+export class EditHesitationReasonsComponent implements OnInit {
   public form = new FormGroup({
     instance: new FormControl<string>({value: '', disabled: true}, [Validators.required]),
     reasons: new FormControl<string[]>([]),
     evidence: new FormControl<string | null>(null),
   });
-  public loading: boolean = true;
+  public loading = true;
   public availableReasons: string[] = [];
 
   private readonly destroyRef = inject(DestroyRef);

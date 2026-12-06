@@ -7,7 +7,7 @@ function base64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-export function randomUrlSafeString(byteLength: number = 32): string {
+export function randomUrlSafeString(byteLength = 32): string {
   if (typeof crypto === 'undefined' || typeof crypto.getRandomValues !== 'function') {
     throw new Error('A secure random generator is required for the OAuth flow.');
   }

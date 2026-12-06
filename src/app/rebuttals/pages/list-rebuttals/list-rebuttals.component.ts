@@ -1,4 +1,4 @@
-import {Component, computed, input, OnInit, signal} from '@angular/core';
+import {Component, computed, OnInit, signal} from '@angular/core';
 import {TitleService} from "../../../services/title.service";
 import {TranslatorService} from "../../../services/translator.service";
 import {SharedModule} from "../../../shared/shared.module";
@@ -6,7 +6,7 @@ import {InstanceDetailResponse} from "../../../response/instance-detail.response
 import {FediseerApiService} from "../../../services/fediseer-api.service";
 import {AuthenticationManagerService} from "../../../services/authentication-manager.service";
 import {toPromise} from "../../../types/resolvable";
-import {filter, map, zip} from "rxjs";
+import {map, zip} from "rxjs";
 import {ApiResponseHelperService} from "../../../services/api-response-helper.service";
 import {NormalizedInstanceDetailResponse} from "../../../response/normalized-instance-detail.response";
 import {RouterLink} from "@angular/router";

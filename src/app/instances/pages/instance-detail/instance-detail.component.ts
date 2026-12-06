@@ -32,8 +32,8 @@ export class InstanceDetailComponent implements OnInit {
   public guaranteesGiven: InstanceDetailResponse[] | null = null;
   public detail: InstanceDetailResponse | null = null;
 
-  public loading: boolean = true;
-  public myInstance: boolean = false;
+  public loading = true;
+  public myInstance = false;
   public myInstanceName: string | null = null;
   public myInstanceHasGivenCensure = false;
   public myInstanceHasGivenHesitation = false;
@@ -66,7 +66,7 @@ export class InstanceDetailComponent implements OnInit {
         this.guaranteesGiven = [];
         this.detail = null;
 
-        const instanceDomain = <string>params['instance'];
+        const instanceDomain = params['instance'] as string;
         this.titleService.title = `${instanceDomain} | Instance detail`;
 
         return forkJoin([
@@ -141,12 +141,12 @@ export class InstanceDetailComponent implements OnInit {
     });
   }
 
-  public async onMovingInstanceFailed(event: InstanceMoveEvent) {
-
+  public async onMovingInstanceFailed(_event: InstanceMoveEvent) {
+    // The widget keeps its own selection state when a move fails, so there is nothing to undo here.
   }
 
-  public async onInstanceMoved(event: InstanceMoveEvent) {
-
+  public async onInstanceMoved(_event: InstanceMoveEvent) {
+    // Nothing on this page shows list membership, so a successful move needs no refresh.
   }
 
   public async removeRebuttal(sourceInstance: string) {

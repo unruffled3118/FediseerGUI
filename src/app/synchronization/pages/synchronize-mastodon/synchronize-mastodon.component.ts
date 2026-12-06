@@ -54,11 +54,11 @@ export class SynchronizeMastodonComponent implements OnInit {
   public originallyBlockedInstances: MastodonBlocklistItem[] = [];
   public sourceBlockedInstances: MastodonBlocklistItem[] = [];
 
-  public loading: boolean = true;
-  public oauthSetupFinished: boolean = true;
+  public loading = true;
+  public oauthSetupFinished = true;
 
   public currentMode: SynchronizationMode | null = null;
-  public loadingPreview: boolean = true;
+  public loadingPreview = true;
   public purgeMode: boolean | null = null;
   public instancesToBanPreview: InstanceDetailResponse[] | null = null;
   public myCensuredInstances: string[] = [];
@@ -70,7 +70,7 @@ export class SynchronizeMastodonComponent implements OnInit {
     return database.mastodonSynchronizationSettings;
   }
   public instanceToStringCallback: OriginalToStringCallback<MastodonBlocklistItem> = instance => instance.domain;
-  public loadingPreviewMastodonToFediseer: boolean = true;
+  public loadingPreviewMastodonToFediseer = true;
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -111,7 +111,7 @@ export class SynchronizeMastodonComponent implements OnInit {
       censuresMode: this.syncSettings.censuresMode,
     });
 
-    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(changes => {
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       // this is done as an assignment to a new object because typescript won't let you compile if you miss any
       this.database.mastodonSynchronizationSettings = {
         oauthClientId: this.syncSettings.oauthClientId,
@@ -217,13 +217,13 @@ export class SynchronizeMastodonComponent implements OnInit {
   private async getBlockedInstancesFromSource(instance: string): Promise<MastodonBlocklistItem[] | null> {
     try {
       return await toPromise(this.mastodonApi.getBlocklist(instance, this.syncSettings.oauthToken!));
-    } catch (e) {
+    } catch {
       return null;
     }
   }
 
   private addInstancesToBlocklist(
-    tasks: Array<() => Promise<unknown>>,
+    tasks: (() => Promise<unknown>)[],
     myInstance: string,
     token: string,
     items: NormalizedInstanceDetailResponse[],
@@ -292,7 +292,7 @@ export class SynchronizeMastodonComponent implements OnInit {
     }
 
     const token = this.syncSettings.oauthToken!;
-    const tasks: Array<() => Promise<unknown>> = [];
+    const tasks: (() => Promise<unknown>)[] = [];
 
     for (const item of instancesToRemove) {
       tasks.push(() => toPromise(this.mastodonApi.deleteFromBlocklist(myInstance, token, item.id)));
@@ -315,7 +315,7 @@ export class SynchronizeMastodonComponent implements OnInit {
     try {
       await mapWithConcurrency(tasks, 5, task => task());
       this.messageService.createSuccess('The blocklist was successfully updated.');
-    } catch (e) {
+    } catch {
       this.messageService.createError('Failed to update the blocklist.')
     }
 

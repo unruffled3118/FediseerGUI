@@ -22,7 +22,7 @@ export class EndorseInstanceComponent implements OnInit {
     instance: new FormControl<string>('', [Validators.required]),
     reasons: new FormControl<string[]>([]),
   });
-  public loading: boolean = true;
+  public loading = true;
   public availableReasons: string[] = [];
 
   private readonly destroyRef = inject(DestroyRef);

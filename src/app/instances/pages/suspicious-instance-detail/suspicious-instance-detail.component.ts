@@ -16,7 +16,7 @@ import {SuspiciousInstanceDetailResponse} from "../../../response/suspicious-ins
     standalone: false
 })
 export class SuspiciousInstanceDetailComponent implements OnInit {
-  public loading: boolean = true;
+  public loading = true;
   public detail: SuspiciousInstanceDetailResponse | null = null;
 
   private readonly destroyRef = inject(DestroyRef);
@@ -36,7 +36,7 @@ export class SuspiciousInstanceDetailComponent implements OnInit {
     this.activatedRoute.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(async params => {
       this.loading = true;
 
-      const instanceDomain = <string>params['instance'];
+      const instanceDomain = params['instance'] as string;
       this.titleService.title = `${instanceDomain} | Instance detail`;
 
       const instanceList = await toPromise(this.api.getSuspiciousInstances());

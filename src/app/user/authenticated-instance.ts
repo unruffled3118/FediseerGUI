@@ -1,7 +1,7 @@
 import {Instance} from "./instance";
 
 export class AuthenticatedInstance implements Instance {
-  public readonly anonymous: false = false;
+  public readonly anonymous = false as const;
   constructor(
     public readonly name: string,
     public readonly apiKey: string,

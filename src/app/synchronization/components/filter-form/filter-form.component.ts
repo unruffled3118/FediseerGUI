@@ -45,7 +45,7 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
 
   protected readonly SynchronizationMode = SynchronizationMode;
 
-  private cache: {[key: string]: InstanceDetailResponse[] | null} = {};
+  private cache: Record<string, InstanceDetailResponse[] | null> = {};
 
   public loadingSafelistedInstances = false;
   public loadingReasons = false;
@@ -156,7 +156,7 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
     this.form.valueChanges.pipe(
       debounceTime(500),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe(changes => {
+    ).subscribe(() => {
       this.getFormResult().then(result => {
         if (result === null) {
           return;

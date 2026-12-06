@@ -37,7 +37,7 @@ export class TranslatorService {
         this.loadedLanguages.push(language);
       }),
       switchMap(() => {
-        const language = <string>this.transloco.config.fallbackLang;
+        const language = this.transloco.config.fallbackLang as string;
         if (this.loadedLanguages.includes(language)) {
           return of(void 0);
         }
@@ -48,7 +48,7 @@ export class TranslatorService {
         if (result === null) {
           return;
         }
-        const language = <string>this.transloco.config.fallbackLang;
+        const language = this.transloco.config.fallbackLang as string;
         this.loadedLanguages.push(language);
       }),
       map(() => void 0),

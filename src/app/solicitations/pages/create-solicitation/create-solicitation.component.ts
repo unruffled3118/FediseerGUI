@@ -16,7 +16,7 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
     standalone: false
 })
 export class CreateSolicitationComponent implements OnInit {
-  public loading: boolean = true;
+  public loading = true;
   public currentInstance: InstanceDetailResponse | null = null;
 
   public form = new FormGroup({

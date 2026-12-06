@@ -6,7 +6,7 @@ import {Pipe, PipeTransform} from '@angular/core';
 })
 export class KeysPipe implements PipeTransform {
 
-  transform(value: any): string[] {
+  transform(value: object): string[] {
     return Object.keys(value);
   }
 

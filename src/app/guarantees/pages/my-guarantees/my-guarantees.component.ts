@@ -18,10 +18,10 @@ import {int} from "../../../types/number";
     standalone: false
 })
 export class MyGuaranteesComponent implements OnInit {
-  public guarantor: string = '';
+  public guarantor = '';
   public instancesGuaranteedByMe: InstanceDetailResponse[] = [];
   public instance: Instance = this.authManager.currentInstanceSnapshot;
-  public loading: boolean = true;
+  public loading = true;
   public maxGuarantees: int = 0;
 
   constructor(

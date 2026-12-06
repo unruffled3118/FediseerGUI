@@ -372,7 +372,8 @@ export class CachedFediseerApiService {
         }
         this.saveReasons(key, permanentKey, reasons, cacheConfig, {type: CacheType.Permanent, ttl: 0});
       },
-      error: () => {},
+      // The previous reasons stay cached, so the next request retries the refresh.
+      error: () => { /* ignore */ },
     });
   }
 

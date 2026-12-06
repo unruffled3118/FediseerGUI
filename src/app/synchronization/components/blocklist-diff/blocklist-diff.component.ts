@@ -16,13 +16,13 @@ export class BlocklistDiffComponent<TOriginalInstance, TNewInstance> implements 
   @Input() originalList: TOriginalInstance[] = [];
   @Input() newList: TNewInstance[] = [];
 
-  @Input() purgeMode: boolean = false;
+  @Input() purgeMode = false;
 
-  @Input() originalToStringCallback: OriginalToStringCallback<TOriginalInstance> = instance => <string>instance;
-  @Input() newToStringCallback: NewToStringCallback<TNewInstance> = (instance) => (<InstanceDetailResponse>instance).domain;
+  @Input() originalToStringCallback: OriginalToStringCallback<TOriginalInstance> = instance => (instance as string);
+  @Input() newToStringCallback: NewToStringCallback<TNewInstance> = (instance) => (instance as InstanceDetailResponse).domain;
 
   @Input() addedText: Resolvable<string> = 'This instance is only on Fediseer and not synchronized to your instance.';
-  @Input() highlightRemoved: boolean = true;
+  @Input() highlightRemoved = true;
 
   public added: string[] = [];
   public removed: string[] = [];

@@ -7,7 +7,7 @@ import { provideHttpClient, withInterceptorsFromDi } from "@angular/common/http"
 import {NotificationComponent} from './components/notification/notification.component';
 import {HomePageComponent} from './pages/home-page/home-page.component';
 import {SharedModule} from "./shared/shared.module";
-import {FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {ReactiveFormsModule} from "@angular/forms";
 import {TranslocoRootModule} from './transloco-root.module';
 import {defaultTranslocoMarkupTranspilers, provideTranslationMarkupTranspiler} from "ngx-transloco-markup";
 import {CodeTagTranspiler} from "./services/transloco-transpiler/code-tag.transpiler";

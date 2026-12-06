@@ -20,7 +20,7 @@ export class EditOwnInstanceComponent implements OnInit {
 
   private originalTags: string[] = [];
 
-  public loading: boolean = true;
+  public loading = true;
   public detail: InstanceDetailResponse | null = null;
   public form = new FormGroup({
     sysadmins: new FormControl<number | null>(null),
@@ -69,7 +69,7 @@ export class EditOwnInstanceComponent implements OnInit {
     const addedTags = this.form.controls.tags.value!.filter(tag => !this.originalTags.includes(tag));
     const removedTags = this.originalTags.filter(tag => !this.form.controls.tags.value!.includes(tag));
 
-    const requests: Promise<ApiResponse<any>>[] = [
+    const requests: Promise<ApiResponse<unknown>>[] = [
       toPromise(this.api.updateInstanceData(this.detail!.domain, {
         moderators: this.form.controls.moderators.value,
         sysadmins: this.form.controls.sysadmins.value,

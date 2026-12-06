@@ -14,6 +14,7 @@ remains the canonical source for the design and most of the code.
 - The Docker entrypoint reads `FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES` and no longer appends duplicate assignments on restart.
 - Component subscriptions are torn down when the component is destroyed.
 - Unit tests cover the cache primitives and the page-list transitions.
+- ESLint with angular-eslint 19 checks the TypeScript and the templates, and `yarn lint` runs it.
 
 ## Running
 
@@ -25,6 +26,8 @@ remains the canonical source for the design and most of the code.
   - to install dependencies
 - `yarn build`
   - to build the app
+- `yarn lint`
+  - to check the code and the templates against the lint rules
 - copy contents of `dist/FediseerGUI/browser` to your favorite webserver
 - configure your webserver to route all pages to `index.html`
 

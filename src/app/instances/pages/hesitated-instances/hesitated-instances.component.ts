@@ -1,9 +1,8 @@
-import {Component, DestroyRef, inject} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FilterSpecialValueAllInstances} from "../../../shared/constants";
 import {NormalizedInstanceDetailResponse} from "../../../response/normalized-instance-detail.response";
 import {Instance} from "../../../user/instance";
-import {InstanceDetailResponse} from "../../../response/instance-detail.response";
 import {FormControl, FormGroup} from "@angular/forms";
 import {environment} from "../../../../environments/environment";
 import {TitleService} from "../../../services/title.service";
@@ -24,7 +23,7 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
     styleUrls: ['./hesitated-instances.component.scss'],
     standalone: false
 })
-export class HesitatedInstancesComponent {
+export class HesitatedInstancesComponent implements OnInit {
   private readonly perPage = 30;
 
   public readonly filterInstanceSpecialValueAll = FilterSpecialValueAllInstances;
@@ -36,7 +35,7 @@ export class HesitatedInstancesComponent {
   public maxPage = 1;
   public currentPage = 1;
   public pages: number[] = [];
-  public loading: boolean = true;
+  public loading = true;
   public allSafelistedDomains: string[] = [];
 
   public filterForm = new FormGroup({
@@ -152,7 +151,7 @@ export class HesitatedInstancesComponent {
     });
   }
 
-  public async loadInstances(redirect: boolean = true): Promise<void> {
+  public async loadInstances(redirect = true): Promise<void> {
     this.loading = true;
 
     const response = await toPromise(this.cachedApi.getHesitationsByInstances(
@@ -226,7 +225,7 @@ export class HesitatedInstancesComponent {
 
         sourceInstances = [...new Set([
           ...sourceInstances,
-          ...(<string[]>guaranteed.flat(Infinity)),
+          ...(guaranteed.flat(Infinity) as string[]),
         ])];
       }
     }

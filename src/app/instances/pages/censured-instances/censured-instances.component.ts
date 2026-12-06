@@ -9,7 +9,6 @@ import {AuthenticationManagerService} from "../../../services/authentication-man
 import {ApiResponseHelperService} from "../../../services/api-response-helper.service";
 import {toPromise} from "../../../types/resolvable";
 import {SuccessResponse} from "../../../response/success.response";
-import {InstanceDetailResponse} from "../../../response/instance-detail.response";
 import {NormalizedInstanceDetailResponse} from "../../../response/normalized-instance-detail.response";
 import {FormControl, FormGroup} from "@angular/forms";
 import {debounceTime} from "rxjs";
@@ -36,7 +35,7 @@ export class CensuredInstancesComponent implements OnInit {
   public maxPage = 1;
   public currentPage = 1;
   public pages: number[] = [];
-  public loading: boolean = true;
+  public loading = true;
   public allSafelistedDomains: string[] = [];
 
   public filterForm = new FormGroup({
@@ -195,7 +194,7 @@ export class CensuredInstancesComponent implements OnInit {
 
         sourceInstances = [...new Set([
           ...sourceInstances,
-          ...(<string[]>guaranteed.flat(Infinity)),
+          ...(guaranteed.flat(Infinity) as string[]),
         ])];
       }
     }
@@ -203,7 +202,7 @@ export class CensuredInstancesComponent implements OnInit {
     return sourceInstances;
   }
 
-  public async loadInstances(redirect: boolean = true): Promise<void> {
+  public async loadInstances(redirect = true): Promise<void> {
     this.loading = true;
 
     const response = await toPromise(this.cachedApi.getCensuresByInstances(

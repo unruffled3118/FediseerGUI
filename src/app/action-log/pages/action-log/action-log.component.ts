@@ -26,13 +26,13 @@ export class ActionLogComponent implements OnInit {
   protected readonly ActionLogReportType = ActionLogReportType;
   protected readonly ActionLogReportActivity = ActionLogReportActivity;
 
-  public loading: boolean = true;
+  public loading = true;
   public actionLog: ActionLogResponse | null = null;
-  public filtersLoading: boolean = true;
+  public filtersLoading = true;
 
   public pages: int[] = range(5);
   public currentPage: int = 1;
-  public lastPageReached: boolean = false;
+  public lastPageReached = false;
 
   public safelistedDomains: string[] | null = null;
   public blocklistedDomains: string[] | null = null;

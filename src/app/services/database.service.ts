@@ -69,7 +69,7 @@ export class DatabaseService {
 
   public set availableAccounts(instances: Instance[]) {
     const names: string[] = [];
-    const keys: {[domain: string]: string} = {};
+    const keys: Record<string, string> = {};
     for (const instance of instances) {
       if (instance.anonymous || !isValidDomain(instance.name)) {
         continue;
@@ -286,13 +286,13 @@ export class DatabaseService {
     return new AuthenticatedInstance(entry.name, entry.apiKey);
   }
 
-  private getSessionAccountKeys(): {[domain: string]: string} {
-    const stored = this.parseSession<{[domain: string]: string}>(this.accountKeysKey);
+  private getSessionAccountKeys(): Record<string, string> {
+    const stored = this.parseSession<Record<string, string>>(this.accountKeysKey);
     if (stored === null || typeof stored !== 'object' || Array.isArray(stored)) {
       return {};
     }
 
-    const keys: {[domain: string]: string} = {};
+    const keys: Record<string, string> = {};
     for (const [domain, apiKey] of Object.entries(stored)) {
       if (isValidDomain(domain) && typeof apiKey === 'string' && apiKey.length > 0) {
         keys[domain] = apiKey;

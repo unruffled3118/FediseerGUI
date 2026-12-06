@@ -5,7 +5,7 @@ import {Cache, CacheItem} from "./cache";
   providedIn: 'root'
 })
 export class RuntimeCacheService implements Cache {
-  private cache: {[key: string]: CacheItem<any>} = {};
+  private cache: Record<string, CacheItem<unknown>> = {};
 
   public getItem<T>(key: string): CacheItem<T> {
     const empty: CacheItem<T> = {
@@ -17,7 +17,7 @@ export class RuntimeCacheService implements Cache {
       return empty;
     }
 
-    const item = <CacheItem<T>>this.cache[key];
+    const item = this.cache[key] as CacheItem<T>;
     if (!item.expiresAt) {
       return item;
     }
@@ -30,7 +30,7 @@ export class RuntimeCacheService implements Cache {
     return item;
   }
 
-  public save(item: CacheItem<any>): void {
+  public save(item: CacheItem<unknown>): void {
     this.cache[item.key] = {
       isHit: true,
       value: item.value,
@@ -39,7 +39,7 @@ export class RuntimeCacheService implements Cache {
     };
   }
 
-  public remove(item: CacheItem<any>): void {
+  public remove(item: CacheItem<unknown>): void {
     this.removeByKey(item.key);
   }
 

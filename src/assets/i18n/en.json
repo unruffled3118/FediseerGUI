@@ -132,6 +132,7 @@
   "app.generic_buttons.edit": "Edit",
   "app.generic_buttons.cancel": "Cancel",
   "app.generic_buttons.remove": "Remove",
+  "app.generic_buttons.close": "Close",
   "app.endorsements.my": "My endorsements",
   "app.logo.alt": "{{fediseer}} logo",
   "app.list_visibility.open": "Everyone",

@@ -24,7 +24,7 @@ export class EditEndorsementReasonsComponent implements OnInit {
     instance: new FormControl<string>({value: '', disabled: true}, [Validators.required]),
     reasons: new FormControl<string[]>([]),
   });
-  public loading: boolean = true;
+  public loading = true;
   public availableReasons: string[] = [];
 
   private readonly destroyRef = inject(DestroyRef);

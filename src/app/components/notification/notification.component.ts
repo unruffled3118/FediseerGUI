@@ -17,10 +17,10 @@ export enum NotificationType {
 export class NotificationComponent {
   protected readonly NotificationType = NotificationType;
 
-  public isDeleted: boolean = false;
+  public isDeleted = false;
 
   @Input() kind: NotificationType = NotificationType.Success;
-  @Input() message: string = '';
+  @Input() message = '';
 
   @Output() deleted: Observable<void> = new EventEmitter<void>();
 

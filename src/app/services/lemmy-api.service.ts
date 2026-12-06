@@ -40,7 +40,7 @@ export class LemmyApiService {
     return defer(() => {
       assertValidDomain(instance);
 
-      const body: {[key: string]: string} = {
+      const body: Record<string, string> = {
         username_or_email: username,
         password: password,
       };

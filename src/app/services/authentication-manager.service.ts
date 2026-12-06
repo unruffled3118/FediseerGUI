@@ -21,10 +21,6 @@ export class AuthenticationManagerService {
     return this._currentInstance;
   }
 
-  public get currentInstanceSnapshot(): Instance {
-    return this._currentInstance.value;
-  }
-
   public set currentInstance(instance: Instance) {
     if (instance.anonymous) {
       this.database.removeStoredInstance();
@@ -32,6 +28,10 @@ export class AuthenticationManagerService {
       this.database.setStoredInstance(instance);
     }
     this._currentInstance.next(instance);
+  }
+
+  public get currentInstanceSnapshot(): Instance {
+    return this._currentInstance.value;
   }
 
   public logout(): void {

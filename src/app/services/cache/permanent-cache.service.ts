@@ -57,7 +57,7 @@ export class PermanentCacheService implements Cache {
     return item;
   }
 
-  public save(item: CacheItem<any>): void {
+  public save(item: CacheItem<unknown>): void {
     if (typeof localStorage === 'undefined') {
       return;
     }
@@ -83,7 +83,7 @@ export class PermanentCacheService implements Cache {
     this.trySet(key, payload);
   }
 
-  public remove(item: CacheItem<any>): void {
+  public remove(item: CacheItem<unknown>): void {
     this.removeByKey(item.key);
   }
 

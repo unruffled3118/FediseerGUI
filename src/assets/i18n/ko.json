@@ -130,6 +130,7 @@
   "app.endorsements.my.given.unguaranteed": "아무도 당신의 인스턴스를 보증하지 않았기 때문에 다른 인스턴스를 추천 할 수 없습니다.",
   "app.generic_buttons.edit": "수정",
   "app.generic_buttons.cancel": "취소",
+  "app.generic_buttons.close": "닫기",
   "app.endorsements.my": "나의 추천",
   "app.logo.alt": "{{fediseer}} 로고",
   "app.list_visibility.open": "모두에게 보임",

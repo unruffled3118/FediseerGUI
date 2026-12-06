@@ -22,7 +22,7 @@ export class HesitateOnInstanceComponent implements OnInit {
     reasons: new FormControl<string[]>([]),
     evidence: new FormControl<string | null>(null),
   });
-  public loading: boolean = true;
+  public loading = true;
   public availableReasons: string[] = [];
 
   private readonly destroyRef = inject(DestroyRef);

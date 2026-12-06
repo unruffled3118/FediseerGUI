@@ -7,8 +7,8 @@ export interface CacheItem<T> {
 
 export interface Cache {
   getItem<T>(key: string): CacheItem<T>;
-  save(item: CacheItem<any>): void;
-  remove(item: CacheItem<any>): void;
+  save(item: CacheItem<unknown>): void;
+  remove(item: CacheItem<unknown>): void;
   removeByKey(key: string): void;
   clear(): void;
   clearByPrefix(prefix: string): void;

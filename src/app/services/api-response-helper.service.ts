@@ -11,12 +11,12 @@ export class ApiResponseHelperService {
   ) {
   }
 
-  public handleErrors(responses: ApiResponse<any>[], mode: MessageType): boolean;
-  public handleErrors(responses: ApiResponse<any>[]): boolean;
-  public handleErrors(responses: ApiResponse<any>, mode: MessageType): boolean;
-  public handleErrors(responses: ApiResponse<any>): boolean;
+  public handleErrors(responses: ApiResponse<unknown>[], mode: MessageType): boolean;
+  public handleErrors(responses: ApiResponse<unknown>[]): boolean;
+  public handleErrors(responses: ApiResponse<unknown>, mode: MessageType): boolean;
+  public handleErrors(responses: ApiResponse<unknown>): boolean;
 
-  public handleErrors(responses: ApiResponse<any>[] | ApiResponse<any>, mode: MessageType = MessageType.Error): boolean {
+  public handleErrors(responses: ApiResponse<unknown>[] | ApiResponse<unknown>, mode: MessageType = MessageType.Error): boolean {
     if (!Array.isArray(responses)) {
       responses = [responses];
     }

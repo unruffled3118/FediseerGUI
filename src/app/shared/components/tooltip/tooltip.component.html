@@ -1,5 +1,10 @@
 <i #t="ngbTooltip"
+   role="button"
+   tabindex="0"
+   [attr.aria-label]="text"
    (click)="t.open()"
+   (keyup.enter)="t.open()"
+   (keyup.space)="t.open()"
    [ngbTooltip]="text"
    class="fas fa-question-circle"
 ></i>

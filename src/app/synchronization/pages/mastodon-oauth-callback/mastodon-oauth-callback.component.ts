@@ -94,7 +94,7 @@ export class MastodonOauthCallbackComponent implements OnInit {
       this.router.navigateByUrl('/synchronize/mastodon').then(() => {
         this.messageService.createSuccess('Successfully logged in!');
       });
-    } catch (e) {
+    } catch {
       this.messageService.createError('There was an error while exchanging the code for an access token.');
       this.loading = false;
       return;

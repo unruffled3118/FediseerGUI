@@ -130,6 +130,7 @@
   "app.endorsements.my.given.unguaranteed": "Ainda ninguém garantiu esta instância, não podes mostrar aprovação por outras.",
   "app.generic_buttons.edit": "Editar",
   "app.generic_buttons.cancel": "Cancelar",
+  "app.generic_buttons.close": "Fechar",
   "app.endorsements.my": "As minhas aprovações",
   "app.logo.alt": "Logótipo do {{fediseer}}"
 }

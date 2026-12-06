@@ -94,7 +94,7 @@ export class FediseerApiService {
   }
 
   public updateEndorsement(instance: string, reason: string | null): Observable<ApiResponse<SuccessResponse>> {
-    const body: {[key: string]: string} = {};
+    const body: Record<string, string> = {};
     if (reason) {
       body['reason'] = reason;
     }
@@ -118,7 +118,7 @@ export class FediseerApiService {
   }
 
   public getCensuresByInstances(instances: string[], page: int = 1, limit: int = this.defaultPerPage): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    const body: {[key: string]: string} = {
+    const body: Record<string, string> = {
       page: String(page),
       limit: String(limit),
     };
@@ -142,7 +142,7 @@ export class FediseerApiService {
   }
 
   public censureInstance(instance: string, reason: string | null, evidence: string | null = null): Observable<ApiResponse<SuccessResponse>> {
-    const body: {[key: string]: string} = {};
+    const body: Record<string, string> = {};
     if (reason) {
       body['reason'] = reason;
     }
@@ -153,7 +153,7 @@ export class FediseerApiService {
   }
 
   public updateCensure(instance: string, reason: string | null, evidence: string | null): Observable<ApiResponse<SuccessResponse>> {
-    const body: {[key: string]: string} = {};
+    const body: Record<string, string> = {};
     if (reason) {
       body['reason'] = reason;
     }
@@ -162,7 +162,7 @@ export class FediseerApiService {
   }
 
   public getHesitationsByInstances(instances: string[], page: int = 1, limit: int = this.defaultPerPage): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    const body: {[key: string]: string} = {
+    const body: Record<string, string> = {
       page: String(page),
       limit: String(limit),
     };
@@ -182,7 +182,7 @@ export class FediseerApiService {
   }
 
   public hesitateOnAnInstance(instance: string, reason: string | null, evidence: string | null = null): Observable<ApiResponse<SuccessResponse>> {
-    const body: {[key: string]: string} = {};
+    const body: Record<string, string> = {};
     if (reason) {
       body['reason'] = reason;
     }
@@ -197,7 +197,7 @@ export class FediseerApiService {
   }
 
   public updateHesitation(instance: string, reason: string | null, evidence: string | null): Observable<ApiResponse<SuccessResponse>> {
-    const body: {[key: string]: string} = {};
+    const body: Record<string, string> = {};
     if (reason) {
       body['reason'] = reason;
     }
@@ -323,8 +323,8 @@ export class FediseerApiService {
     );
   }
 
-  private getSafelistFilterParams(filter: SafelistFilter): {[key: string]: string} {
-    const body: {[key: string]: string} = {};
+  private getSafelistFilterParams(filter: SafelistFilter): Record<string, string> {
+    const body: Record<string, string> = {};
     if (filter.tags !== undefined) {
       body['tags_csv'] = filter.tags.join(',');
     }
@@ -457,7 +457,7 @@ export class FediseerApiService {
     pageEnd: int = 1,
     filter: ActionLogFilter = {},
   ): Observable<ActionLogResponse|null> {
-    const body: {[key: string]: string} = {};
+    const body: Record<string, string> = {};
     if (filter.activity !== undefined) {
       body['report_activity'] = filter.activity;
     }
@@ -550,8 +550,8 @@ export class FediseerApiService {
   private sendRequest<T>(
     method: HttpMethod,
     endpoint: string,
-    body: {[key: string]: string | number | null | boolean} | null = null,
-    headers: {[header: string]: string} | null = null,
+    body: Record<string, string | number | null | boolean> | null = null,
+    headers: Record<string, string> | null = null,
   ): Observable<ApiResponse<T>> {
     headers ??= {};
     headers['Client-Agent'] = `${environment.appName}:${environment.appVersion}:${environment.maintainer}`;
@@ -566,7 +566,7 @@ export class FediseerApiService {
           delete body[key];
         }
       }
-      url += '?' + new URLSearchParams(<any>body).toString();
+      url += '?' + new URLSearchParams(body as Record<string, string>).toString();
     }
 
     return this.httpClient.request<T|ErrorResponse>(method, url, {
@@ -577,8 +577,8 @@ export class FediseerApiService {
       map (response => {
         return {
           success: response.ok,
-          successResponse: response.ok ? <T>response.body : undefined,
-          errorResponse: !response.ok ? <ErrorResponse>response.body : undefined,
+          successResponse: response.ok ? response.body as T : undefined,
+          errorResponse: !response.ok ? response.body as ErrorResponse : undefined,
           statusCode: response.status,
         };
       }),

@@ -38,8 +38,8 @@ export class AppComponent implements OnInit {
 
   private autoCollapse = 992;
 
-  public darkModeEnabled: boolean = false;
-  public title: string = 'Fediseer';
+  public darkModeEnabled = false;
+  public title = 'Fediseer';
   public loggedInInstance: Observable<Instance> = this.authenticationManager.currentInstance;
 
   public errorNotifications: Resolvable<string>[] = [];
@@ -55,8 +55,8 @@ export class AppComponent implements OnInit {
   public availableLanguages: string[] = [];
   public selectedLanguage: string | null = null;
 
-  public searchFocused: boolean = false;
-  public searchResults: {[instance: string]: {title: string, link: string}} = {};
+  public searchFocused = false;
+  public searchResults: Record<string, {title: string, link: string}> = {};
   public searchForm = new FormGroup({
     searchContent: new FormControl(''),
   });
@@ -166,7 +166,7 @@ export class AppComponent implements OnInit {
       }),
     ).subscribe(({query, domains}) => {
       // Replace the object instead of mutating it so the pure keys pipe recomputes.
-      const results: {[instance: string]: {title: string, link: string}} = {};
+      const results: Record<string, {title: string, link: string}> = {};
 
       for (const domain of domains.slice(0, 20)) {
         results[domain] = {
@@ -186,7 +186,7 @@ export class AppComponent implements OnInit {
     });
   }
 
-  public async logout(removeFromAccounts: boolean = true): Promise<void> {
+  public async logout(removeFromAccounts = true): Promise<void> {
     if (removeFromAccounts) {
       this.database.removeAvailableAccount(this.authenticationManager.currentInstanceSnapshot);
     }
@@ -213,7 +213,7 @@ export class AppComponent implements OnInit {
   @HostListener('body:click', ['$event'])
   public async onBodyClicked(event: Event): Promise<void> {
     if (this.sideMenu && this.sideMenuToggle) {
-      if (this.sideMenu.nativeElement.contains(<HTMLElement>event.target) || this.sideMenuToggle.nativeElement.contains(<HTMLElement>event.target)) {
+      if (this.sideMenu.nativeElement.contains((event.target as HTMLElement)) || this.sideMenuToggle.nativeElement.contains((event.target as HTMLElement))) {
         return;
       }
       if (window.outerWidth <= this.autoCollapse) {
@@ -221,7 +221,7 @@ export class AppComponent implements OnInit {
       }
     }
     if (this.searchWrapper) {
-      if (this.searchWrapper.nativeElement.contains(<HTMLElement>event.target)) {
+      if (this.searchWrapper.nativeElement.contains((event.target as HTMLElement))) {
         return;
       }
       this.searchFocused = false;
@@ -242,13 +242,13 @@ export class AppComponent implements OnInit {
     body.classList.add('sidebar-collapse');
   }
 
-  public async openSwitchAccountModal(modal: TemplateRef<any>) {
+  public async openSwitchAccountModal(modal: TemplateRef<unknown>) {
     try {
       this.switchAccountModal = this.modalService.open(modal, {ariaLabelledBy: 'modal-basic-title', windowClass: 'switchAccountModal'});
       await this.switchAccountModal.result;
       this.switchAccountModal = null;
-    } catch (e) {
-      // ignore, the exception is thrown when modal is dismissed
+    } catch {
+      // NgbModal rejects the result when the user dismisses the dialog.
       this.switchAccountModal = null;
     }
   }
@@ -280,7 +280,8 @@ export class AppComponent implements OnInit {
     this.searchFocused = true;
     // Warm the domain list while the user types so the first keystroke has something to filter.
     this.cachedApi.getAllSafelistedDomains().subscribe({
-      error: () => {},
+      // Warming is best effort. If it fails the search fetches its own domains.
+      error: () => { /* ignore */ },
     });
   }
 

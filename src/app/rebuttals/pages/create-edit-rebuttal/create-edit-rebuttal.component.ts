@@ -33,8 +33,8 @@ export class CreateEditRebuttalComponent implements OnInit {
     rebuttal: new FormControl<string>(''),
   });
 
-  public loading: boolean = true;
-  public isNew: boolean = false;
+  public loading = true;
+  public isNew = false;
 
   private readonly destroyRef = inject(DestroyRef);
 
