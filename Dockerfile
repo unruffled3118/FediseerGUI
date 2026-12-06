@@ -1,4 +1,4 @@
-FROM node:20 as build
+FROM node:22 AS build
 
 ENV NG_CLI_ANALYTICS="false"
 
