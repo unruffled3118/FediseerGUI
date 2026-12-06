@@ -26,9 +26,10 @@ export interface InstanceMoveEvent {
 }
 
 @Component({
-  selector: 'app-instance-move-to-list',
-  templateUrl: './instance-move-to-list.component.html',
-  styleUrls: ['./instance-move-to-list.component.scss']
+    selector: 'app-instance-move-to-list',
+    templateUrl: './instance-move-to-list.component.html',
+    styleUrls: ['./instance-move-to-list.component.scss'],
+    standalone: false
 })
 export class InstanceMoveToListComponent implements OnInit {
   protected readonly InstanceList = InstanceList;

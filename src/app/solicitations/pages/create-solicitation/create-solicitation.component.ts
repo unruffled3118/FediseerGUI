@@ -10,9 +10,10 @@ import {Router} from "@angular/router";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
 @Component({
-  selector: 'app-create-solicitation',
-  templateUrl: './create-solicitation.component.html',
-  styleUrls: ['./create-solicitation.component.scss']
+    selector: 'app-create-solicitation',
+    templateUrl: './create-solicitation.component.html',
+    styleUrls: ['./create-solicitation.component.scss'],
+    standalone: false
 })
 export class CreateSolicitationComponent implements OnInit {
   public loading: boolean = true;

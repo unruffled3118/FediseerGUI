@@ -15,9 +15,10 @@ import {TranslatorService} from "../../../services/translator.service";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
 @Component({
-  selector: 'app-action-log',
-  templateUrl: './action-log.component.html',
-  styleUrls: ['./action-log.component.scss']
+    selector: 'app-action-log',
+    templateUrl: './action-log.component.html',
+    styleUrls: ['./action-log.component.scss'],
+    standalone: false
 })
 export class ActionLogComponent implements OnInit {
   private readonly apiPagesPerPage = 2;

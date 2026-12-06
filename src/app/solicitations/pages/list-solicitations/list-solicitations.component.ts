@@ -11,9 +11,10 @@ import {SolicitationInstanceDetailResponse} from "../../../response/solicitation
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
 @Component({
-  selector: 'app-list-solicitations',
-  templateUrl: './list-solicitations.component.html',
-  styleUrls: ['./list-solicitations.component.scss']
+    selector: 'app-list-solicitations',
+    templateUrl: './list-solicitations.component.html',
+    styleUrls: ['./list-solicitations.component.scss'],
+    standalone: false
 })
 export class ListSolicitationsComponent implements OnInit {
   public loading: boolean = true;

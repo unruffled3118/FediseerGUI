@@ -2,7 +2,8 @@ import {AfterViewInit, Directive, ElementRef, Input} from '@angular/core';
 import TomSelect from "tom-select";
 
 @Directive({
-  selector: 'select[tom-select]'
+    selector: 'select[tom-select]',
+    standalone: false
 })
 export class TomSelectDirective implements AfterViewInit {
 

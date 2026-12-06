@@ -2,9 +2,10 @@ import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
 
 @Component({
-  selector: 'app-redirect-whitelist',
-  templateUrl: './redirect-whitelist.component.html',
-  styleUrls: ['./redirect-whitelist.component.scss']
+    selector: 'app-redirect-whitelist',
+    templateUrl: './redirect-whitelist.component.html',
+    styleUrls: ['./redirect-whitelist.component.scss'],
+    standalone: false
 })
 export class RedirectWhitelistComponent implements OnInit {
   constructor(

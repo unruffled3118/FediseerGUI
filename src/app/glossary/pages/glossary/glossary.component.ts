@@ -7,9 +7,10 @@ import {ActivatedRoute} from "@angular/router";
 import {TranslatorService} from "../../../services/translator.service";
 
 @Component({
-  selector: 'app-glossary',
-  templateUrl: './glossary.component.html',
-  styleUrls: ['./glossary.component.scss']
+    selector: 'app-glossary',
+    templateUrl: './glossary.component.html',
+    styleUrls: ['./glossary.component.scss'],
+    standalone: false
 })
 export class GlossaryComponent implements OnInit, AfterViewInit {
   public currentInstance: Instance = this.authManager.currentInstanceSnapshot;

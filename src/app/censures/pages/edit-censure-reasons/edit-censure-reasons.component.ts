@@ -14,9 +14,10 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
 import {TranslatorService} from "../../../services/translator.service";
 
 @Component({
-  selector: 'app-edit-censure-reasons',
-  templateUrl: './edit-censure-reasons.component.html',
-  styleUrls: ['./edit-censure-reasons.component.scss']
+    selector: 'app-edit-censure-reasons',
+    templateUrl: './edit-censure-reasons.component.html',
+    styleUrls: ['./edit-censure-reasons.component.scss'],
+    standalone: false
 })
 export class EditCensureReasonsComponent implements OnInit {
   public form = new FormGroup({

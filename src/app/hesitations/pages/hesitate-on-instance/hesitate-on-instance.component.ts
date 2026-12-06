@@ -11,9 +11,10 @@ import {AuthenticationManagerService} from "../../../services/authentication-man
 import {forkJoin} from "rxjs";
 
 @Component({
-  selector: 'app-hesitate-on-instance',
-  templateUrl: './hesitate-on-instance.component.html',
-  styleUrls: ['./hesitate-on-instance.component.scss']
+    selector: 'app-hesitate-on-instance',
+    templateUrl: './hesitate-on-instance.component.html',
+    styleUrls: ['./hesitate-on-instance.component.scss'],
+    standalone: false
 })
 export class HesitateOnInstanceComponent implements OnInit {
   public form = new FormGroup({

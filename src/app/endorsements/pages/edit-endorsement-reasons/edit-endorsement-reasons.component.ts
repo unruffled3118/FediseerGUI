@@ -14,9 +14,10 @@ import {TranslatorService} from "../../../services/translator.service";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
 @Component({
-  selector: 'app-edit-endorsement-reasons',
-  templateUrl: './edit-endorsement-reasons.component.html',
-  styleUrls: ['./edit-endorsement-reasons.component.scss']
+    selector: 'app-edit-endorsement-reasons',
+    templateUrl: './edit-endorsement-reasons.component.html',
+    styleUrls: ['./edit-endorsement-reasons.component.scss'],
+    standalone: false
 })
 export class EditEndorsementReasonsComponent implements OnInit {
   public form = new FormGroup({

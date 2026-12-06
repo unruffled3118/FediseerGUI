@@ -12,9 +12,10 @@ import {TranslatorService} from "../../../services/translator.service";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
 @Component({
-  selector: 'app-my-endorsements',
-  templateUrl: './my-endorsements.component.html',
-  styleUrls: ['./my-endorsements.component.scss']
+    selector: 'app-my-endorsements',
+    templateUrl: './my-endorsements.component.html',
+    styleUrls: ['./my-endorsements.component.scss'],
+    standalone: false
 })
 export class MyEndorsementsComponent implements OnInit {
   public endorsementsForMyInstance: NormalizedInstanceDetailResponse[] = [];

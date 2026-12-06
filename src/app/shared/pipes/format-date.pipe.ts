@@ -1,7 +1,8 @@
 import {Pipe, PipeTransform} from '@angular/core';
 
 @Pipe({
-  name: 'formatDatetime'
+    name: 'formatDatetime',
+    standalone: false
 })
 export class FormatDatetimePipe implements PipeTransform {
 

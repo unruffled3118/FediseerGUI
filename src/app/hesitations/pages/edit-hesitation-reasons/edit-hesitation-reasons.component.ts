@@ -13,9 +13,10 @@ import {NormalizedInstanceDetailResponse} from "../../../response/normalized-ins
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
 @Component({
-  selector: 'app-edit-hesitation-reasons',
-  templateUrl: './edit-hesitation-reasons.component.html',
-  styleUrls: ['./edit-hesitation-reasons.component.scss']
+    selector: 'app-edit-hesitation-reasons',
+    templateUrl: './edit-hesitation-reasons.component.html',
+    styleUrls: ['./edit-hesitation-reasons.component.scss'],
+    standalone: false
 })
 export class EditHesitationReasonsComponent {
   public form = new FormGroup({

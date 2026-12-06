@@ -11,9 +11,10 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
 import {DatabaseService} from "../../../services/database.service";
 
 @Component({
-  selector: 'app-reset-instance-token',
-  templateUrl: './reset-instance-token.component.html',
-  styleUrls: ['./reset-instance-token.component.scss']
+    selector: 'app-reset-instance-token',
+    templateUrl: './reset-instance-token.component.html',
+    styleUrls: ['./reset-instance-token.component.scss'],
+    standalone: false
 })
 export class ResetInstanceTokenComponent implements OnInit {
   public loading = true;

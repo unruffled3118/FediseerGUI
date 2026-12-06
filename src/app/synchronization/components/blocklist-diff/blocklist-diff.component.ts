@@ -6,9 +6,10 @@ export type OriginalToStringCallback<T> = ((instance: T) => string);
 export type NewToStringCallback<T> = ((instance: T) => string);
 
 @Component({
-  selector: 'app-blocklist-diff',
-  templateUrl: './blocklist-diff.component.html',
-  styleUrls: ['./blocklist-diff.component.scss']
+    selector: 'app-blocklist-diff',
+    templateUrl: './blocklist-diff.component.html',
+    styleUrls: ['./blocklist-diff.component.scss'],
+    standalone: false
 })
 export class BlocklistDiffComponent<TOriginalInstance, TNewInstance> implements OnInit, OnChanges {
 

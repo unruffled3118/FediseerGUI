@@ -12,9 +12,10 @@ import {InstanceMoveEvent} from "../../../shared/components/instance-move-to-lis
 import {int} from "../../../types/number";
 
 @Component({
-  selector: 'app-my-guarantees',
-  templateUrl: './my-guarantees.component.html',
-  styleUrls: ['./my-guarantees.component.scss']
+    selector: 'app-my-guarantees',
+    templateUrl: './my-guarantees.component.html',
+    styleUrls: ['./my-guarantees.component.scss'],
+    standalone: false
 })
 export class MyGuaranteesComponent implements OnInit {
   public guarantor: string = '';

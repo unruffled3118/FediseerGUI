@@ -19,9 +19,10 @@ interface Reason {
 }
 
 @Component({
-  selector: 'app-create-rebuttal',
-  templateUrl: './create-edit-rebuttal.component.html',
-  styleUrls: ['./create-edit-rebuttal.component.scss']
+    selector: 'app-create-rebuttal',
+    templateUrl: './create-edit-rebuttal.component.html',
+    styleUrls: ['./create-edit-rebuttal.component.scss'],
+    standalone: false
 })
 export class CreateEditRebuttalComponent implements OnInit {
   public hesitation: Reason | null = null;

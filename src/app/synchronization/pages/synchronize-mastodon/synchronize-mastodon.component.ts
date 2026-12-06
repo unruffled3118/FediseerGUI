@@ -28,9 +28,10 @@ import {ApiResponse, FediseerApiService} from "../../../services/fediseer-api.se
 import {SuccessResponse} from "../../../response/success.response";
 
 @Component({
-  selector: 'app-synchronize-mastodon',
-  templateUrl: './synchronize-mastodon.component.html',
-  styleUrls: ['./synchronize-mastodon.component.scss']
+    selector: 'app-synchronize-mastodon',
+    templateUrl: './synchronize-mastodon.component.html',
+    styleUrls: ['./synchronize-mastodon.component.scss'],
+    standalone: false
 })
 export class SynchronizeMastodonComponent implements OnInit {
   protected readonly MastodonBlocklistSeverity = MastodonBlocklistSeverity;

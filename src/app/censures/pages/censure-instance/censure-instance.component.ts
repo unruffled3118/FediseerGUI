@@ -13,9 +13,10 @@ import {TranslatorService} from "../../../services/translator.service";
 import {ApiResponseHelperService} from "../../../services/api-response-helper.service";
 
 @Component({
-  selector: 'app-censure-instance',
-  templateUrl: './censure-instance.component.html',
-  styleUrls: ['./censure-instance.component.scss']
+    selector: 'app-censure-instance',
+    templateUrl: './censure-instance.component.html',
+    styleUrls: ['./censure-instance.component.scss'],
+    standalone: false
 })
 export class CensureInstanceComponent implements OnInit {
   public form = new FormGroup({

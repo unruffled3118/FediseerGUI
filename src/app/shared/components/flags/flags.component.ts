@@ -3,9 +3,10 @@ import {InstanceDetailResponse} from "../../../response/instance-detail.response
 import {InstanceFlag} from "../../../types/instance-flag";
 
 @Component({
-  selector: 'app-flags',
-  templateUrl: './flags.component.html',
-  styleUrls: ['./flags.component.scss']
+    selector: 'app-flags',
+    templateUrl: './flags.component.html',
+    styleUrls: ['./flags.component.scss'],
+    standalone: false
 })
 export class FlagsComponent {
   protected readonly InstanceFlag = InstanceFlag;

@@ -10,9 +10,10 @@ import {ListVisibility} from "../../../types/list-visibility";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
 @Component({
-  selector: 'app-edit-own-instance',
-  templateUrl: './edit-own-instance.component.html',
-  styleUrls: ['./edit-own-instance.component.scss']
+    selector: 'app-edit-own-instance',
+    templateUrl: './edit-own-instance.component.html',
+    styleUrls: ['./edit-own-instance.component.scss'],
+    standalone: false
 })
 export class EditOwnInstanceComponent implements OnInit {
   protected readonly ListVisibility = ListVisibility;

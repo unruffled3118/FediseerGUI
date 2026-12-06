@@ -13,14 +13,13 @@ import {RouterLink} from "@angular/router";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
 @Component({
-  selector: 'app-list-rebuttals',
-  standalone: true,
-  imports: [
-    SharedModule,
-    RouterLink
-  ],
-  templateUrl: './list-rebuttals.component.html',
-  styleUrl: './list-rebuttals.component.scss'
+    selector: 'app-list-rebuttals',
+    imports: [
+        SharedModule,
+        RouterLink
+    ],
+    templateUrl: './list-rebuttals.component.html',
+    styleUrl: './list-rebuttals.component.scss'
 })
 export class ListRebuttalsComponent implements OnInit {
   private rawInstances = signal<InstanceDetailResponse[]>([]);

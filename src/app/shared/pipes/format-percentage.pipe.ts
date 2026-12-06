@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'formatPercentage'
+    name: 'formatPercentage',
+    standalone: false
 })
 export class FormatPercentagePipe implements PipeTransform {
 

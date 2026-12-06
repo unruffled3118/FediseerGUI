@@ -24,9 +24,10 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
 import {mapWithConcurrency} from "../../../shared/helper/concurrency";
 
 @Component({
-  selector: 'app-synchronize',
-  templateUrl: './synchronize-lemmy.component.html',
-  styleUrls: ['./synchronize-lemmy.component.scss']
+    selector: 'app-synchronize',
+    templateUrl: './synchronize-lemmy.component.html',
+    styleUrls: ['./synchronize-lemmy.component.scss'],
+    standalone: false
 })
 export class SynchronizeLemmyComponent implements OnInit {
   public form = new FormGroup({

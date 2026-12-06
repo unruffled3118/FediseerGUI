@@ -19,9 +19,10 @@ import {environment} from "../../../../environments/environment";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
 @Component({
-  selector: 'app-censured-instances',
-  templateUrl: './censured-instances.component.html',
-  styleUrls: ['./censured-instances.component.scss']
+    selector: 'app-censured-instances',
+    templateUrl: './censured-instances.component.html',
+    styleUrls: ['./censured-instances.component.scss'],
+    standalone: false
 })
 export class CensuredInstancesComponent implements OnInit {
   private readonly perPage = 30;

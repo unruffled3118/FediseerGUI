@@ -9,9 +9,10 @@ import {AuthenticationManagerService} from "../../../services/authentication-man
 import {forkJoin} from "rxjs";
 
 @Component({
-  selector: 'app-guarantee-instance',
-  templateUrl: './guarantee-instance.component.html',
-  styleUrls: ['./guarantee-instance.component.scss']
+    selector: 'app-guarantee-instance',
+    templateUrl: './guarantee-instance.component.html',
+    styleUrls: ['./guarantee-instance.component.scss'],
+    standalone: false
 })
 export class GuaranteeInstanceComponent implements OnInit {
   public form = new FormGroup({

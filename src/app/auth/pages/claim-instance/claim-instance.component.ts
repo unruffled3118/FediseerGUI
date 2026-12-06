@@ -10,9 +10,10 @@ import {ApiResponseHelperService} from "../../../services/api-response-helper.se
 import {isValidDomain} from "../../../shared/helper/domain";
 
 @Component({
-  selector: 'app-claim-instance',
-  templateUrl: './claim-instance.component.html',
-  styleUrls: ['./claim-instance.component.scss']
+    selector: 'app-claim-instance',
+    templateUrl: './claim-instance.component.html',
+    styleUrls: ['./claim-instance.component.scss'],
+    standalone: false
 })
 export class ClaimInstanceComponent implements OnInit {
   protected readonly PrivateMessageProxy = PrivateMessageProxy;

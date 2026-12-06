@@ -12,9 +12,10 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
 import {AuthenticationManagerService} from "../../../services/authentication-manager.service";
 
 @Component({
-  selector: 'app-endorse-instance',
-  templateUrl: './endorse-instance.component.html',
-  styleUrls: ['./endorse-instance.component.scss']
+    selector: 'app-endorse-instance',
+    templateUrl: './endorse-instance.component.html',
+    styleUrls: ['./endorse-instance.component.scss'],
+    standalone: false
 })
 export class EndorseInstanceComponent implements OnInit {
   public form = new FormGroup({

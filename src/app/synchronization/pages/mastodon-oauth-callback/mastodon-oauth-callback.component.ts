@@ -29,9 +29,10 @@ export const mastodonScopes = [
 ];
 
 @Component({
-  selector: 'app-mastodon-oauth-callback',
-  templateUrl: './mastodon-oauth-callback.component.html',
-  styleUrls: ['./mastodon-oauth-callback.component.scss']
+    selector: 'app-mastodon-oauth-callback',
+    templateUrl: './mastodon-oauth-callback.component.html',
+    styleUrls: ['./mastodon-oauth-callback.component.scss'],
+    standalone: false
 })
 export class MastodonOauthCallbackComponent implements OnInit {
   public loading = true;

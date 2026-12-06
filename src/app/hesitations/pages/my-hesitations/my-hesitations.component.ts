@@ -12,9 +12,10 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
 import {InstanceMoveEvent} from "../../../shared/components/instance-move-to-list/instance-move-to-list.component";
 
 @Component({
-  selector: 'app-my-hesitations',
-  templateUrl: './my-hesitations.component.html',
-  styleUrls: ['./my-hesitations.component.scss']
+    selector: 'app-my-hesitations',
+    templateUrl: './my-hesitations.component.html',
+    styleUrls: ['./my-hesitations.component.scss'],
+    standalone: false
 })
 export class MyHesitationsComponent implements OnInit {
   public loading: boolean = true;

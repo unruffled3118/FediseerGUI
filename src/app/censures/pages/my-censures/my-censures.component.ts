@@ -13,9 +13,10 @@ import {InstanceMoveEvent} from "../../../shared/components/instance-move-to-lis
 import {TranslatorService} from "../../../services/translator.service";
 
 @Component({
-  selector: 'app-my-censures',
-  templateUrl: './my-censures.component.html',
-  styleUrls: ['./my-censures.component.scss']
+    selector: 'app-my-censures',
+    templateUrl: './my-censures.component.html',
+    styleUrls: ['./my-censures.component.scss'],
+    standalone: false
 })
 export class MyCensuresComponent implements OnInit {
   public instances: NormalizedInstanceDetailResponse[] = [];

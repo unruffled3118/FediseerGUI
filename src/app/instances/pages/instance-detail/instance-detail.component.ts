@@ -15,9 +15,10 @@ import {forkJoin, switchMap} from "rxjs";
 import {InstanceMoveEvent} from "../../../shared/components/instance-move-to-list/instance-move-to-list.component";
 
 @Component({
-  selector: 'app-instance-detail',
-  templateUrl: './instance-detail.component.html',
-  styleUrls: ['./instance-detail.component.scss']
+    selector: 'app-instance-detail',
+    templateUrl: './instance-detail.component.html',
+    styleUrls: ['./instance-detail.component.scss'],
+    standalone: false
 })
 export class InstanceDetailComponent implements OnInit {
   protected readonly ListVisibility = ListVisibility;

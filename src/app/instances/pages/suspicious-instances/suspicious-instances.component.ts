@@ -13,9 +13,10 @@ import {SuspiciousInstanceDetailResponse} from "../../../response/suspicious-ins
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
 @Component({
-  selector: 'app-suspicious-instances',
-  templateUrl: './suspicious-instances.component.html',
-  styleUrls: ['./suspicious-instances.component.scss']
+    selector: 'app-suspicious-instances',
+    templateUrl: './suspicious-instances.component.html',
+    styleUrls: ['./suspicious-instances.component.scss'],
+    standalone: false
 })
 export class SuspiciousInstancesComponent implements OnInit {
   private readonly perPage = 30;

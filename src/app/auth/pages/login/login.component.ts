@@ -12,9 +12,10 @@ import {ApiResponseHelperService} from "../../../services/api-response-helper.se
 import {isValidDomain} from "../../../shared/helper/domain";
 
 @Component({
-  selector: 'app-login',
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss']
+    selector: 'app-login',
+    templateUrl: './login.component.html',
+    styleUrls: ['./login.component.scss'],
+    standalone: false
 })
 export class LoginComponent implements OnInit {
   public form = new FormGroup({

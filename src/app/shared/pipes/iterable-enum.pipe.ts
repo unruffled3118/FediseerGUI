@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'iterableEnum'
+    name: 'iterableEnum',
+    standalone: false
 })
 export class IterableEnumPipe implements PipeTransform {
 

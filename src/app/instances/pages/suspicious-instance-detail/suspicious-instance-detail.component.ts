@@ -10,9 +10,10 @@ import {MessageService} from "../../../services/message.service";
 import {SuspiciousInstanceDetailResponse} from "../../../response/suspicious-instance-detail.response";
 
 @Component({
-  selector: 'app-suspicious-instance-detail',
-  templateUrl: './suspicious-instance-detail.component.html',
-  styleUrls: ['./suspicious-instance-detail.component.scss']
+    selector: 'app-suspicious-instance-detail',
+    templateUrl: './suspicious-instance-detail.component.html',
+    styleUrls: ['./suspicious-instance-detail.component.scss'],
+    standalone: false
 })
 export class SuspiciousInstanceDetailComponent implements OnInit {
   public loading: boolean = true;

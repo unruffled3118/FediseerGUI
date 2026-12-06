@@ -6,9 +6,10 @@ import {PermanentCacheService} from "../../../services/cache/permanent-cache.ser
 import {toPromise} from "../../../types/resolvable";
 
 @Component({
-  selector: 'app-instance-logo',
-  templateUrl: './instance-logo.component.html',
-  styleUrls: ['./instance-logo.component.scss']
+    selector: 'app-instance-logo',
+    templateUrl: './instance-logo.component.html',
+    styleUrls: ['./instance-logo.component.scss'],
+    standalone: false
 })
 export class InstanceLogoComponent implements OnInit {
   private readonly cacheFor: number = 3600;

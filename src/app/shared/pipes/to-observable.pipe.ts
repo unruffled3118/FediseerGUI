@@ -3,7 +3,8 @@ import {Resolvable, toObservable} from "../../types/resolvable";
 import {Observable} from "rxjs";
 
 @Pipe({
-  name: 'toObservable'
+    name: 'toObservable',
+    standalone: false
 })
 export class ToObservablePipe<T> implements PipeTransform {
 

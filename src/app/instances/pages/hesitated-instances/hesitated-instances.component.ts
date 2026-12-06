@@ -19,9 +19,10 @@ import {SuccessResponse} from "../../../response/success.response";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 
 @Component({
-  selector: 'app-hesitated-instances',
-  templateUrl: './hesitated-instances.component.html',
-  styleUrls: ['./hesitated-instances.component.scss']
+    selector: 'app-hesitated-instances',
+    templateUrl: './hesitated-instances.component.html',
+    styleUrls: ['./hesitated-instances.component.scss'],
+    standalone: false
 })
 export class HesitatedInstancesComponent {
   private readonly perPage = 30;

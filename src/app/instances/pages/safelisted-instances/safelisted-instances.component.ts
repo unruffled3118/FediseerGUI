@@ -17,9 +17,10 @@ import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {int} from "../../../types/number";
 
 @Component({
-  selector: 'app-safelisted-instances',
-  templateUrl: './safelisted-instances.component.html',
-  styleUrls: ['./safelisted-instances.component.scss']
+    selector: 'app-safelisted-instances',
+    templateUrl: './safelisted-instances.component.html',
+    styleUrls: ['./safelisted-instances.component.scss'],
+    standalone: false
 })
 export class SafelistedInstancesComponent implements OnInit {
   private readonly perPage = 30;

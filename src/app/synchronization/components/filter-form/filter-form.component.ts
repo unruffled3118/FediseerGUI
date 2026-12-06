@@ -28,9 +28,10 @@ export interface FilterFormResult {
 }
 
 @Component({
-  selector: 'app-filter-form',
-  templateUrl: './filter-form.component.html',
-  styleUrls: ['./filter-form.component.scss']
+    selector: 'app-filter-form',
+    templateUrl: './filter-form.component.html',
+    styleUrls: ['./filter-form.component.scss'],
+    standalone: false
 })
 export class FilterFormComponent<TSettings extends SynchronizationSettings> implements OnInit {
   @Input() getSettingsCallback: GetSettingsCallback<TSettings> = () => {throw new Error("getSettingsCallback not provided")};
