@@ -20,6 +20,7 @@ import {SolicitationInstanceDetailResponse} from "../response/solicitation-insta
 import {ActionLogFilter} from "../types/action-log.filter";
 import {SafelistFilter} from "../types/safelist-filter";
 import {FediseerConfigResponse} from "../response/fediseer-config.response";
+import {SafelistedDomainsResponse} from "../response/safelisted-domains.response";
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -259,44 +260,58 @@ export class FediseerApiService {
   }
 
   public getSafelistedInstances(filter: SafelistFilter = {}, page: int = 1): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    let body: {[key: string]: string} = {};
-    if (filter.tags !== undefined) {
-      body['tags_csv'] = filter.tags.join(',');
-    }
-    if (filter.minimumEndorsements !== undefined) {
-      body['endorsements'] = String(filter.minimumEndorsements);
-    }
-    if (filter.minimumGuarantors !== undefined) {
-      body['guarantors'] = String(filter.minimumGuarantors);
-    }
-
     return this.sendRequest(
       HttpMethod.Get,
       `whitelist`,
       {
         page: String(page),
         limit: String(this.defaultPerPage),
-        ...body,
+        ...this.getSafelistFilterParams(filter),
       },
     );
   }
 
-  public get allInstances(): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    return this.sendRequest(HttpMethod.Get, `all_instances`);
+  public getSafelistedDomains(filter: SafelistFilter = {}, page: int = 1): Observable<ApiResponse<SafelistedDomainsResponse>> {
+    return this.sendRequest(
+      HttpMethod.Get,
+      `whitelist`,
+      {
+        page: String(page),
+        limit: String(this.maxPerPage),
+        domains: 'true',
+        ...this.getSafelistFilterParams(filter),
+      },
+    );
+  }
+
+  public getAllSafelistedDomains(filter: SafelistFilter = {}): Observable<ApiResponse<SafelistedDomainsResponse>> {
+    const sendRequest = (page: int): Observable<ApiResponse<SafelistedDomainsResponse>> => this.getSafelistedDomains(filter, page);
+
+    let currentPage = 1;
+
+    return sendRequest(currentPage).pipe(
+      expand (response => {
+        if (!response.success) {
+          return EMPTY;
+        }
+        if (response.successResponse!.domains.length < this.maxPerPage) {
+          return EMPTY;
+        }
+
+        return sendRequest(++currentPage);
+      }),
+      reduce((acc, value) => {
+        if (!value.success || !acc.success) {
+          return acc;
+        }
+        acc.successResponse!.domains = [...acc.successResponse!.domains, ...value.successResponse!.domains];
+
+        return acc;
+      }),
+    );
   }
 
   public getAllSafelistedInstances(filter: SafelistFilter = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
-    let body: {[key: string]: string} = {};
-    if (filter.tags !== undefined) {
-      body['tags_csv'] = filter.tags.join(',');
-    }
-    if (filter.minimumEndorsements !== undefined) {
-      body['endorsements'] = String(filter.minimumEndorsements);
-    }
-    if (filter.minimumGuarantors !== undefined) {
-      body['guarantors'] = String(filter.minimumGuarantors);
-    }
-
     const sendRequest = (page: int): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> => this.getSafelistedInstances(filter, page);
 
     let currentPage = 1;
@@ -324,6 +339,21 @@ export class FediseerApiService {
         return acc;
       }),
     );
+  }
+
+  private getSafelistFilterParams(filter: SafelistFilter): {[key: string]: string} {
+    const body: {[key: string]: string} = {};
+    if (filter.tags !== undefined) {
+      body['tags_csv'] = filter.tags.join(',');
+    }
+    if (filter.minimumEndorsements !== undefined) {
+      body['endorsements'] = String(filter.minimumEndorsements);
+    }
+    if (filter.minimumGuarantors !== undefined) {
+      body['guarantors'] = String(filter.minimumGuarantors);
+    }
+
+    return body;
   }
 
   public getSuspiciousInstances(): Observable<ApiResponse<InstanceListResponse<SuspiciousInstanceDetailResponse>>> {

@@ -1,7 +1,7 @@
 import {Component, ElementRef, HostListener, Inject, OnInit, TemplateRef, ViewChild} from '@angular/core';
 import {TitleService} from "./services/title.service";
 import {AuthenticationManagerService} from "./services/authentication-manager.service";
-import {debounceTime, Observable} from "rxjs";
+import {catchError, debounceTime, map, Observable, of, switchMap} from "rxjs";
 import {Instance} from "./user/instance";
 import {Resolvable} from "./types/resolvable";
 import {MessageService, MessageType} from "./services/message.service";
@@ -150,28 +150,35 @@ export class AppComponent implements OnInit {
 
     this.searchForm.controls.searchContent.valueChanges.pipe(
       debounceTime(300),
-    ).subscribe(async searchText => {
-      this.searchResults = {};
-      if (!searchText) {
-        return;
+      switchMap(searchText => {
+        this.searchResults = {};
+        const query = (searchText ?? '').trim().toLowerCase();
+        if (query === '') {
+          return of({query: '', domains: [] as string[]});
+        }
+
+        return this.cachedApi.getAllSafelistedDomains().pipe(
+          map (domains => ({
+            query: query,
+            domains: domains.filter(domain => domain.includes(query)),
+          })),
+          catchError(() => of({query: query, domains: [] as string[]})),
+        );
+      }),
+    ).subscribe(({query, domains}) => {
+      for (const domain of domains.slice(0, 20)) {
+        this.searchResults[domain] = {
+          title: domain,
+          link: `/instances/detail/${domain}`
+        };
       }
 
-      this.cachedApi.getAllInstances({ttl: 3600}).subscribe(instancesResponse => {
-        if (this.apiResponseHelper.handleErrors([instancesResponse])) {
-          return;
-        }
-
-        const instances = instancesResponse.successResponse!.instances.filter(
-          instance => instance.domain.includes(searchText),
-        );
-
-        for (const instance of instances) {
-          this.searchResults[instance.domain] = {
-            title: instance.domain,
-            link: `/instances/detail/${instance.domain}`
-          };
-        }
-      });
+      if (query !== '' && query.includes('.') && !this.searchResults[query]) {
+        this.searchResults[query] = {
+          title: query,
+          link: `/instances/detail/${query}`
+        };
+      }
     });
   }
 
@@ -269,7 +276,25 @@ export class AppComponent implements OnInit {
     this.database.storedLanguage = language;
   }
 
-  public async searchAnywhere(searchText: string) {
+  public focusSearch(): void {
+    if (this.searchFocused) {
+      return;
+    }
 
+    this.searchFocused = true;
+    // Warm the domain list while the user types so the first keystroke has something to filter.
+    this.cachedApi.getAllSafelistedDomains().subscribe({
+      error: () => {},
+    });
+  }
+
+  public async searchAnywhere(searchText: string) {
+    const query = (searchText ?? '').trim().toLowerCase();
+    if (query === '') {
+      return;
+    }
+
+    this.searchFocused = false;
+    await this.router.navigate(['/instances/detail', query]);
   }
 }

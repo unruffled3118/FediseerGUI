@@ -74,7 +74,7 @@
               </a>
             </li>
           </ng-container>
-          <div class="form-inline" *ngIf="!loggedInInstance.anonymous" [class.sidebar-search-open]="searchFocused" (focusin)="searchFocused = true" #searchWrapper>
+          <div class="form-inline" *ngIf="!loggedInInstance.anonymous" [class.sidebar-search-open]="searchFocused" (focusin)="focusSearch()" #searchWrapper>
             <form [formGroup]="searchForm">
               <div class="input-group" data-widget="sidebar-search">
                 <input formControlName="searchContent" #searchInput class="form-control form-control-sidebar" type="search" placeholder="{{'app.search' | transloco}}" />

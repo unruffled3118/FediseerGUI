@@ -124,18 +124,31 @@ export class CachedFediseerApiService {
     );
   }
 
-  public getAllInstances(cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceListResponse<InstanceDetailResponse>>> {
+  public getAllSafelistedDomains(cacheConfig: CacheConfiguration = {}): Observable<string[]> {
     cacheConfig.type ??= CacheType.Permanent;
     cacheConfig.ttl ??= 3600;
 
-    const cacheKey = `api.all_instances${cacheConfig.ttl}`;
-    const item = this.getCacheItem<InstanceListResponse<InstanceDetailResponse>>(cacheKey, cacheConfig)!;
+    const cacheKey = `api.safelisted_domains${cacheConfig.ttl}`;
+    const item = this.getCacheItem<string[]>(cacheKey, cacheConfig)!;
     if (item.isHit && !cacheConfig.clear) {
-      return this.getSuccessResponse(item);
+      return of(item.value!);
     }
 
-    return this.api.allInstances.pipe(
-      tap(this.storeResponse(item, cacheConfig)),
+    return this.api.getAllSafelistedDomains().pipe(
+      map (response => {
+        if (!response.success) {
+          throw new Error(response.errorResponse?.message ?? 'Failed loading the list of domains');
+        }
+
+        return response.successResponse!.domains;
+      }),
+      tap (domains => {
+        item.value = domains;
+        if (cacheConfig.ttl! >= 0) {
+          item.expiresAt = new Date(new Date().getTime() + (cacheConfig.ttl! * 1_000));
+        }
+        this.saveCacheItem(item, cacheConfig);
+      }),
     );
   }
 
