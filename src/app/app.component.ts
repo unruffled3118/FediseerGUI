@@ -207,7 +207,7 @@ export class AppComponent implements OnInit {
 
   @HostListener('body:click', ['$event'])
   public async onBodyClicked(event: Event): Promise<void> {
-    if (this.sideMenu !== null && this.sideMenuToggle !== null) {
+    if (this.sideMenu && this.sideMenuToggle) {
       if (this.sideMenu.nativeElement.contains(<HTMLElement>event.target) || this.sideMenuToggle.nativeElement.contains(<HTMLElement>event.target)) {
         return;
       }
@@ -215,7 +215,7 @@ export class AppComponent implements OnInit {
         await this.hideMenu();
       }
     }
-    if (this.searchWrapper !== null) {
+    if (this.searchWrapper) {
       if (this.searchWrapper.nativeElement.contains(<HTMLElement>event.target)) {
         return;
       }
