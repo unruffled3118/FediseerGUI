@@ -10,7 +10,7 @@ import {NgbModule, NgbTooltip} from "@ng-bootstrap/ng-bootstrap";
 import {FormatDatetimePipe} from './pipes/format-date.pipe';
 import {FormatPercentagePipe} from './pipes/format-percentage.pipe';
 import {FormatNumberPipe} from './pipes/format-number.pipe';
-import {TranslocoModule} from "@ngneat/transloco";
+import {TranslocoModule} from "@jsverse/transloco";
 import {TranslocoMarkupComponent} from "ngx-transloco-markup";
 import {InstanceStatusComponent} from "./components/instance-status/instance-status.component";
 import {InstanceMoveToListComponent} from './components/instance-move-to-list/instance-move-to-list.component';

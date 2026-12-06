@@ -1,4 +1,4 @@
-import {provideTransloco, TranslocoModule} from '@ngneat/transloco';
+import {provideTransloco, TranslocoModule} from '@jsverse/transloco';
 import {NgModule} from '@angular/core';
 import {TranslocoHttpLoader} from './shared/helper/transloco-loader';
 import {environment} from "../environments/environment";

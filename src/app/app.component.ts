@@ -13,7 +13,7 @@ import {environment} from "../environments/environment";
 import {ApiResponseHelperService} from "./services/api-response-helper.service";
 import {NgbModal, NgbModalRef} from "@ng-bootstrap/ng-bootstrap";
 import {DatabaseService} from "./services/database.service";
-import {TranslocoService} from "@ngneat/transloco";
+import {TranslocoService} from "@jsverse/transloco";
 import {CachedFediseerApiService} from "./services/cached-fediseer-api.service";
 import {FormControl, FormGroup} from "@angular/forms";
 
