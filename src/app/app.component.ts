@@ -185,6 +185,7 @@ export class AppComponent implements OnInit {
       this.database.removeAvailableAccount(this.authenticationManager.currentInstanceSnapshot);
     }
     this.cachedApi.clearCache();
+    this.database.lemmyPassword = null;
     this.authenticationManager.logout();
     this.switchAccountModal?.close();
     await this.router.navigateByUrl('/auth/login');

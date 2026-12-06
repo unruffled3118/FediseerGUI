@@ -23,7 +23,8 @@ export class ApiResponseHelperService {
     let hasErrors = false;
     for (const response of responses) {
       if (!response.success) {
-        this.messageService.create(`There was an api error: ${response.errorResponse!.message}`, mode);
+        const message = response.errorResponse?.message ?? `The request failed with status ${response.statusCode}.`;
+        this.messageService.create(`There was an api error: ${message}`, mode);
         hasErrors = true;
       }
     }

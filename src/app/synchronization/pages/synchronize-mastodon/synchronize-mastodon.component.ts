@@ -5,7 +5,9 @@ import {TitleService} from "../../../services/title.service";
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {MastodonSynchronizationSettings} from "../../../types/mastodon-synchronization-settings";
 import {AuthenticationManagerService} from "../../../services/authentication-manager.service";
-import {getMastodonRedirectUri, mastodonScopes} from "../mastodon-oauth-callback/mastodon-oauth-callback.component";
+import {getMastodonRedirectUri, mastodonScopes, mastodonOauthClientIdKey, mastodonOauthClientSecretKey, mastodonOauthStateKey, mastodonOauthVerifierKey} from "../mastodon-oauth-callback/mastodon-oauth-callback.component";
+import {isValidDomain} from "../../../shared/helper/domain";
+import {randomUrlSafeString, sha256Base64Url} from "../../../shared/helper/pkce";
 import {MastodonApiService} from "../../../services/mastodon-api.service";
 import {toPromise} from "../../../types/resolvable";
 import {MastodonBlocklistItem, MastodonBlocklistSeverity} from "../../../response/mastodon-blocklist.response";
@@ -85,10 +87,10 @@ export class SynchronizeMastodonComponent implements OnInit {
   public async ngOnInit(): Promise<void> {
     this.titleService.title = 'Blocklist synchronization - Mastodon';
 
-    if (!this.syncSettings.oauthToken && (!this.syncSettings.oauthClientId || !this.syncSettings.oauthClientSecret)) {
+    if (!this.syncSettings.oauthToken && (!this.oauthClientId || !this.oauthClientSecret)) {
       this.oauthForm.patchValue({
-        clientId: this.syncSettings.oauthClientId ?? '',
-        secret: this.syncSettings.oauthClientSecret ?? '',
+        clientId: this.oauthClientId ?? '',
+        secret: this.oauthClientSecret ?? '',
       });
       this.oauthSetupFinished = false;
       this.loading = false;
@@ -148,11 +150,18 @@ export class SynchronizeMastodonComponent implements OnInit {
   }
 
   public async saveOauth(): Promise<void> {
+    const clientId = this.oauthForm.controls.clientId.value ?? '';
+    const clientSecret = this.oauthForm.controls.secret.value ?? '';
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem(mastodonOauthClientIdKey, clientId);
+      sessionStorage.setItem(mastodonOauthClientSecretKey, clientSecret);
+    }
+
     const settings = this.database.mastodonSynchronizationSettings;
-    settings.oauthClientId = this.oauthForm.controls.clientId.value ?? undefined;
-    settings.oauthClientSecret = this.oauthForm.controls.secret.value ?? undefined;
+    settings.oauthClientId = undefined;
+    settings.oauthClientSecret = undefined;
     this.database.mastodonSynchronizationSettings = settings;
-    this.syncSettings = this.database.mastodonSynchronizationSettings;
+    this.syncSettings = settings;
   }
 
   public async saveOauthAndRedirect(): Promise<void> {
@@ -160,15 +169,43 @@ export class SynchronizeMastodonComponent implements OnInit {
     await this.oauthRedirect();
   }
 
+  private get oauthClientId(): string | null {
+    return typeof sessionStorage === 'undefined' ? null : sessionStorage.getItem(mastodonOauthClientIdKey);
+  }
+
+  private get oauthClientSecret(): string | null {
+    return typeof sessionStorage === 'undefined' ? null : sessionStorage.getItem(mastodonOauthClientSecretKey);
+  }
+
   private async oauthRedirect(): Promise<void> {
-    let redirectUri = '';
-    if (typeof window !== 'undefined') {
-      redirectUri = `${window.location.protocol}//${window.location.host}/synchronize/mastodon/callback`;
+    if (typeof window === 'undefined') {
+      return;
     }
 
-    if (typeof window !== 'undefined') {
-      window.location.href = `https://${this.authManager.currentInstanceSnapshot.name}/oauth/authorize?client_id=${this.syncSettings.oauthClientId!}&response_type=code&redirect_uri=${redirectUri}&scope=${mastodonScopes.join(' ')}`;
+    const instance = this.authManager.currentInstanceSnapshot.name;
+    const clientId = this.oauthClientId;
+    if (!isValidDomain(instance) || !clientId) {
+      this.messageService.createError('OAuth is not configured for a valid instance.');
+      this.loading = false;
+      return;
     }
+
+    const state = randomUrlSafeString();
+    const verifier = randomUrlSafeString(64);
+    const challenge = await sha256Base64Url(verifier);
+    sessionStorage.setItem(mastodonOauthStateKey, state);
+    sessionStorage.setItem(mastodonOauthVerifierKey, verifier);
+
+    const params = new URLSearchParams({
+      client_id: clientId,
+      response_type: 'code',
+      redirect_uri: getMastodonRedirectUri(),
+      scope: mastodonScopes.join(' '),
+      state: state,
+      code_challenge: challenge,
+      code_challenge_method: 'S256',
+    });
+    window.location.href = `https://${instance}/oauth/authorize?${params.toString()}`;
   }
 
   public get redirectUrl(): string {

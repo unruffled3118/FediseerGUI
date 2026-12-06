@@ -19,8 +19,12 @@ export class Lock {
 export class LockService {
   private locks: string[] = [];
 
-  public async acquire(lock: string): Promise<Lock> {
+  public async acquire(lock: string, timeoutMilliseconds: int = 10_000): Promise<Lock> {
+    const deadline = Date.now() + timeoutMilliseconds;
     while (this.locks.includes(lock)) {
+      if (Date.now() > deadline) {
+        throw new Error(`Timed out waiting for lock "${lock}".`);
+      }
       await this.sleep(100);
     }
     this.locks.push(lock);

@@ -9,6 +9,7 @@ import {Router} from "@angular/router";
 import {DatabaseService} from "../../../services/database.service";
 import {TranslatorService} from "../../../services/translator.service";
 import {ApiResponseHelperService} from "../../../services/api-response-helper.service";
+import {isValidDomain} from "../../../shared/helper/domain";
 
 @Component({
   selector: 'app-login',
@@ -51,8 +52,15 @@ export class LoginComponent implements OnInit {
         return;
       }
 
+      const domain = response.successResponse!.domain;
+      if (!isValidDomain(domain)) {
+        this.messageService.createError('The API returned an invalid instance domain.');
+        this.loading = false;
+        return;
+      }
+
       this.authenticationManager.currentInstance = new AuthenticatedInstance(
-        response.successResponse!.domain,
+        domain,
         apiKey,
       );
       this.database.addAvailableAccount(this.authenticationManager.currentInstanceSnapshot);

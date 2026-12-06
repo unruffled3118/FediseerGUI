@@ -5,7 +5,7 @@ import {ApiResponse, FediseerApiService} from "../../../services/fediseer-api.se
 import {toPromise} from "../../../types/resolvable";
 import {AuthenticationManagerService} from "../../../services/authentication-manager.service";
 import {ApiResponseHelperService} from "../../../services/api-response-helper.service";
-import {LockService} from "../../../services/lock.service";
+import {Lock, LockService} from "../../../services/lock.service";
 import {FormControl, FormGroup} from "@angular/forms";
 import {Observable} from "rxjs";
 import {SuccessResponse} from "../../../response/success.response";
@@ -72,35 +72,41 @@ export class InstanceMoveToListComponent implements OnInit {
   public async ngOnInit(): Promise<void> {
     const myInstance = this.authManager.currentInstanceSnapshot.name;
     if (this.originalList === null) {
-      const lock = await this.lockService.acquire(`instance_move_to_list`);
-      const responses = await Promise.all([
-        toPromise(this.cachedApi.getAllHesitationsByInstances([myInstance])),
-        toPromise(this.cachedApi.getAllCensuresByInstances([myInstance])),
-        toPromise(this.cachedApi.getGuaranteesByInstance(myInstance)),
-        toPromise(this.cachedApi.getEndorsementsByInstances([myInstance])),
-      ]);
+      let lock: Lock | null = null;
+      try {
+        lock = await this.lockService.acquire(`instance_move_to_list`);
+        const responses = await Promise.all([
+          toPromise(this.cachedApi.getAllHesitationsByInstances([myInstance])),
+          toPromise(this.cachedApi.getAllCensuresByInstances([myInstance])),
+          toPromise(this.cachedApi.getGuaranteesByInstance(myInstance)),
+          toPromise(this.cachedApi.getEndorsementsByInstances([myInstance])),
+        ]);
 
-      if (this.apiResponseHelper.handleErrors(responses)) {
+        if (this.apiResponseHelper.handleErrors(responses)) {
+          return;
+        }
+        const instanceResponses = responses.map(
+          response => response.successResponse!.instances.map(
+            instance => instance.domain,
+          ),
+        );
+
+        this.originalList = InstanceList.None;
+        if (instanceResponses[0].includes(this.instance)) {
+          this.originalList = InstanceList.Hesitations;
+        } else if (instanceResponses[1].includes(this.instance)) {
+          this.originalList = InstanceList.Censures;
+        } else if (instanceResponses[2].includes(this.instance)) {
+          this.originalList = InstanceList.Guarantees;
+        } else if (instanceResponses[3].includes(this.instance)) {
+          this.originalList = InstanceList.Endorsements;
+        }
+      } catch {
+        this.loading = false;
         return;
+      } finally {
+        await lock?.free();
       }
-      const instanceResponses = responses.map(
-        response => response.successResponse!.instances.map(
-          instance => instance.domain,
-        ),
-      );
-
-      this.originalList = InstanceList.None;
-      if (instanceResponses[0].includes(this.instance)) {
-        this.originalList = InstanceList.Hesitations;
-      } else if (instanceResponses[1].includes(this.instance)) {
-        this.originalList = InstanceList.Censures;
-      } else if (instanceResponses[2].includes(this.instance)) {
-        this.originalList = InstanceList.Guarantees;
-      } else if (instanceResponses[3].includes(this.instance)) {
-        this.originalList = InstanceList.Endorsements;
-      }
-
-      await lock.free();
     }
 
     this.form.patchValue({

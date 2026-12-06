@@ -9,6 +9,7 @@ import {Cache, CacheItem} from "./cache/cache";
 import {InstanceListResponse} from "../response/instance-list.response";
 import {SafelistFilter} from "../types/safelist-filter";
 import {FediseerConfigResponse} from "../response/fediseer-config.response";
+import {AuthenticationManagerService} from "./authentication-manager.service";
 
 export enum CacheType {
   Runtime,
@@ -29,14 +30,20 @@ export class CachedFediseerApiService {
     private readonly api: FediseerApiService,
     private readonly runtimeCache: RuntimeCacheService,
     private readonly permanentCache: PermanentCacheService,
+    private readonly authManager: AuthenticationManagerService,
   ) {
   }
 
   public getCurrentInstanceInfo(apiKey: string | null = null, cacheConfig: CacheConfiguration = {}): Observable<ApiResponse<InstanceDetailResponse>> {
+    if (apiKey !== null) {
+      // Login probes carry a key that is not stored yet. Never put it into a cache key.
+      return this.api.getCurrentInstanceInfo(apiKey);
+    }
+
     cacheConfig.type ??= CacheType.Permanent;
     cacheConfig.ttl ??= 300;
 
-    const cacheKey = `api.current_instance.${cacheConfig.ttl}.${apiKey}`;
+    const cacheKey = `api.current_instance.${cacheConfig.ttl}.${this.authManager.currentInstanceSnapshot.name}`;
 
     const item = this.getCacheItem<InstanceDetailResponse>(cacheKey, cacheConfig)!;
     if (item.isHit && !cacheConfig.clear) {

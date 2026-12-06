@@ -12,13 +12,14 @@ export class MastodonLinkParserService {
   public getLinks(rawHeader: string): Links {
     const result: Links = {};
 
-    const links = rawHeader.split(", ");
-    for (const link of links) {
-      const parts = link.split("; ");
-      const url = parts[0].substring(1, parts[0].length - 1);
-      const relation: 'next' | 'prev' = <'next' | 'prev'>parts[1].substring('rel="'.length, parts[1].length - 1);
+    for (const link of rawHeader.split(',')) {
+      const match = link.match(/<([^>]+)>\s*;\s*rel="?(next|prev)"?/i);
+      if (match === null) {
+        continue;
+      }
 
-      result[relation] = url;
+      const relation = match[2].toLowerCase() as 'next' | 'prev';
+      result[relation] = match[1];
     }
 
     return result;

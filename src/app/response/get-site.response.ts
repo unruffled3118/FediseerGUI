@@ -15,6 +15,6 @@ interface MyUserInfo {
 }
 
 export interface GetSiteResponse {
-  admins: PersonView[];
-  my_user: MyUserInfo;
+  admins?: PersonView[];
+  my_user?: MyUserInfo;
 }

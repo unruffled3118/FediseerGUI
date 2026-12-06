@@ -7,6 +7,11 @@ import {MastodonApiService} from "../../../services/mastodon-api.service";
 import {toPromise} from "../../../types/resolvable";
 import {AuthenticationManagerService} from "../../../services/authentication-manager.service";
 
+export const mastodonOauthClientIdKey = 'mastodon_oauth_client_id';
+export const mastodonOauthClientSecretKey = 'mastodon_oauth_client_secret';
+export const mastodonOauthStateKey = 'mastodon_oauth_state';
+export const mastodonOauthVerifierKey = 'mastodon_oauth_verifier';
+
 export function getMastodonRedirectUri(): string {
   let redirectUri = '';
   if (typeof window !== 'undefined') {
@@ -44,16 +49,27 @@ export class MastodonOauthCallbackComponent implements OnInit {
 
   public async ngOnInit(): Promise<void> {
     this.titleService.title = 'Validating code';
-    const code: string | undefined = this.activatedRoute.snapshot.queryParams['code'];
+
+    const query = this.activatedRoute.snapshot.queryParams;
+    const code: string | undefined = query['code'];
+    const returnedState: string | undefined = query['state'];
+    const expectedState = this.readSession(mastodonOauthStateKey);
+    const verifier = this.readSession(mastodonOauthVerifierKey);
+    const clientId = this.readSession(mastodonOauthClientIdKey);
+    const clientSecret = this.readSession(mastodonOauthClientSecretKey);
+    this.clearSession();
+
     if (!code) {
       this.messageService.createError('No code parameter is specified in the URL.');
       this.loading = false;
       return;
     }
-
-    const settings = this.database.mastodonSynchronizationSettings;
-
-    if (!settings.oauthClientSecret || !settings.oauthClientId) {
+    if (!returnedState || !expectedState || returnedState !== expectedState) {
+      this.messageService.createError('The OAuth state does not match. Start the Mastodon login again.');
+      this.loading = false;
+      return;
+    }
+    if (!clientId || !clientSecret) {
       this.messageService.createError('OAuth misconfigured, you must provide client ID and secret.');
       this.loading = false;
       return;
@@ -64,15 +80,15 @@ export class MastodonOauthCallbackComponent implements OnInit {
         this.authManager.currentInstanceSnapshot.name,
         {
           code: code,
-          clientSecret: settings.oauthClientSecret,
-          clientId: settings.oauthClientId,
+          clientSecret: clientSecret,
+          clientId: clientId,
           redirectUri: getMastodonRedirectUri(),
           scope: mastodonScopes,
+          codeVerifier: verifier ?? undefined,
         }
       ));
+      const settings = this.database.mastodonSynchronizationSettings;
       settings.oauthToken = response.access_token;
-      delete settings.oauthClientId;
-      delete settings.oauthClientSecret;
       this.database.mastodonSynchronizationSettings = settings;
       this.router.navigateByUrl('/synchronize/mastodon').then(() => {
         this.messageService.createSuccess('Successfully logged in!');
@@ -81,6 +97,20 @@ export class MastodonOauthCallbackComponent implements OnInit {
       this.messageService.createError('There was an error while exchanging the code for an access token.');
       this.loading = false;
       return;
+    }
+  }
+
+  private readSession(key: string): string | null {
+    return typeof sessionStorage === 'undefined' ? null : sessionStorage.getItem(key);
+  }
+
+  private clearSession(): void {
+    if (typeof sessionStorage === 'undefined') {
+      return;
+    }
+
+    for (const key of [mastodonOauthClientIdKey, mastodonOauthClientSecretKey, mastodonOauthStateKey, mastodonOauthVerifierKey]) {
+      sessionStorage.removeItem(key);
     }
   }
 }

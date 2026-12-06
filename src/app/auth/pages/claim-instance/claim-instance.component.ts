@@ -7,6 +7,7 @@ import {Router} from "@angular/router";
 import {PrivateMessageProxy} from "../../../types/private-message-proxy";
 import {TranslatorService} from "../../../services/translator.service";
 import {ApiResponseHelperService} from "../../../services/api-response-helper.service";
+import {isValidDomain} from "../../../shared/helper/domain";
 
 @Component({
   selector: 'app-claim-instance',
@@ -44,8 +45,15 @@ export class ClaimInstanceComponent implements OnInit {
     }
 
     this.loading = true;
+    const instance = this.form.controls.instance.value!;
+    if (!isValidDomain(instance)) {
+      this.messageService.createError('The instance must be a bare domain, for example lemmy.world.');
+      this.loading = false;
+      return;
+    }
+
     this.api.claimInstance(
-      this.form.controls.instance.value!,
+      instance,
       this.form.controls.admin.value!,
       this.form.controls.pmProxy.value!,
     ).subscribe(response => {

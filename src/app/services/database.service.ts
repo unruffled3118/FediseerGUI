@@ -1,5 +1,8 @@
 import {Injectable} from '@angular/core';
 import {Instance} from "../user/instance";
+import {AnonymousInstance} from "../user/anonymous-instance";
+import {AuthenticatedInstance} from "../user/authenticated-instance";
+import {isValidDomain} from "../shared/helper/domain";
 import {LemmySynchronizationSettings} from "../types/lemmy-synchronization-settings";
 import {CensureListFilters} from "../types/censure-list-filters";
 import {SynchronizationMode} from "../types/synchronization-mode";
@@ -14,10 +17,12 @@ export class DatabaseService {
   private readonly storedInstanceKey = 'instance';
   private readonly lemmySynchronizationSettingsKey = 'sync_settings_lemmy';
   private readonly mastodonSynchronizationSettingsKey = 'sync_settings_mstdn';
-  private readonly lemmyPasswordKey = 'lemmy_password';
   private readonly censureListFiltersKey = 'censure_list_filters';
   private readonly availableAccountsKey = 'available_accounts';
   private readonly storedLanguageKey = 'language';
+
+  // The Lemmy password is kept in memory only. It must not survive a reload or a tab session.
+  private lemmyPasswordValue: string | null = null;
 
   private readonly _availableAccountsObservable = new BehaviorSubject<Instance[]>(this.availableAccounts);
 
@@ -26,20 +31,23 @@ export class DatabaseService {
   }
 
   public get availableAccounts(): Instance[] {
-    if (typeof localStorage === 'undefined') {
-      return [];
-    }
-    const stored = localStorage.getItem(this.availableAccountsKey);
+    const stored = this.parseStored<unknown>(this.availableAccountsKey);
     if (stored === null) {
       const currentInstance = this.getStoredInstance();
       if (currentInstance === null || currentInstance.anonymous) {
         return [];
       }
       this.availableAccounts = [currentInstance];
-      return [this.getStoredInstance()!];
+      return [currentInstance];
+    }
+    if (!Array.isArray(stored)) {
+      this.removeStoredValue(this.availableAccountsKey);
+      return [];
     }
 
-    return JSON.parse(stored);
+    return stored
+      .map(candidate => this.parseInstance(candidate))
+      .filter((instance): instance is Instance => instance !== null && !instance.anonymous);
   }
 
   public set availableAccounts(instances: Instance[]) {
@@ -67,29 +75,21 @@ export class DatabaseService {
   }
 
   public getStoredInstance(): Instance | null {
-    if (typeof localStorage === 'undefined') {
+    const parsed = this.parseInstance(this.parseStored<unknown>(this.storedInstanceKey));
+    if (parsed === null) {
+      this.removeStoredValue(this.storedInstanceKey);
       return null;
     }
-    const stored = localStorage.getItem(this.storedInstanceKey);
-    if (stored !== null) {
-      return JSON.parse(stored);
-    }
 
-    return null;
+    return parsed;
   }
 
   public get lemmyPassword(): string | null {
-    if (typeof sessionStorage === 'undefined') {
-      return null;
-    }
-    return sessionStorage.getItem(this.lemmyPasswordKey);
+    return this.lemmyPasswordValue;
   }
 
-  public set lemmyPassword(password: string) {
-    if (typeof sessionStorage === 'undefined') {
-      return;
-    }
-    sessionStorage.setItem(this.lemmyPasswordKey, password);
+  public set lemmyPassword(password: string | null) {
+    this.lemmyPasswordValue = password;
   }
 
   public setStoredInstance(instance: Instance): void {
@@ -100,21 +100,11 @@ export class DatabaseService {
   }
 
   public removeStoredInstance(): void {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    localStorage.removeItem(this.storedInstanceKey);
+    this.removeStoredValue(this.storedInstanceKey);
   }
 
   public get mastodonSynchronizationSettings(): MastodonSynchronizationSettings {
-    if (typeof localStorage !== 'undefined') {
-      const stored = localStorage.getItem(this.mastodonSynchronizationSettingsKey);
-      if (stored !== null) {
-        return JSON.parse(stored);
-      }
-    }
-
-    return {
+    return this.parseStoredObject<MastodonSynchronizationSettings>(this.mastodonSynchronizationSettingsKey, {
       purge: false,
       mode: SynchronizationMode.Own,
       customInstances: [],
@@ -126,25 +116,15 @@ export class DatabaseService {
       reasonsPublic: false,
       censuresMode: MastodonBlocklistSeverity.Suspend,
       hesitationsMode: MastodonBlocklistSeverity.Silence,
-    };
+    });
   }
 
   public set mastodonSynchronizationSettings(settings: MastodonSynchronizationSettings) {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    localStorage.setItem(this.mastodonSynchronizationSettingsKey, JSON.stringify(settings));
+    this.storeValue(this.mastodonSynchronizationSettingsKey, settings);
   }
 
   public get lemmySynchronizationSettings(): LemmySynchronizationSettings {
-    if (typeof localStorage !== 'undefined') {
-      const stored = localStorage.getItem(this.lemmySynchronizationSettingsKey);
-      if (stored !== null) {
-        return JSON.parse(stored);
-      }
-    }
-
-    return {
+    return this.parseStoredObject<LemmySynchronizationSettings>(this.lemmySynchronizationSettingsKey, {
       username: '',
       purge: false,
       mode: SynchronizationMode.Own,
@@ -154,39 +134,26 @@ export class DatabaseService {
       includeHesitations: false,
       ignoreInstanceList: [],
       ignoreInstances: false,
-    };
+    });
   }
 
   public set lemmySynchronizationSettings(settings: LemmySynchronizationSettings) {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    localStorage.setItem(this.lemmySynchronizationSettingsKey, JSON.stringify(settings));
+    this.storeValue(this.lemmySynchronizationSettingsKey, settings);
   }
 
   public get censureListFilters(): CensureListFilters {
-    if (typeof localStorage !== 'undefined') {
-      const stored = localStorage.getItem(this.censureListFiltersKey);
-      if (stored !== null) {
-        return JSON.parse(stored);
-      }
-    }
-
-    return {
+    return this.parseStoredObject<CensureListFilters>(this.censureListFiltersKey, {
       instances: [],
       onlyMatching: false,
       matchingReasons: [],
       includeGuaranteed: false,
       includeEndorsed: false,
       recursive: false,
-    };
+    });
   }
 
   public set censureListFilters(filters: CensureListFilters) {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    localStorage.setItem(this.censureListFiltersKey, JSON.stringify(filters));
+    this.storeValue(this.censureListFiltersKey, filters);
   }
 
   public get storedLanguage(): string | null {
@@ -203,10 +170,72 @@ export class DatabaseService {
     }
 
     if (language === null) {
-      localStorage.removeItem(this.storedLanguageKey);
+      this.removeStoredValue(this.storedLanguageKey);
       return;
     }
 
     localStorage.setItem(this.storedLanguageKey, language);
+  }
+
+  private parseInstance(candidate: unknown): Instance | null {
+    if (candidate === null || typeof candidate !== 'object' || Array.isArray(candidate)) {
+      return null;
+    }
+
+    const entry = candidate as {anonymous?: unknown, name?: unknown, apiKey?: unknown};
+    if (entry.anonymous === true) {
+      return new AnonymousInstance();
+    }
+    if (typeof entry.name !== 'string' || !isValidDomain(entry.name) || typeof entry.apiKey !== 'string') {
+      return null;
+    }
+
+    return new AuthenticatedInstance(entry.name, entry.apiKey);
+  }
+
+  private parseStored<T>(key: string): T | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+    const stored = localStorage.getItem(key);
+    if (stored === null) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(stored) as T;
+    } catch {
+      this.removeStoredValue(key);
+      return null;
+    }
+  }
+
+  private parseStoredObject<T extends object>(key: string, defaults: T): T {
+    const stored = this.parseStored<Partial<T>>(key);
+    if (stored === null || typeof stored !== 'object' || Array.isArray(stored)) {
+      return defaults;
+    }
+
+    return {...defaults, ...stored};
+  }
+
+  private storeValue(key: string, value: unknown): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Storage can be full or disabled. The app keeps working with in-memory state.
+    }
+  }
+
+  private removeStoredValue(key: string): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    localStorage.removeItem(key);
   }
 }
