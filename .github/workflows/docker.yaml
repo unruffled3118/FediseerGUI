@@ -59,11 +59,11 @@ jobs:
         with:
           context: .
           platforms: ${{ matrix.platform }}
-          # The tags are not created here. buildx needs them to know which repository to push
-          # the digest to, and push-by-digest stops it from creating the tags themselves.
-          tags: ${{ steps.meta.outputs.tags }}
+          # No tags here. push-by-digest pushes <name>@sha256:... and buildx refuses a tagged
+          # ref in that mode, so the repository goes in the exporter's name instead. The merge
+          # job is what turns these digests into tagged images.
+          outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/fediseer-gui,push-by-digest=true,push=true
           labels: ${{ steps.meta.outputs.labels }}
-          outputs: type=image,name-canonical=true,push-by-digest=true,push=true
           cache-from: type=gha,scope=${{ matrix.platform }}
           cache-to: type=gha,mode=max,scope=${{ matrix.platform }}
       - name: Export digest
