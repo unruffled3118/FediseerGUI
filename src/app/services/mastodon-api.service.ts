@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {defer, EMPTY, expand, Observable, reduce} from "rxjs";
-import {HttpClient} from "@angular/common/http";
+import { HttpClient } from "@angular/common/http";
 import {AccessTokenResponse} from "../response/access-token.response";
 import {MastodonBlocklistItem, MastodonBlocklistResponse} from "../response/mastodon-blocklist.response";
 import {MastodonDomainBlocklistRequest} from "../types/mastodon-domain-blocklist-request";

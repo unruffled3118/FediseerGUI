@@ -3,7 +3,7 @@ import {BrowserModule, provideClientHydration} from '@angular/platform-browser';
 
 import {AppRoutingModule} from './app-routing.module';
 import {AppComponent} from './app.component';
-import {HttpClientModule} from "@angular/common/http";
+import { provideHttpClient, withInterceptorsFromDi } from "@angular/common/http";
 import {NotificationComponent} from './components/notification/notification.component';
 import {HomePageComponent} from './pages/home-page/home-page.component';
 import {SharedModule} from "./shared/shared.module";
@@ -13,26 +13,20 @@ import {defaultTranslocoMarkupTranspilers, provideTranslationMarkupTranspiler} f
 import {CodeTagTranspiler} from "./services/transloco-transpiler/code-tag.transpiler";
 import {NgOptimizedImage} from "@angular/common";
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    NotificationComponent,
-    HomePageComponent
-  ],
-    imports: [
-        BrowserModule,
+@NgModule({ declarations: [
+        AppComponent,
+        NotificationComponent,
+        HomePageComponent
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule,
         AppRoutingModule,
-        HttpClientModule,
         SharedModule,
         ReactiveFormsModule,
         TranslocoRootModule,
-        NgOptimizedImage,
-    ],
-  providers: [
-    provideClientHydration(),
-    defaultTranslocoMarkupTranspilers(),
-    provideTranslationMarkupTranspiler(CodeTagTranspiler),
-  ],
-  bootstrap: [AppComponent]
-})
+        NgOptimizedImage], providers: [
+        provideClientHydration(),
+        defaultTranslocoMarkupTranspilers(),
+        provideTranslationMarkupTranspiler(CodeTagTranspiler),
+        provideHttpClient(withInterceptorsFromDi()),
+    ] })
 export class AppModule { }

@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {HttpClient} from "@angular/common/http";
+import { HttpClient } from "@angular/common/http";
 import {defer, map, Observable} from "rxjs";
 import {GetFederatedInstancesResponse} from "../response/get-federated-instances.response";
 import {LemmyLoginResponse} from "../response/lemmy-login-response";
