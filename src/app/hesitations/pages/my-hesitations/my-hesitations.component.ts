@@ -14,6 +14,7 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
 import {InstanceMoveEvent} from "../../../shared/components/instance-move-to-list/instance-move-to-list.component";
 import {int} from "../../../types/number";
 import {updatePageList} from "../../../shared/helper/page-list";
+import {isLemmyFamily} from "../../../shared/helper/software";
 
 @Component({
     selector: 'app-my-hesitations',
@@ -27,6 +28,7 @@ export class MyHesitationsComponent implements OnInit {
   public guaranteed = false;
   public instance: Observable<Instance> = this.authManager.currentInstance;
   public software: string | null = null;
+  public lemmyFamily = false;
 
   public currentPage: int = 1;
   public maxPage = 1;
@@ -125,5 +127,6 @@ export class MyHesitationsComponent implements OnInit {
 
     this.guaranteed = response.successResponse!.guarantor !== undefined;
     this.software = response.successResponse!.software.toLowerCase();
+    this.lemmyFamily = isLemmyFamily(this.software);
   }
 }

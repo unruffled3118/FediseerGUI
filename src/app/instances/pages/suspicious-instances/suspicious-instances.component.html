@@ -7,7 +7,17 @@
         <p *ngIf="!currentInstance.anonymous">
           If you're looking for managing of your own censure list, go to <a routerLink="/censures/my">your censures</a>.
         </p>
-        <div class="table-responsive">
+        <div class="alert alert-warning" *ngIf="withdrawn">
+          <p>
+            Fediseer no longer publishes this list. The suspicious instances endpoint answers with an empty list and a
+            <code>Deprecation</code> header, because the Fediverse Observer data it was built from is gone.
+          </p>
+          <p>
+            Nothing is broken on your side. Censures, hesitations and endorsements all still work, and the
+            <a routerLink="/glossary" fragment="suspicious_instance">glossary</a> explains what the term meant.
+          </p>
+        </div>
+        <div class="table-responsive" *ngIf="!withdrawn">
           <table class="table table-bordered">
             <thead>
             <tr>

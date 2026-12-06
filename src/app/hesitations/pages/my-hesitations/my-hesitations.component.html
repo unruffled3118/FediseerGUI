@@ -9,9 +9,9 @@
         </div>
         <div class="card-body">
           <p>See what exactly hesitations mean in the <a routerLink="/glossary" fragment="hesitations">Glossary</a>.</p>
-          <p *ngIf="software === 'lemmy'">
-            You can easily synchronize your censures and hesitations to your Lemmy instance defederations from the
-            <a routerLink="/synchronize/lemmy">Synchronize page</a>.
+          <p *ngIf="lemmyFamily">
+            You can easily synchronize your censures and hesitations to your Lemmy compatible instance's
+            defederations from the <a routerLink="/synchronize/lemmy">Synchronize page</a>.
           </p>
           <div class="table-responsive">
             <table class="table table-bordered">

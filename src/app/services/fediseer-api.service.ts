@@ -506,6 +506,7 @@ export class FediseerApiService {
     pageStart: int = 1,
     pageEnd: int = 1,
     filter: ActionLogFilter = {},
+    limit: int | null = null,
   ): Observable<ActionLogResponse|null> {
     const body: Record<string, string> = {};
     if (filter.activity !== undefined) {
@@ -519,6 +520,10 @@ export class FediseerApiService {
     }
     if (filter.targetDomains?.length) {
       body['target_domains_csv'] = filter.targetDomains.join(',');
+    }
+
+    if (limit !== null) {
+      body['limit'] = String(limit);
     }
 
     const requests: Observable<ApiResponse<ActionLogResponse>>[] = [];

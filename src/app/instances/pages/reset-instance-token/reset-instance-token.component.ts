@@ -9,6 +9,7 @@ import {toPromise} from "../../../types/resolvable";
 import {Router} from "@angular/router";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 import {DatabaseService} from "../../../services/database.service";
+import {isLemmyFamily} from "../../../shared/helper/software";
 
 @Component({
     selector: 'app-reset-instance-token',
@@ -24,6 +25,7 @@ export class ResetInstanceTokenComponent implements OnInit {
   });
   public instance: string = this.authManager.currentInstanceSnapshot.name;
   public software: string | null = null;
+  public lemmyFamily = false;
 
   constructor(
     private readonly titleService: TitleService,
@@ -46,6 +48,7 @@ export class ResetInstanceTokenComponent implements OnInit {
     }
 
     this.software = response.successResponse!.software.toLowerCase();
+    this.lemmyFamily = isLemmyFamily(this.software);
     this.loading = false;
   }
 

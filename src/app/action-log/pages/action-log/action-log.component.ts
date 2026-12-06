@@ -21,7 +21,8 @@ import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.se
     standalone: false
 })
 export class ActionLogComponent implements OnInit {
-  private readonly apiPagesPerPage = 2;
+  /** One screen is one request; the reports endpoint takes a limit of up to 100. */
+  private readonly perPage = 20;
   /** The censure api slows down on big samples, and this list only feeds a dropdown. */
   private readonly censuredDomainSample = 300;
 
@@ -83,15 +84,12 @@ export class ActionLogComponent implements OnInit {
         type: (params['type'] === 'null' ? null : params['type']) ?? null,
       });
 
-      const pageStart = ((this.currentPage - 1) * this.apiPagesPerPage) + 1;
-      const pageEnd = this.currentPage * this.apiPagesPerPage;
-
-      const response = await toPromise(this.api.getActionLog(pageStart, pageEnd, {
+      const response = await toPromise(this.api.getActionLog(this.currentPage, this.currentPage, {
         targetDomains: this.form.controls.targetDomains.value ?? undefined,
         sourceDomains: this.form.controls.sourceDomains.value ?? undefined,
         activity: this.form.controls.activity.value ?? undefined,
         type: this.form.controls.type.value ?? undefined,
-      }));
+      }, this.perPage));
       if (response === null) {
         this.messageService.createError(this.translator.get('error.action_log.failed_getting'));
         this.loading = false;

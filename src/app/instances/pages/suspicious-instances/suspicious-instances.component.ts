@@ -30,6 +30,8 @@ export class SuspiciousInstancesComponent implements OnInit {
   public currentPage = 1;
   public pages: number[] = [];
   public loading = true;
+  /** The api answers this endpoint with an empty list and a Deprecation header. */
+  public withdrawn = false;
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -63,6 +65,7 @@ export class SuspiciousInstancesComponent implements OnInit {
       return;
     }
     this.allInstances = response.successResponse!.instances;
+    this.withdrawn = this.allInstances.length === 0;
     this.titleService.title = `Suspicious instances (${this.allInstances.length})`;
     this.maxPage = Math.ceil(this.allInstances.length / this.perPage);
     for (let i = 1; i <= this.maxPage; ++i) {
