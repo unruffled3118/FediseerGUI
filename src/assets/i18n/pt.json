@@ -28,7 +28,7 @@
   "app.sidebar.donate": "Doar",
   "app.footer.created_and_maintained_by": "Criado e mantido por [link:authorUrl]{{author}}[/link].",
   "app.footer.created_by": "Criado por [link:authorUrl]{{author}}[/link].",
-  "app.footer.maintained_by": "Mantido por[link:maintainerLink]{{maintainer}}[/link].",
+  "app.footer.maintained_by": "Este fork é mantido por [link:maintainerLink]{{maintainer}}[/link].",
   "app.footer.source_link": "Ver o [link:sourceCodeLink]código fonte[/link] da interface.",
   "app.footer.community_link": "Visitar a comunidade [link:communityLink]{{community}}[/link].",
   "app.filter.title": "Filtro",

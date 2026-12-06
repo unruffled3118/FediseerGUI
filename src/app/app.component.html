@@ -337,16 +337,16 @@
         <transloco [key]="'app.footer.created_and_maintained_by'" [params]="{
            authorUrl: 'https://lemmyverse.link/u/rikudou@lemmings.world',
            author: '@rikudou@lemmings.world'
-        }" />
+        }" />{{ ' ' }}
       </ng-container>
       <ng-template #splitMaintainerAuthor>
         <transloco [key]="'app.footer.created_by'" [params]="{
            authorUrl: 'https://lemmyverse.link/u/rikudou@lemmings.world',
            author: '@rikudou@lemmings.world'
-        }" />
-        <transloco [key]="'app.footer.maintained_by'" [params]="{maintainerLink: maintainerLink, maintainer: maintainer}" />
+        }" />{{ ' ' }}
+        <transloco [key]="'app.footer.maintained_by'" [params]="{maintainerLink: maintainerLink, maintainer: maintainer}" />{{ ' ' }}
       </ng-template>
-      <transloco [key]="'app.footer.source_link'" [params]="{sourceCodeLink: sourceCodeLink}" />
+      <transloco [key]="'app.footer.source_link'" [params]="{sourceCodeLink: sourceCodeLink}" />{{ ' ' }}
       <transloco [key]="'app.footer.community_link'" [params]="{communityLink: 'https://lemmyverse.link/c/fediseer@lemmy.dbzer0.com', community: '!fediseer@lemmy.dbzer0.com'}" />
     </strong>
   </footer>

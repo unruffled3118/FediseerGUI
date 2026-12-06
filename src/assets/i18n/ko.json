@@ -28,7 +28,7 @@
   "app.sidebar.donate": "후원",
   "app.footer.created_and_maintained_by": "[link:authorUrl]{{author}}[/link]에 의해 제작 되고 유지 보수 됨.",
   "app.footer.created_by": "[link:authorUrl]{{author}}[/link]에 의해 제작 됨.",
-  "app.footer.maintained_by": "[link:maintainerLink]{{maintainer}}[/link]에 의해 유지 보수 됨.",
+  "app.footer.maintained_by": "이 포크는 [link:maintainerLink]{{maintainer}}[/link]님이 유지 관리합니다.",
   "app.footer.source_link": "GUI의 [link:sourceCodeLink]소스 코드[/link] 보기.",
   "app.footer.community_link": "[link:communityLink]{{community}}[/link] 커뮤니티 방문하기.",
   "app.filter.title": "필터",

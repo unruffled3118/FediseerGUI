@@ -29,7 +29,7 @@
   "app.sidebar.rebuttals": "Rebuttals",
   "app.footer.created_and_maintained_by": "Created and maintained by [link:authorUrl]{{author}}[/link].",
   "app.footer.created_by": "Created by [link:authorUrl]{{author}}[/link].",
-  "app.footer.maintained_by": "Maintained by [link:maintainerLink]{{maintainer}}[/link].",
+  "app.footer.maintained_by": "Fork maintained by [link:maintainerLink]{{maintainer}}[/link].",
   "app.footer.source_link": "See the GUI's [link:sourceCodeLink]source code[/link].",
   "app.footer.community_link": "Visit the [link:communityLink]{{community}}[/link] community.",
   "app.filter.title": "Filter",

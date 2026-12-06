@@ -29,7 +29,7 @@
   "app.sidebar.rebuttals": "Einsprüche",
   "app.footer.created_and_maintained_by": "Erstellt und gepflegt von [link:authorUrl]{{author}}[/link].",
   "app.footer.created_by": "Erstellt von [link:authorUrl]{{author}}[/link].",
-  "app.footer.maintained_by": "Gepflegt von [link:maintainerLink]{{maintainer}}[/link].",
+  "app.footer.maintained_by": "Dieser Fork wird von [link:maintainerLink]{{maintainer}}[/link] gepflegt.",
   "app.footer.source_link": "Der [link:sourceCodeLink]Quellcode[/link].",
   "app.footer.community_link": "Besuche die [link:communityLink]{{community}}[/link] Community.",
   "app.filter.title": "Filter",
