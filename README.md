@@ -7,14 +7,50 @@ This is a hard fork of [Fediseer/FediseerGUI](https://github.com/Fediseer/Fedise
 
 ## Fork changes
 
-- Censure and hesitation cache entries are now removed when they are invalidated.
+Everything since upstream `v0.20.0`, grouped by area.
+
+Security and storage:
+
+- API keys and the Mastodon access token moved out of localStorage into sessionStorage. See
+  [Sessions and storage](#sessions-and-storage).
+- Censure and hesitation cache entries are removed when they are invalidated.
+
+Request count and caching:
+
+- The safelist is fetched once and kept in localStorage for an hour, rather than by every page that shows a
+  domain dropdown.
+- The censure and hesitation list pages fetch one page and carry a pager, instead of paging through
+  everything to render a single screen.
+- The action log filter renders immediately instead of waiting for two suggestion lists.
+- Reason suggestions sample a bounded set of censures instead of paging through every record.
+- Pages that only need instance names ask the api for `domains=true` instead of downloading full records.
+- The synchronize preview builds its three views in one round of requests instead of three.
 - The sidebar search uses `whitelist?domains=true` instead of downloading `/all_instances`.
-- Pagination on the safelisted instances page survives a filter change.
-- The Mastodon "Reject media" option now sends `reject_media`.
-- The Docker entrypoint reads `FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES` and no longer appends duplicate assignments on restart.
-- Component subscriptions are torn down when the component is destroyed.
+
+Interface:
+
+- Table action buttons sit in one row, right aligned, with the destructive action last.
+- Destructive actions are outline buttons with colours that clear 4.5:1 contrast in both themes.
+- The tooltip and modal close icons are keyboard reachable, and the close icon has an accessible name.
+- Wide tables scroll inside their card instead of clipping.
+
+Tooling and versions:
+
+- Angular 19 with ng-bootstrap 18 and `@jsverse/transloco`.
+- ESLint with angular-eslint 19 covers the TypeScript and the templates, and `yarn lint` runs it.
 - Unit tests cover the cache primitives and the page-list transitions.
-- ESLint with angular-eslint 19 checks the TypeScript and the templates, and `yarn lint` runs it.
+
+Other fixes:
+
+- Pagination on the safelisted instances page survives a filter change.
+- The Mastodon "Reject media" option sends `reject_media`.
+- The Docker entrypoint reads `FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES` and no longer appends
+  duplicate assignments on restart.
+- Component subscriptions are torn down when the component is destroyed.
+
+## Requirements
+
+Node `^18.19.1`, `^20.11.1` or `>=22.0.0`, which is what Angular 19 supports, and yarn for the lockfile.
 
 ## Running
 
@@ -28,6 +64,9 @@ This is a hard fork of [Fediseer/FediseerGUI](https://github.com/Fediseer/Fedise
   - to build the app
 - `yarn lint`
   - to check the code and the templates against the lint rules
+- `yarn test`
+  - to run the unit tests (Karma opens Chrome; use `yarn test --watch=false --browsers=ChromeHeadless`
+    for a single headless run)
 - copy contents of `dist/FediseerGUI/browser` to your favorite webserver
 - configure your webserver to route all pages to `index.html`
 
@@ -49,11 +88,15 @@ This is a hard fork of [Fediseer/FediseerGUI](https://github.com/Fediseer/Fedise
 
 ## Running using Docker
 
-The upstream project publishes a ready-to-use image as
-[`ghcr.io/fediseer/fediseer-gui`](https://ghcr.io/fediseer/fediseer-gui). This fork does not publish
-its own image yet. The workflow in `.github/workflows/docker.yaml` publishes
-`ghcr.io/<repository owner>/fediseer-gui` when `master` is pushed, so a fork under your own account
-builds its own image.
+This fork publishes its own image as
+[`ghcr.io/unruffled3118/fediseer-gui`](https://github.com/unruffled3118/FediseerGUI/pkgs/container/fediseer-gui).
+The workflow in `.github/workflows/docker.yaml` publishes `ghcr.io/<repository owner>/fediseer-gui`:
+
+- a push to `master` publishes `:dev`
+- a `v*` tag publishes the version tags, for example `:0.21.0`, `:0.21` and `:0`
+
+Upstream publishes its own image as [`ghcr.io/fediseer/fediseer-gui`](https://ghcr.io/fediseer/fediseer-gui),
+which does not contain this fork's changes. See [Releasing](#releasing) for how the tags are produced.
 
 Configuration is done using environment variables.
 
@@ -66,11 +109,42 @@ Configuration is done using environment variables.
 | FEDISEER_MAINTAINER_URL | The link used for the maintainer name in the footer. | https://github.com/unruffled3118 |
 | FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES | The default instances to use in the censure list filters. List them as comma separated values, for example `lemmings.world,lemmy.dbzer0.com`. The special value `__all__` means all guaranteed instances. | `__all__` |
 | FEDISEER_SOURCE_CODE_LINK | The URL to the source code repository. | https://github.com/unruffled3118/FediseerGUI |
-| FEDISEER_APP_VERSION | The current version of the Fediseer GUI. | default from [environment.ts](src/environments/environment.ts) |
+| FEDISEER_APP_VERSION | The current version of the Fediseer GUI. | 0.21.0, from [environment.ts](src/environments/environment.ts) |
 | FEDISEER_ENABLE_SSR | Set to any value to enable server-side rendering. | `none` |
 | FEDISEER_DONATE_LINK | The link to the donation page, can be anything. | https://liberapay.com/Fediseer/ |
 
 The app is running on port 80 inside the container.
+
+```sh
+docker run -d --name fediseer-gui -p 8080:80 \
+  -e FEDISEER_APP_MAINTAINER=you@example.com \
+  ghcr.io/unruffled3118/fediseer-gui:dev
+```
+
+`FEDISEER_APP_MAINTAINER` has no default on purpose. The entrypoint refuses to start without it, so a
+deployment cannot end up advertising the wrong maintainer.
+
+## Releasing
+
+The version lives in three places and they move together in one commit:
+
+- `package.json`, the `version` field
+- `src/environments/environment.ts`, the `appVersion` fallback
+- `src/environments/environment.development.ts`, which reports the same number with a `-dev` suffix so a
+  development build cannot be mistaken for a release
+
+Tag the release commit and push that tag on its own:
+
+```sh
+git tag -a v0.21.0 -m "0.21.0"
+git push origin v0.21.0
+```
+
+The tag is what publishes the versioned container images. Write the notes with a GitHub Release from the
+same tag.
+
+The tags inherited from upstream (`v0.20.0` and below) stay local and are not pushed: they describe
+upstream releases, and each one would queue a container build.
 
 ## Sessions and storage
 
@@ -97,6 +171,9 @@ Re-adding upstream is possible but deliberate rather than routine:
 git remote add upstream https://github.com/Fediseer/FediseerGUI.git
 git fetch upstream
 ```
+
+`serverless.yml` is inherited from upstream and describes their AWS deployment. This fork ships the Docker
+image above and does not use it.
 
 ## Attribution and license
 
