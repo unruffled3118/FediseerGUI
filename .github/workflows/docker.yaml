@@ -59,8 +59,10 @@ jobs:
         with:
           context: .
           platforms: ${{ matrix.platform }}
+          # The tags are not created here. buildx needs them to know which repository to push
+          # the digest to, and push-by-digest stops it from creating the tags themselves.
+          tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # Tagging happens in the merge job. The legs push an untagged index per platform.
           outputs: type=image,name-canonical=true,push-by-digest=true,push=true
           cache-from: type=gha,scope=${{ matrix.platform }}
           cache-to: type=gha,mode=max,scope=${{ matrix.platform }}
