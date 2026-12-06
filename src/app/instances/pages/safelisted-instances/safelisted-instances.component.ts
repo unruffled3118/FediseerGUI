@@ -1,6 +1,7 @@
 import {Component, OnInit, DestroyRef, inject} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TitleService} from "../../../services/title.service";
+import {updatePageList} from "../../../shared/helper/page-list";
 import {ApiResponse, FediseerApiService} from "../../../services/fediseer-api.service";
 import {MessageService} from "../../../services/message.service";
 import {InstanceDetailResponse} from "../../../response/instance-detail.response";
@@ -96,14 +97,8 @@ export class SafelistedInstancesComponent implements OnInit {
 
       this.instances = response.successResponse!.instances;
 
-      if (!this.pages.includes(this.currentPage)) {
-        this.pages.push(this.currentPage);
-      }
       this.lastPageReached = this.instances.length !== this.api.defaultPerPage;
-      if (!this.lastPageReached && !this.pages.includes(this.currentPage + 1)) {
-        this.pages.push(this.currentPage + 1);
-      }
-      this.pages.sort((a, b) => a - b);
+      this.pages = updatePageList(this.pages, this.currentPage, !this.lastPageReached);
       this.maxPage = Math.max(...this.pages);
 
       this.loading = false;
