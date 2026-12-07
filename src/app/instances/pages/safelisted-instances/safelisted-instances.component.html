@@ -96,9 +96,7 @@
               <td>
                 <code *ngIf="!instance.tags.length">N/A</code>
                 <div class="instance-tags" *ngIf="instance.tags.length">
-                  <a routerLink="/instances/safelisted" [queryParams]="{tags: tag}" class="btn btn-sm btn-outline-primary instance-tag" *ngFor="let tag of instance.tags">
-                    {{tag}}
-                  </a>
+                  <a routerLink="/instances/safelisted" [queryParams]="{tags: tag}" class="btn btn-sm btn-outline-primary instance-tag" *ngFor="let tag of instance.tags">{{tag}}</a>
                 </div>
               </td>
               <td>
@@ -120,17 +118,13 @@
       <div class="card-footer" *ngIf="maxPage > 0">
         <ul class="pagination text-center">
           <li class="paginate_button page-item previous" [class.disabled]="currentPage <= 1">
-            <a href="javascript:void(0)" class="page-link" (click)="goToPage(currentPage - 1)">
-              Previous
-            </a>
+            <a href="javascript:void(0)" class="page-link" (click)="goToPage(currentPage - 1)">Previous</a>
           </li>
           <li *ngFor="let page of pages" class="paginate_button page-item" [class.active]="currentPage === page">
             <a href="javascript:void(0)" class="page-link" (click)="goToPage(page)">{{page}}</a>
           </li>
           <li class="paginate_button page-item next" [class.disabled]="currentPage >= maxPage">
-            <a href="javascript:void(0)" class="page-link" (click)="goToPage(currentPage + 1)">
-              Next
-            </a>
+            <a href="javascript:void(0)" class="page-link" (click)="goToPage(currentPage + 1)">Next</a>
           </li>
         </ul>
       </div>

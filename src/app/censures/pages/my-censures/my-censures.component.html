@@ -61,9 +61,7 @@
                 </td>
                 <td class="table-actions-cell">
                   <div class="table-actions">
-                    <a routerLink="/censures/my/edit/{{instance.domain}}" class="btn btn-primary btn-sm">
-                      {{'app.generic_buttons.edit' | transloco}}
-                    </a>
+                    <a routerLink="/censures/my/edit/{{instance.domain}}" class="btn btn-primary btn-sm">{{'app.generic_buttons.edit' | transloco}}</a>
                     <app-instance-move-to-list
                       instance="{{instance.domain}}"
                       (movingInstanceFailed)="onMovingInstanceFailed($event)"

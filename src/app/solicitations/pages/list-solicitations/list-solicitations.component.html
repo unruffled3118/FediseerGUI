@@ -42,9 +42,7 @@
             </tr>
             <tr *ngFor="let instance of instances">
               <td>
-                <a routerLink="/instances/detail/{{instance.domain}}">
-                  {{instance.domain}}
-                </a>
+                <a routerLink="/instances/detail/{{instance.domain}}">{{instance.domain}}</a>
                 <app-flags [instance]="instance" />
               </td>
               <td>{{instance.software}}</td>

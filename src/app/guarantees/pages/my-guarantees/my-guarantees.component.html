@@ -17,8 +17,7 @@
           </p>
           <p *ngIf="guarantor">
             If you no longer wish to be guaranteed by {{guarantor}}, you can
-            <a (click)="cancelGuarantee(instance.name)" class="text-danger" href="javascript:void(0)">
-              cancel by clickling here</a>.
+            <a (click)="cancelGuarantee(instance.name)" class="text-danger" href="javascript:void(0)">cancel by clicking here</a>.
             <strong>Note that there's no confirmation, once you click the link, you will not be guaranteed by anyone.</strong>
           </p>
         </div>
@@ -53,10 +52,7 @@
               </tr>
               <tr *ngFor="let guaranteed of instancesGuaranteedByMe">
                 <td>
-                  <a routerLink="/instances/detail/{{guaranteed.domain}}">
-                    {{guaranteed.domain}}
-                    <app-flags [instance]="guaranteed" />
-                  </a>
+                  <a routerLink="/instances/detail/{{guaranteed.domain}}">{{guaranteed.domain}}<app-flags [instance]="guaranteed" /></a>
                 </td>
                 <td>
                   <app-instance-status [status]="guaranteed.state" />

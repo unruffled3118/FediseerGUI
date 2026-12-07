@@ -73,15 +73,11 @@
             </tr>
             <tr *ngFor="let item of actionLog">
               <td>
-                <a routerLink="/instances/detail/{{item.source_domain}}">
-                  {{item.source_domain}}
-                </a>
+                <a routerLink="/instances/detail/{{item.source_domain}}">{{item.source_domain}}</a>
               </td>
               <td>
                 <ng-container *ngIf="item.target_domain === '[REDACTED]'">{{item.target_domain}}</ng-container>
-                <a *ngIf="item.target_domain !== '[REDACTED]'" routerLink="/instances/detail/{{item.target_domain}}">
-                  {{item.target_domain}}
-                </a>
+                <a *ngIf="item.target_domain !== '[REDACTED]'" routerLink="/instances/detail/{{item.target_domain}}">{{item.target_domain}}</a>
               </td>
               <td>
                 <ng-container *ngIf="item.report_type === ActionLogReportType.Censure">{{"app.censure" | transloco}}</ng-container>
@@ -105,17 +101,13 @@
       <div class="card-footer">
         <ul class="pagination text-center">
           <li class="paginate_button page-item previous" [class.disabled]="currentPage <= 1">
-            <a href="javascript:void(0)" class="page-link" (click)="goToPage(currentPage - 1)">
-              {{"app.pagination.previous" | transloco}}
-            </a>
+            <a href="javascript:void(0)" class="page-link" (click)="goToPage(currentPage - 1)">{{"app.pagination.previous" | transloco}}</a>
           </li>
           <li *ngFor="let page of pages" class="paginate_button page-item" [class.active]="currentPage === page">
             <a href="javascript:void(0)" class="page-link" (click)="goToPage(page)">{{page}}</a>
           </li>
           <li class="paginate_button page-item next" [class.disabled]="currentPage === pages[pages.length - 1]">
-            <a href="javascript:void(0)" class="page-link" (click)="goToPage(currentPage + 1)">
-              {{"app.pagination.next" | transloco}}
-            </a>
+            <a href="javascript:void(0)" class="page-link" (click)="goToPage(currentPage + 1)">{{"app.pagination.next" | transloco}}</a>
           </li>
         </ul>
       </div>

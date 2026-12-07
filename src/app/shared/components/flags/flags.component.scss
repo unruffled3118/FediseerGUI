@@ -1,4 +1,10 @@
 .btn {
   display: inline-block;
   margin-right: 3px;
+
+  /* Angular drops the whitespace between elements, so the gap from the text before the
+     flags is stated here rather than relying on a space inside the anchor. */
+  &:first-child {
+    margin-left: 3px;
+  }
 }

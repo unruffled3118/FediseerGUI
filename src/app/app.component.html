@@ -51,13 +51,8 @@
               </a>
             </div>
           </ng-template>
-          <a href="javascript:void(0)" *ngIf="loggedInInstance.anonymous" class="d-block">
-            {{loggedInInstance.name}}
-          </a>
-          <a routerLink="/instances/detail/{{loggedInInstance.name}}" *ngIf="!loggedInInstance.anonymous" class="d-block">
-            {{loggedInInstance.name}}
-            <ng-container *ngTemplateOutlet="badges"></ng-container>
-          </a>
+          <a href="javascript:void(0)" *ngIf="loggedInInstance.anonymous" class="d-block">{{loggedInInstance.name}}</a>
+          <a routerLink="/instances/detail/{{loggedInInstance.name}}" *ngIf="!loggedInInstance.anonymous" class="d-block">{{loggedInInstance.name}}<ng-container *ngTemplateOutlet="badges"></ng-container></a>
         </div>
       </div>
 

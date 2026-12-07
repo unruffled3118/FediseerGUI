@@ -67,9 +67,7 @@
               <td>
                 <code *ngIf="!detail.tags.length">N/A</code>
                 <div class="instance-tags" *ngIf="detail.tags.length">
-                  <a routerLink="/instances/safelisted" [queryParams]="{tags: tag}" class="btn btn-sm btn-outline-primary instance-tag" *ngFor="let tag of detail.tags">
-                    {{tag}}
-                  </a>
+                  <a routerLink="/instances/safelisted" [queryParams]="{tags: tag}" class="btn btn-sm btn-outline-primary instance-tag" *ngFor="let tag of detail.tags">{{tag}}</a>
                 </div>
               </td>
             </tr>
@@ -109,9 +107,7 @@
               <td><strong>Guarantor</strong></td>
               <td>
                 <ng-container *ngIf="detail.guarantor">
-                  <a routerLink="/instances/detail/{{detail.guarantor}}">
-                    {{detail.guarantor}}
-                  </a>
+                  <a routerLink="/instances/detail/{{detail.guarantor}}">{{detail.guarantor}}</a>
                 </ng-container>
                 <code *ngIf="!detail.guarantor">N/A</code>
               </td>
