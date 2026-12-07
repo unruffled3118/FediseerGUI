@@ -5,6 +5,27 @@ This is a hard fork of [Fediseer/FediseerGUI](https://github.com/Fediseer/Fedise
 [@rikudou@lemmings.world](https://lemmyverse.link/u/rikudou@lemmings.world). The fork starts at upstream
 `v0.20.0` and does not take upstream changes after it. See [Fork status](#fork-status).
 
+## Screenshots
+
+Taken from a development build of 0.22.0 at 1440x900, browsing anonymously as `lemmy.dbzer0.com`.
+The signed-in pages are not shown because they need an account.
+
+| Home, light | Home, dark |
+| --- | --- |
+| ![The home page in light mode](docs/screenshots/home-light.png) | ![The home page in dark mode](docs/screenshots/home-dark.png) |
+
+| Safelisted instances, light | Safelisted instances, dark |
+| --- | --- |
+| ![The safelisted instances table in light mode](docs/screenshots/instances-light.png) | ![The safelisted instances table in dark mode](docs/screenshots/instances-dark.png) |
+
+| Instance detail | Action log |
+| --- | --- |
+| ![The instance detail page](docs/screenshots/instance-detail-light.png) | ![The action log](docs/screenshots/action-log-light.png) |
+
+| FAQ | Badges |
+| --- | --- |
+| ![The FAQ page](docs/screenshots/faq-light.png) | ![The badges page](docs/screenshots/badges-light.png) |
+
 ## Fork changes
 
 Everything since upstream `v0.20.0`, grouped by area.
