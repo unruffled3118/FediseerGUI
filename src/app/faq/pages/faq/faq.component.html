@@ -20,7 +20,7 @@
         <div class="faq-entry" *ngFor="let entry of group.entries">
           <h4>{{ entry.question }}</h4>
           <div class="faq-document" [innerHTML]="document(entry)"></div>
-          <p class="text-muted small mb-0" *ngIf="!entry.translated">{{ 'app.faq.untranslated_entry' | transloco }}</p>
+          <p class="text-body-secondary small mb-0" *ngIf="!entry.translated">{{ 'app.faq.untranslated_entry' | transloco }}</p>
         </div>
       </div>
     </div>

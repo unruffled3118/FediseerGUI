@@ -6,7 +6,7 @@
       <div class="card-body">
         <p>{{'app.auth.login.info_text' | transloco}}</p>
         <form [formGroup]="form" (submit)="doLogin()">
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputApiKey">{{ "app.api_key" | transloco }}</label>
             <input type="password" id="inputApiKey" formControlName="apiKey" class="form-control" required autocomplete="off"/>
           </div>

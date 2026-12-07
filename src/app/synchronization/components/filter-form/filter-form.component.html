@@ -1,5 +1,5 @@
 <form [formGroup]="form" (submit)="resolveInstanceList()">
-  <div class="form-group">
+  <div class="mb-3">
     <label for="inputMode">Mode</label>
     <select formControlName="mode" id="inputMode" aria-describedby="inputModeDescription" class="form-control">
       <option *ngFor="let enumCase of SynchronizationMode | iterableEnum" [value]="enumCase.value">{{enumCase.key}}</option>
@@ -14,7 +14,7 @@
       Only blocklist by your instance and the instances you specify manually will be blocked.
     </small>
   </div>
-  <div class="form-group position-relative" *ngIf="form.controls.mode.value === SynchronizationMode.CustomInstances">
+  <div class="mb-3 position-relative" *ngIf="form.controls.mode.value === SynchronizationMode.CustomInstances">
     <app-loader *ngIf="loadingSafelistedInstances else safelistedInstancesSelect" />
     <ng-template #safelistedInstancesSelect>
       <label for="inputCustomInstances">Custom instances</label>
@@ -23,17 +23,17 @@
       </select>
     </ng-template>
   </div>
-  <div class="form-group">
-    <div class="custom-control custom-switch custom-switch-on-danger">
-      <input class="custom-control-input" type="checkbox" id="inputPurge" formControlName="purgeBlocklist" aria-describedby="inputPurgeDescription" />
-      <label for="inputPurge" class="custom-control-label">Purge blocklist</label>
+  <div class="mb-3">
+    <div class="form-check form-switch custom-switch-on-danger">
+      <input class="form-check-input" type="checkbox" id="inputPurge" formControlName="purgeBlocklist" aria-describedby="inputPurgeDescription" />
+      <label for="inputPurge" class="form-check-label">Purge blocklist</label>
     </div>
     <small id="inputPurgeDescription">If enabled, your blocklist will be purged before synchronizing the new one. Make sure you've backed up the original one.</small>
   </div>
-  <div class="form-group">
-    <div class="custom-control custom-switch custom-switch-on-danger">
-      <input class="custom-control-input" type="checkbox" id="inputFilterReasons" formControlName="filterByReasons" aria-describedby="inputFilterReasonsDescription" />
-      <label for="inputFilterReasons" class="custom-control-label">Filter by reasons</label>
+  <div class="mb-3">
+    <div class="form-check form-switch custom-switch-on-danger">
+      <input class="form-check-input" type="checkbox" id="inputFilterReasons" formControlName="filterByReasons" aria-describedby="inputFilterReasonsDescription" />
+      <label for="inputFilterReasons" class="form-check-label">Filter by reasons</label>
     </div>
     <small id="inputFilterReasonsDescription">
       If enabled, only instances with censure reasons you specify will get blocklisted.
@@ -41,7 +41,7 @@
       <strong>Note that your own blocklist is always synchronized in full and this setting is ignored for instances that <em>{{myInstance}}</em> itself censured.</strong>
     </small>
   </div>
-  <div class="form-group position-relative" *ngIf="form.controls.filterByReasons.value">
+  <div class="mb-3 position-relative" *ngIf="form.controls.filterByReasons.value">
     <app-loader *ngIf="loadingReasons else reasonsSelect" />
     <ng-template #reasonsSelect>
       <select formControlName="reasonsFilter" tom-select multiple [create]="true" [maxItems]="null">
@@ -49,10 +49,10 @@
       </select>
     </ng-template>
   </div>
-  <div class="form-group">
-    <div class="custom-control custom-switch custom-switch-on-danger">
-      <input class="custom-control-input" type="checkbox" id="inputIgnoreInstances" formControlName="ignoreInstances" aria-describedby="inputIgnoreInstancesDescription" />
-      <label for="inputIgnoreInstances" class="custom-control-label">Exclude instances from blocklist</label>
+  <div class="mb-3">
+    <div class="form-check form-switch custom-switch-on-danger">
+      <input class="form-check-input" type="checkbox" id="inputIgnoreInstances" formControlName="ignoreInstances" aria-describedby="inputIgnoreInstancesDescription" />
+      <label for="inputIgnoreInstances" class="form-check-label">Exclude instances from blocklist</label>
     </div>
     <small id="inputIgnoreInstancesDescription">
       If enabled, you can specify a list of instances that will be excluded from blocking even if they match the other rules.
@@ -62,7 +62,7 @@
       <strong>Note that your own blocklist is always synchronized in full and this setting is ignored for instances that <em>{{myInstance}}</em> itself censured.</strong>
     </small>
   </div>
-  <div class="form-group position-relative" *ngIf="form.controls.ignoreInstances.value">
+  <div class="mb-3 position-relative" *ngIf="form.controls.ignoreInstances.value">
     <app-loader *ngIf="loadingSafelistedInstances else instancesSelect" />
     <ng-template #instancesSelect>
       <select formControlName="ignoreInstanceList" tom-select multiple [create]="true" [maxItems]="null">
@@ -70,10 +70,10 @@
       </select>
     </ng-template>
   </div>
-  <div class="form-group">
-    <div class="custom-control custom-switch custom-switch-on-danger">
-      <input class="custom-control-input" type="checkbox" id="inputIncludeHesitations" formControlName="includeHesitations" aria-describedby="inputIncludeHesitationsDescription" />
-      <label for="inputIncludeHesitations" class="custom-control-label">Treat hesitations as censures</label>
+  <div class="mb-3">
+    <div class="form-check form-switch custom-switch-on-danger">
+      <input class="form-check-input" type="checkbox" id="inputIncludeHesitations" formControlName="includeHesitations" aria-describedby="inputIncludeHesitationsDescription" />
+      <label for="inputIncludeHesitations" class="form-check-label">Treat hesitations as censures</label>
     </div>
     <small id="inputIncludeHesitationsDescription">
       If enabled, hesitations will be treated as if they were censures.

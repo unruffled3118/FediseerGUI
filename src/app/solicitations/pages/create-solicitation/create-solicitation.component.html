@@ -5,14 +5,14 @@
     <div class="card">
       <div class="card-body">
         <form [formGroup]="form" (submit)="askForAGuarantee()">
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputGuarantor">Guarantor</label>
             <input type="text" class="form-control" formControlName="guarantor" id="inputGuarantor" aria-describedby="inputGuarantorDescription" />
             <small id="inputGuarantorDescription">
               You can optionally put an instance domain here and their admins will be notified.
             </small>
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputComment">Comment</label>
             <textarea class="form-control" [rows]="3" formControlName="comment" id="inputComment" aria-describedby="inputCommentDescription"></textarea>
             <small id="inputCommentDescription">

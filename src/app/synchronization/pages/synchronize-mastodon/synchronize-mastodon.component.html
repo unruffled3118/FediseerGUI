@@ -27,11 +27,11 @@
       </ul>
 
       <form [formGroup]="oauthForm" (submit)="saveOauthAndRedirect()">
-        <div class="form-group">
+        <div class="mb-3">
           <label for="inputClientId">Client key</label>
           <input id="inputClientId" class="form-control" formControlName="clientId"/>
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="inputClientSecret">Client secret</label>
           <input id="inputClientSecret" class="form-control" formControlName="secret"/>
         </div>
@@ -57,11 +57,11 @@
         (purgeChanged)="purgeMode = $event"
       >
         <div [formGroup]="form">
-          <div class="form-group">
-            <div class="custom-control custom-switch custom-switch-on-danger">
-              <input class="custom-control-input" type="checkbox" id="inputMakeReasonsPublic"
+          <div class="mb-3">
+            <div class="form-check form-switch custom-switch-on-danger">
+              <input class="form-check-input" type="checkbox" id="inputMakeReasonsPublic"
                      formControlName="reasonsPublic" aria-describedby="inputMakeReasonsPublicDescription"/>
-              <label for="inputMakeReasonsPublic" class="custom-control-label">Make reasons public</label>
+              <label for="inputMakeReasonsPublic" class="form-check-label">Make reasons public</label>
             </div>
             <small id="inputMakeReasonsPublicDescription">
               If enabled, the censure reasons will be displayed publicly in your Mastodon blocklist, otherwise they'll
@@ -89,12 +89,12 @@
             </small>
           </ng-template>
 
-          <div class="form-group">
+          <div class="mb-3">
             <!--suppress XmlInvalidId -->
             <label for="inputCensuresMode">Censures action</label>
             <ng-container *ngTemplateOutlet="modeSelect; context: {name: 'censuresMode', id: 'inputCensuresMode'}"></ng-container>
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <!--suppress XmlInvalidId -->
             <label for="inputHesitationsMode">Hesitations action</label>
             <ng-container *ngTemplateOutlet="modeSelect; context: {name: 'hesitationsMode', id: 'inputHesitationsMode'}"></ng-container>

@@ -5,21 +5,21 @@
     <div class="card">
       <div class="card-body">
         <form [formGroup]="form" (submit)="doClaimInstance()">
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputInstance">{{ "app.your_instance" | transloco }}</label>
             <input type="text" id="inputInstance" formControlName="instance" class="form-control" required aria-describedby="inputInstanceHelp" />
-            <small id="inputInstanceHelp" class="form-text text-muted">
+            <small id="inputInstanceHelp" class="form-text text-body-secondary">
               <transloco key="app.auth.your_instance.hint" />
             </small>
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputAdmin">{{ "app.auth.admin_username" | transloco }}</label>
             <input type="text" id="inputAdmin" formControlName="admin" class="form-control" required aria-describedby="inputAdminHelp" />
-            <small id="inputAdminHelp" class="form-text text-muted">
+            <small id="inputAdminHelp" class="form-text text-body-secondary">
               {{"app.auth.admin_username.hint" | transloco}}
             </small>
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputPmProxy">{{"app.auth.private_message_proxy" | transloco}}</label>
             <select formControlName="pmProxy" id="inputPmProxy" class="form-control" aria-describedby="inputPmProxyDescription">
               <option [value]="PrivateMessageProxy.None">{{'app.auth.private_message_proxy.none' | transloco}}</option>

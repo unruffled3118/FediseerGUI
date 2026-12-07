@@ -5,7 +5,7 @@
   [class.alert-warning]="kind === NotificationType.Warning"
   *ngIf="!isDeleted"
 >
-  <button type="button" class="close" data-dismiss="alert" aria-hidden="true" (click)="remove()">×</button>
+  <button type="button" class="btn-close" [attr.aria-label]="'app.generic_buttons.close' | transloco" (click)="remove()"></button>
   <h5><i
     class="icon fas fa-check"
     [class.fa-check]="kind === NotificationType.Success"

@@ -7,17 +7,17 @@
         <p>Hesitating means that you don't trust an instance. For more information visit the <a routerLink="/glossary" fragment="hesitations">Glossary</a>.</p>
         <p><strong>You can do this only if your instance is guaranteed by some other instance.</strong></p>
         <form [formGroup]="form" (submit)="doHesitate()">
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputInstance">Instance to hesitate on</label>
             <input class="form-control" type="text" id="inputInstance" formControlName="instance" />
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputReason">Reasons</label>
             <select formControlName="reasons" id="inputReason" multiple tom-select [maxItems]="null" [create]="true">
               <option *ngFor="let option of availableReasons" [value]="option">{{option}}</option>
             </select>
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputEvidence">Evidence</label>
             <textarea id="inputEvidence" class="form-control" formControlName="evidence" aria-describedby="inputEvidenceDescription"></textarea>
             <small id="inputEvidenceDescription">

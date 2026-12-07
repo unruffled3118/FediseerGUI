@@ -28,15 +28,15 @@
       </div>
       <div class="card-body">
         <form [formGroup]="form">
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputUsername">Username</label>
             <input type="text" id="inputUsername" formControlName="username" class="form-control" />
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputPassword">Password</label>
             <input type="password" id="inputPassword" formControlName="password" class="form-control" />
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputTotp">TOTP</label>
             <input type="text" id="inputTotp" formControlName="totp" class="form-control" aria-describedby="inputTotpDescription" />
             <small id="inputTotpDescription">Only if your account is 2FA protected.</small>
@@ -82,15 +82,15 @@
           will be added to your Fediseer censure list.
         </p>
         <form [formGroup]="form" (submit)="synchronizeFromLemmy()">
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputUsername2">Username</label>
             <input type="text" id="inputUsername2" formControlName="username" class="form-control" />
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputPassword2">Password</label>
             <input type="password" id="inputPassword2" formControlName="password" class="form-control" />
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputTotp2">TOTP</label>
             <input type="text" id="inputTotp2" formControlName="totp" class="form-control" aria-describedby="inputTotpDescription2" />
             <small id="inputTotpDescription2">Only if your account is 2FA protected.</small>

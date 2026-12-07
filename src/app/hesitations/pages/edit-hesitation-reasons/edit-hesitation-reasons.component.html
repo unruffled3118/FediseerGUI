@@ -5,17 +5,17 @@
     <div class="card">
       <div class="card-body">
         <form [formGroup]="form" (submit)="updateReasons()">
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputInstance">Instance to censure</label>
             <input class="form-control" type="text" id="inputInstance" formControlName="instance" />
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputReason">Reasons</label>
             <select formControlName="reasons" id="inputReason" multiple tom-select [maxItems]="null" [create]="true">
               <option *ngFor="let option of availableReasons" [value]="option">{{option}}</option>
             </select>
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="inputEvidence">Evidence</label>
             <textarea id="inputEvidence" class="form-control" formControlName="evidence" aria-describedby="inputEvidenceDescription"></textarea>
             <small id="inputEvidenceDescription">

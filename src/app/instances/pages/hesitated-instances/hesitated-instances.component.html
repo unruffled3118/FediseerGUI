@@ -9,7 +9,7 @@
         <form [formGroup]="filterForm" (submit)="submitFilterForm()">
           <div class="row">
             <div class="col-md-6 col-sm-12">
-              <div class="form-group">
+              <div class="mb-3">
                 <label for="inputFilterInstances">Include instances hesitated on by</label>
                 <select id="inputFilterInstances" tom-select [maxItems]="null" multiple formControlName="instances">
                   <option [value]="filterInstanceSpecialValueAll">All safelisted instances</option>
@@ -18,21 +18,21 @@
               </div>
             </div>
             <div class="col-md-3 col-sm-12">
-              <div class="form-group">
+              <div class="mb-3">
                 <div aria-hidden="true" class="mb-2"></div>
-                <div class="custom-control custom-switch">
-                  <input class="custom-control-input" type="checkbox" id="inputIncludeEndorsed" formControlName="includeEndorsed" />
-                  <label for="inputIncludeEndorsed" class="custom-control-label">Include endorsed instances</label>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="inputIncludeEndorsed" formControlName="includeEndorsed" />
+                  <label for="inputIncludeEndorsed" class="form-check-label">Include endorsed instances</label>
                   <app-tooltip text="By checking this switch you will include not only hesitations by all instances you have selected, but also hesitations by instances your selected instances have endorsed." />
                 </div>
-                <div class="custom-control custom-switch">
-                  <input class="custom-control-input" type="checkbox" id="inputIncludeGuaranteed" formControlName="includeGuaranteed" />
-                  <label for="inputIncludeGuaranteed" class="custom-control-label">Include guaranteed instances</label>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="inputIncludeGuaranteed" formControlName="includeGuaranteed" />
+                  <label for="inputIncludeGuaranteed" class="form-check-label">Include guaranteed instances</label>
                   <app-tooltip text="By checking this switch you will include not only hesitations by all instances you have selected, but also hesitations by instances they have guaranteed for." />
                 </div>
-                <!--                <div class="custom-control custom-switch">-->
-                <!--                  <input class="custom-control-input" type="checkbox" id="inputRecursive" formControlName="recursive" />-->
-                <!--                  <label for="inputRecursive" class="custom-control-label">Recursive</label>-->
+                <!--                <div class="form-check form-switch">-->
+                <!--                  <input class="form-check-input" type="checkbox" id="inputRecursive" formControlName="recursive" />-->
+                <!--                  <label for="inputRecursive" class="form-check-label">Recursive</label>-->
                 <!--                  <app-tooltip text="If you chose to include guaranteed instances and also choose this recursive option, a chain of trust will be formed. The chain will start with your selected instances, then proceed to include the guaranteed instances of your selected instances, and so on. The same applies for endorsements." />-->
                 <!--                </div>-->
               </div>
@@ -40,7 +40,7 @@
           </div>
           <div class="row">
             <div class="col-md-3">
-              <div class="form-group">
+              <div class="mb-3">
                 <button type="submit" class="btn btn-primary">Filter</button>
               </div>
             </div>

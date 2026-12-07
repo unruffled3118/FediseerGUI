@@ -5,7 +5,7 @@
     <div class="card" *ngIf="detail">
       <div class="card-header">
         <h3 class="card-title" id="instance-details">Instance details</h3>
-        <div class="float-right">
+        <div class="float-end">
           <ng-container *ngIf="myInstance else instanceControls">
             <a *ngIf="myInstance" routerLink="/instances/edit/reset-token" class="btn btn-primary btn-sm">Reset my api key</a>
             &nbsp;

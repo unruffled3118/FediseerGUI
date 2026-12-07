@@ -58,7 +58,7 @@
       </div>
       <div class="card-body">
         <form [formGroup]="form" (submit)="onSubmit()">
-          <div class="form-group">
+          <div class="mb-3">
             <textarea class="form-control" formControlName="rebuttal" placeholder="{{'app.rebuttal.no_rebuttal_yet' | transloco}}"></textarea>
           </div>
           <button class="btn btn-primary" type="submit">{{'app.button.save' | transloco}}</button>

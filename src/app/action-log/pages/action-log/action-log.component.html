@@ -10,7 +10,7 @@
         <form [formGroup]="form" (submit)="filterLog()">
           <div class="row">
             <div class="col-md-12">
-              <div class="form-group">
+              <div class="mb-3">
                 <label for="inputType">Type</label>
                 <select class="form-control" id="inputType" formControlName="type">
                   <option [value]="null">---</option>
@@ -23,7 +23,7 @@
                   <option [value]="ActionLogReportType.Rebuttal">{{"app.rebuttal" | transloco}}</option>
                 </select>
               </div>
-              <div class="form-group">
+              <div class="mb-3">
                 <label for="inputActivity">{{"app.action_log.activity" | transloco}}</label>
                 <select class="form-control" id="inputActivity" formControlName="activity">
                   <option [value]="null">---</option>
@@ -32,13 +32,13 @@
                   <option [value]="ActionLogReportActivity.Modified">{{"app.action_log.activity.modified" | transloco}}</option>
                 </select>
               </div>
-              <div class="form-group" *ngIf="safelistedDomains">
+              <div class="mb-3" *ngIf="safelistedDomains">
                 <label for="inputSourceDomains">{{"app.source_domains" | transloco}}</label>
                 <select id="inputSourceDomains" formControlName="sourceDomains" multiple tom-select [maxItems]="null" [create]="true">
                   <option *ngFor="let option of safelistedDomains" [value]="option">{{option}}</option>
                 </select>
               </div>
-              <div class="form-group" *ngIf="safelistedDomains && blocklistedDomains">
+              <div class="mb-3" *ngIf="safelistedDomains && blocklistedDomains">
                 <label for="inputTargetDomains">{{"app.target_domains" | transloco}}</label>
                 <select id="inputTargetDomains" formControlName="targetDomains" multiple tom-select [maxItems]="null" [create]="true">
                   <option *ngFor="let option of blocklistedDomains" [value]="option">{{option}}</option>
@@ -49,7 +49,7 @@
           </div>
           <div class="row">
             <div class="col-md-12">
-              <div class="form-group">
+              <div class="mb-3">
                 <button type="submit" class="btn btn-primary">{{"app.filter.submit" | transloco}}</button>
               </div>
             </div>

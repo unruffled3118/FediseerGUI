@@ -12,7 +12,7 @@
           <form [formGroup]="form" (submit)="submitFilterForm()">
             <div class="row">
               <div class="col-md-4">
-                <div class="form-group">
+                <div class="mb-3">
                   <label for="inputFilterTags">Tags</label>
                   <select *ngIf="availableTags.length" formControlName="tags" id="inputFilterTags" multiple tom-select [maxItems]="null" [create]="true">
                     <option *ngFor="let option of availableTags" [value]="option">{{option}}</option>
@@ -20,13 +20,13 @@
                 </div>
               </div>
               <div class="col-md-4">
-                <div class="form-group">
+                <div class="mb-3">
                   <label for="inputFilterMinimumEndorsements">Minimum amount of endorsements</label>
                   <input type="number" id="inputFilterMinimumEndorsements" formControlName="minimumEndorsements" class="form-control" />
                 </div>
               </div>
               <div class="col-md-4">
-                <div class="form-group">
+                <div class="mb-3">
                   <label for="inputFilterMinimumGuarantors">Minimum amount of guarantors</label>
                   <input type="number" id="inputFilterMinimumGuarantors" formControlName="minimumGuarantors" class="form-control" />
                 </div>
@@ -34,7 +34,7 @@
             </div>
             <div class="row">
               <div class="col-md-3">
-                <div class="form-group">
+                <div class="mb-3">
                   <button [disabled]="!form.valid" type="submit" class="btn btn-primary">Filter</button>
                 </div>
               </div>

@@ -1,5 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
-@import "styles/adminlte.css";
+@import "styles/adminlte.min.css";
 @import "styles/dark.css";
 @import "styles/font-awesome.css";
 @import 'tom-select/dist/scss/tom-select.default.scss';
@@ -14,6 +14,17 @@
    column, which is what crushed the narrower columns before.
    Wide tables get a .table-responsive wrapper so they scroll inside the card
    instead of spilling past it. */
+/* Bootstrap 5 underlines every link; the AdminLTE 3 look this GUI was built against
+   did not, so the underline comes back on hover only. */
+a {
+  text-decoration: none;
+}
+
+a:not(.btn):not(.nav-link):hover,
+a:not(.btn):not(.nav-link):focus {
+  text-decoration: underline;
+}
+
 .table td {
   overflow-wrap: break-word;
 }
@@ -54,13 +65,13 @@
   color: #fff;
 }
 
-body.dark-mode .btn-outline-danger {
+[data-bs-theme="dark"] .btn-outline-danger {
   color: #ffa8a8;
   border-color: rgba(255, 168, 168, 0.5);
 }
 
-body.dark-mode .btn-outline-danger:hover,
-body.dark-mode .btn-outline-danger:focus {
+[data-bs-theme="dark"] .btn-outline-danger:hover,
+[data-bs-theme="dark"] .btn-outline-danger:focus {
   background-color: #ffa8a8;
   border-color: #ffa8a8;
   color: #212529;
