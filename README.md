@@ -144,8 +144,6 @@ Node `^18.19.1`, `^20.11.1` or `>=22.0.0`, which is what Angular 19 supports, an
 > You can build the app using a single docker command:
 > `docker run --rm -v $(pwd):/app -w /app -u $(id -u):$(id -g) node:20 bash -c 'yarn install && yarn build'`
 
-> Changing `src/favicon.ico` while `ng serve` is running stops that server. See [Branding](#branding).
-
 ## Running with server side rendering
 
 - edit [environment.ts](src/environments/environment.ts) to your liking
@@ -219,26 +217,6 @@ same tag.
 
 The tags inherited from upstream (`v0.20.0` and below) stay local and are not pushed: they describe
 upstream releases, and each one would queue a container build.
-
-## Branding
-
-The GUI uses the original Fediseer logo at `src/assets/logo.png`, 400x400, which is the size
-[instance-logo.component.ts](src/app/shared/components/instance-logo/instance-logo.component.ts)
-declares and the source for the sidebar brand and for any instance with no logo of its own.
-
-There is no favicon. A chain of trust artwork was tried on this branch and dropped: cropped to the
-chain ring it still read at 32px, but at 16px it was a red smudge, and the lettering strip at the
-bottom of the poster disappeared below 48px. Keeping the original mark was the better call.
-`src/index.html` leaves the icon link commented out, and `angular.json` already lists
-`src/favicon.ico` in both asset lists, so adding a file at that path is all it takes to bring one back.
-
-Two things to know when that happens:
-
-- Check the artwork at 16px before committing it. A tab uses that size, and it is where a detailed
-  mark falls apart.
-- Replacing `src/favicon.ico` while `ng serve` is running stops that server with
-  `ENOTDIR: not a directory, stat 'src/favicon.ico/**/*'`, because the dev server treats each `assets`
-  entry as a directory glob. Restart it and it compiles. A production build is unaffected.
 
 ## Sessions and storage
 
