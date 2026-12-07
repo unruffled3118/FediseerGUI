@@ -18,6 +18,12 @@
   }
 }
 
+/* AdminLTE 4 gives each menu row 8px of vertical padding; this menu is long. */
+.sidebar-menu .nav-link {
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
+
 /* AdminLTE 4 dropped .user-panel, but the sidebar still needs the block spaced. */
 .user-panel {
   padding: 0 0.5rem;

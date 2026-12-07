@@ -1,3 +1,5 @@
-[data-bs-theme="dark"] a {
+/* Body text links need a lighter colour to stay readable on the dark background, but
+   buttons, nav links and pagination set their own colours and must keep them. */
+[data-bs-theme="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link) {
   color: #87ceeb;
 }

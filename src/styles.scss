@@ -14,6 +14,47 @@
    column, which is what crushed the narrower columns before.
    Wide tables get a .table-responsive wrapper so they scroll inside the card
    instead of spilling past it. */
+/* AdminLTE 4 ships .app-content with 8px of horizontal padding and no vertical padding,
+   which pins the cards against the sidebar and the page title. */
+/* AdminLTE states this as .app-main .app-content-header, so the override has to match. */
+.app-main .app-content-header {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.app-content {
+  padding: 1rem;
+}
+
+/* Cards stack flush here, whatever the reason, so the gap is stated explicitly. */
+.app-content .card {
+  margin-bottom: 1rem;
+}
+
+.app-content .card:last-child {
+  margin-bottom: 0;
+}
+
+/* A grid column is a flex item with min-width:auto, so a wide table inside it takes the
+   table's min-content width. The column has to be able to shrink before
+   .table-responsive can scroll instead of pushing the page sideways. */
+.app-content .row > * {
+  min-width: 0;
+}
+
+/* AdminLTE 4 lightens .btn-primary for dark mode, which leaves white text at roughly
+   2.9:1. Keeping the light-mode blue holds the contrast the light theme already has. */
+[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-bg: #0d6efd;
+  --bs-btn-border-color: #0d6efd;
+  --bs-btn-hover-bg: #0b5ed7;
+  --bs-btn-hover-border-color: #0a58ca;
+  --bs-btn-active-bg: #0a58ca;
+  --bs-btn-active-border-color: #0a53be;
+  --bs-btn-disabled-bg: #0d6efd;
+  --bs-btn-disabled-border-color: #0d6efd;
+}
+
 /* Bootstrap 5 underlines every link; the AdminLTE 3 look this GUI was built against
    did not, so the underline comes back on hover only. */
 a {
