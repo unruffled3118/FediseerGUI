@@ -64,6 +64,7 @@
       <div class="card-body">
         <div class="table-responsive">
           <table class="table table-bordered">
+            <thead>
             <tr>
               <th>{{"app.action_log.source" | transloco}}</th>
               <th>{{"app.action_log.target" | transloco}}</th>
@@ -71,6 +72,8 @@
               <th>{{"app.action_log.activity" | transloco}}</th>
               <th>{{"app.action_log.datetime" | transloco}}</th>
             </tr>
+            </thead>
+            <tbody>
             <tr *ngFor="let item of actionLog">
               <td>
                 <a routerLink="/instances/detail/{{item.source_domain}}">{{item.source_domain}}</a>
@@ -95,6 +98,7 @@
               </td>
               <td>{{item.created | formatDatetime}}</td>
             </tr>
+            </tbody>
           </table>
         </div>
       </div>

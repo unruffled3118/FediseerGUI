@@ -19,6 +19,7 @@
 
         <div class="table-responsive">
           <table class="table table-bordered">
+            <thead>
             <tr>
               <th>Domain</th>
               <th>Software</th>
@@ -30,6 +31,8 @@
               <th>Instance status</th>
               <th *ngIf="!currentInstance.anonymous && currentInstanceDetail!.guarantor">Guarantee</th>
             </tr>
+            </thead>
+            <tbody>
             <tr *ngIf="!currentInstance.anonymous && !currentInstanceDetail!.guarantor">
               <td [colSpan]="8">
                 <a class="btn btn-primary" routerLink="/solicitations/create">Ask for a guarantee</a>
@@ -69,6 +72,7 @@
                 <button (click)="guaranteeFor(instance.domain)" class="btn btn-primary">Guarantee</button>
               </td>
             </tr>
+            </tbody>
           </table>
         </div>
       </div>
