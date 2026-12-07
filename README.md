@@ -201,32 +201,23 @@ upstream releases, and each one would queue a container build.
 
 ## Branding
 
-Two committed assets carry the app mark:
+The GUI uses the original Fediseer logo at `src/assets/logo.png`, 400x400, which is the size
+[instance-logo.component.ts](src/app/shared/components/instance-logo/instance-logo.component.ts)
+declares and the source for the sidebar brand and for any instance with no logo of its own.
 
-- `src/favicon.ico` holds 16, 32, 48 and 64 pixel entries. [index.html](src/index.html) links it and
-  `angular.json` ships it in both the build and the test targets. The 64 pixel entry covers a 32 pixel
-  tab on a 2x screen. A 128 or 256 entry takes the whole file from 32 kB to 370 kB for something every
-  page load asks for, so those are left out.
-- `src/assets/logo.png` is 400x400, the size [instance-logo.component.ts](src/app/shared/components/instance-logo/instance-logo.component.ts)
-  declares, and it is the default source for the sidebar brand and for any instance with no logo of
-  its own.
+There is no favicon. A chain of trust artwork was tried on this branch and dropped: cropped to the
+chain ring it still read at 32px, but at 16px it was a red smudge, and the lettering strip at the
+bottom of the poster disappeared below 48px. Keeping the original mark was the better call.
+`src/index.html` leaves the icon link commented out, and `angular.json` already lists
+`src/favicon.ico` in both asset lists, so adding a file at that path is all it takes to bring one back.
 
-Both are cut from a 1024x1024 master of the chain of trust artwork. Keep that master outside the
-repository and regenerate with ImageMagick, which is all the commands need:
+Two things to know when that happens:
 
-```sh
-magick master.png -filter Lanczos -resize 400x400 -strip -colors 256 -define png:compression-level=9 src/assets/logo.png
-magick master.png -filter Lanczos -define icon:auto-resize=64,48,32,16 -strip src/favicon.ico
-```
-
-The 256 colour palette takes the logo from 350 kB down to 109 kB with no visible difference at the size
-the sidebar draws it. Look at any new artwork at 16px before committing it, because detail disappears
-at that size.
-
-Replacing `src/favicon.ico` while `ng serve` is running stops that server with
-`ENOTDIR: not a directory, stat 'src/favicon.ico/**/*'`. The dev server treats each `assets` entry as a
-directory glob, and it only trips over the file once the file exists. Restart `ng serve` afterwards and
-it compiles. A production build is not affected.
+- Check the artwork at 16px before committing it. A tab uses that size, and it is where a detailed
+  mark falls apart.
+- Replacing `src/favicon.ico` while `ng serve` is running stops that server with
+  `ENOTDIR: not a directory, stat 'src/favicon.ico/**/*'`, because the dev server treats each `assets`
+  entry as a directory glob. Restart it and it compiles. A production build is unaffected.
 
 ## Sessions and storage
 
