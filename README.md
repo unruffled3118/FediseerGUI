@@ -29,16 +29,59 @@ Request count and caching:
 
 Interface:
 
+- The shell is AdminLTE 4.10.4 with Bootstrap 5.3, which is what ng-bootstrap 18 was written for.
+  AdminLTE 3.2.0 and Bootstrap 4 are gone, and the built stylesheet drops from 1310 kB to 370 kB.
+- A light and dark toggle sits in the header. It follows the operating system until the reader picks a
+  side, and a short script in index.html paints the stored choice before Angular boots, so the first
+  frame is never the wrong colour.
+- Bootstrap Icons 1.13.2 replaces Font Awesome 5.15.4. The vendored fonts drop from 2.9 MB to 314 kB,
+  and Bootstrap Icons needs only the woff and woff2 files.
 - Table action buttons sit in one row, right aligned, with the destructive action last.
 - Destructive actions are outline buttons with colours that clear 4.5:1 contrast in both themes.
 - The tooltip and modal close icons are keyboard reachable, and the close icon has an accessible name.
 - Wide tables scroll inside their card instead of clipping.
+- Every table keeps its rows inside `<thead>` and `<tbody>`. Bootstrap's cell rule is written as
+  `table > rowgroup > row > cell`, and Angular appends rows to the table element without a row group,
+  so a table without one loses its cell padding and paints its row rule in fragments.
+- The loader sits in the content flow and names what it is fetching ("Loading lemmy.world...") instead
+  of floating over the page title as a bare spinner.
+
+Reliability:
+
+- Requests give up after 30 seconds, so a hung connection cannot leave a page loading forever.
+- A dead connection gets a message a reader can act on. The error body there is a ProgressEvent rather
+  than the api's `{message: ...}`, which used to surface as "The request failed with status 0".
+- One outage fails every request on a page, so identical error toasts collapse into one.
+- The instance detail page no longer throws when one of its eight requests fails, which used to skip
+  the line that stops the loader.
+
+Api and data:
+
+- PyLova instances are treated as Lemmy everywhere the code keyed off the literal string `lemmy`:
+  the synchronize menu item, the censure and hesitation hints, the api key reset instructions and the
+  instance logo.
+- The suspicious instances page left the sidebar. Fediverse Observer was shut down, the endpoint now
+  answers with an empty list and a Deprecation header, and a direct link to the old page explains that.
+- The action log fetches one page of 20 reports instead of two pages of 10. Same rows, one request.
+
+Pages:
+
+- An FAQ page reads `/faq`, which keys answers by ISO 639-3 code, so English, German and Greek get
+  their own text and the other languages ask for English. The markdown subset is rendered by a small
+  local helper rather than a new dependency, and text is escaped before any markup is added.
+- A badges page hands out markdown for the guarantee and endorsement badges with a copy button. The
+  guarantee badge has one form, because only the endorsement badge implements the icon only style.
 
 Tooling and versions:
 
 - Angular 19 with ng-bootstrap 18 and `@jsverse/transloco`.
 - ESLint with angular-eslint 19 covers the TypeScript and the templates, and `yarn lint` runs it.
-- Unit tests cover the cache primitives and the page-list transitions.
+- Unit tests cover the cache primitives, the page-list transitions, the response helper and the api
+  service.
+- The vendor stylesheets are listed in `angular.json` instead of being pulled in by Sass `@import`,
+  because `@import` is deprecated and goes away in Dart Sass 3.
+- Client hydration is enabled in production builds only. `ng serve` answers with a client rendered
+  page, so hydration has nothing to attach to there and logs NG0505 on every load.
 
 Other fixes:
 
@@ -47,6 +90,13 @@ Other fixes:
 - The Docker entrypoint reads `FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES` and no longer appends
   duplicate assignments on restart.
 - Component subscriptions are torn down when the component is destroyed.
+- The Glossary link and the four other links on the home card work. Those translation values pass
+  `{route: [...]}` objects, and ngx-transloco-markup renders them only through a link renderer, so this
+  fork ships a small local one that sets a real href and keeps ordinary clicks inside the router.
+- Dark mode stops painting buttons sky blue. Body links stay at 7.65:1 and button text returns to
+  white at 4.50:1, and the rule now skips buttons, nav links, dropdown items and pagination.
+- Table links no longer carry a leading or trailing space inside the anchor. Angular turns the newline
+  in a template into one space, which showed up in the cell and inside the underline on hover.
 
 ## Requirements
 
@@ -72,6 +122,8 @@ Node `^18.19.1`, `^20.11.1` or `>=22.0.0`, which is what Angular 19 supports, an
 
 > You can build the app using a single docker command:
 > `docker run --rm -v $(pwd):/app -w /app -u $(id -u):$(id -g) node:20 bash -c 'yarn install && yarn build'`
+
+> Changing `src/favicon.ico` while `ng serve` is running stops that server. See [Branding](#branding).
 
 ## Running with server side rendering
 
@@ -146,6 +198,35 @@ same tag.
 
 The tags inherited from upstream (`v0.20.0` and below) stay local and are not pushed: they describe
 upstream releases, and each one would queue a container build.
+
+## Branding
+
+Two committed assets carry the app mark:
+
+- `src/favicon.ico` holds 16, 32, 48 and 64 pixel entries. [index.html](src/index.html) links it and
+  `angular.json` ships it in both the build and the test targets. The 64 pixel entry covers a 32 pixel
+  tab on a 2x screen. A 128 or 256 entry takes the whole file from 32 kB to 370 kB for something every
+  page load asks for, so those are left out.
+- `src/assets/logo.png` is 400x400, the size [instance-logo.component.ts](src/app/shared/components/instance-logo/instance-logo.component.ts)
+  declares, and it is the default source for the sidebar brand and for any instance with no logo of
+  its own.
+
+Both are cut from a 1024x1024 master of the chain of trust artwork. Keep that master outside the
+repository and regenerate with ImageMagick, which is all the commands need:
+
+```sh
+magick master.png -filter Lanczos -resize 400x400 -strip -colors 256 -define png:compression-level=9 src/assets/logo.png
+magick master.png -filter Lanczos -define icon:auto-resize=64,48,32,16 -strip src/favicon.ico
+```
+
+The 256 colour palette takes the logo from 350 kB down to 109 kB with no visible difference at the size
+the sidebar draws it. Look at any new artwork at 16px before committing it, because detail disappears
+at that size.
+
+Replacing `src/favicon.ico` while `ng serve` is running stops that server with
+`ENOTDIR: not a directory, stat 'src/favicon.ico/**/*'`. The dev server treats each `assets` entry as a
+directory glob, and it only trips over the file once the file exists. Restart `ng serve` afterwards and
+it compiles. A production build is not affected.
 
 ## Sessions and storage
 
