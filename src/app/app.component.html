@@ -7,11 +7,19 @@
           <a class="nav-link" href="javascript:void(0)" role="button"
              [attr.aria-label]="'app.sidebar.toggle' | transloco"
              (click)="toggleSideMenu()" #sideMenuToggle>
-            <i class="fas fa-bars"></i>
+            <i class="bi bi-list"></i>
           </a>
         </li>
         <li class="nav-item d-none d-sm-inline-block">
           <a routerLink="/" class="nav-link">{{ "app.home" | transloco }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="javascript:void(0)" role="button"
+             [attr.aria-label]="(darkModeEnabled ? 'app.theme.switch_to_light' : 'app.theme.switch_to_dark') | transloco"
+             [attr.title]="(darkModeEnabled ? 'app.theme.switch_to_light' : 'app.theme.switch_to_dark') | transloco"
+             (click)="toggleTheme()">
+            <i class="bi" [class.bi-sun-fill]="darkModeEnabled" [class.bi-moon-stars-fill]="!darkModeEnabled"></i>
+          </a>
         </li>
       </ul>
     </div>
@@ -61,7 +69,7 @@
           <ng-container *ngIf="loggedInInstance.anonymous">
             <li class="nav-item">
               <a routerLink="/auth/login" class="nav-link">
-                <i class="nav-icon fas fa-sign-in-alt"></i>
+                <i class="nav-icon bi bi-box-arrow-in-right"></i>
                 <p>
                   {{ "app.sidebar.login" | transloco }}
                 </p>
@@ -69,7 +77,7 @@
             </li>
             <li class="nav-item">
               <a routerLink="/auth/claim-instance" class="nav-link">
-                <i class="nav-icon fas fa-user-plus"></i>
+                <i class="nav-icon bi bi-person-plus"></i>
                 <p>
                   {{ "app.sidebar.claim_instance" | transloco }}
                 </p>
@@ -81,7 +89,7 @@
               <div class="input-group">
                 <input formControlName="searchContent" #searchInput class="form-control" type="search" placeholder="{{'app.search' | transloco}}" />
                 <button class="btn btn-outline-secondary" type="button" [attr.aria-label]="'app.search' | transloco" (click)="searchAnywhere(searchInput.value)">
-                  <i class="fas fa-search fa-fw"></i>
+                  <i class="bi bi-search"></i>
                 </button>
               </div>
             </form>
@@ -100,7 +108,7 @@
           </div>
           <li class="nav-item" *ngIf="!loggedInInstance.anonymous">
             <a routerLink="/endorsements/my" class="nav-link">
-              <i class="nav-icon fas fa-thumbs-up"></i>
+              <i class="nav-icon bi bi-hand-thumbs-up"></i>
               <p>
                 {{ "app.sidebar.endorsements" | transloco }}
               </p>
@@ -108,7 +116,7 @@
           </li>
           <li class="nav-item" *ngIf="!loggedInInstance.anonymous">
             <a routerLink="/guarantees/my" class="nav-link">
-              <i class="nav-icon fas fa-handshake"></i>
+              <i class="nav-icon bi bi-patch-check"></i>
               <p>
                 {{ "app.sidebar.guarantees" | transloco }}
               </p>
@@ -116,7 +124,7 @@
           </li>
           <li class="nav-item" *ngIf="!loggedInInstance.anonymous">
             <a routerLink="/censures/my" class="nav-link">
-              <i class="nav-icon fas fa-lock"></i>
+              <i class="nav-icon bi bi-lock-fill"></i>
               <p>
                 {{ "app.sidebar.censures" | transloco }}
               </p>
@@ -124,7 +132,7 @@
           </li>
           <li class="nav-item" *ngIf="!loggedInInstance.anonymous">
             <a routerLink="/hesitations/my" class="nav-link">
-              <i class="nav-icon fas fa-exclamation"></i>
+              <i class="nav-icon bi bi-exclamation-lg"></i>
               <p>
                 {{ "app.sidebar.hesitations" | transloco }}
               </p>
@@ -133,7 +141,7 @@
           @if (!loggedInInstance.anonymous) {
             <li class="nav-item">
               <a routerLink="/rebuttals/my" class="nav-link">
-                <i class="nav-icon fas fa-comments"></i>
+                <i class="nav-icon bi bi-chat-dots"></i>
                 <p>
                   {{ "app.sidebar.rebuttals" | transloco }}
                 </p>
@@ -142,7 +150,7 @@
           }
           <li class="nav-item" *ngIf="lemmyFamily">
             <a routerLink="/synchronize/lemmy" class="nav-link">
-              <i class="nav-icon fas fa-sync"></i>
+              <i class="nav-icon bi bi-arrow-repeat"></i>
               <p>
                 {{ "app.sidebar.synchronize" | transloco }}
               </p>
@@ -150,7 +158,7 @@
           </li>
           <li class="nav-item" *ngIf="software === 'mastodon'">
             <a routerLink="/synchronize/mastodon" class="nav-link">
-              <i class="nav-icon fas fa-sync"></i>
+              <i class="nav-icon bi bi-arrow-repeat"></i>
               <p>
                 {{ "app.sidebar.synchronize" | transloco }}
               </p>
@@ -158,7 +166,7 @@
           </li>
           <li class="nav-item">
             <a routerLink="/instances/safelisted" class="nav-link">
-              <i class="nav-icon fas fa-thumbs-up"></i>
+              <i class="nav-icon bi bi-hand-thumbs-up"></i>
               <p>
                 {{ "app.sidebar.guaranteed_instances" | transloco }}
               </p>
@@ -166,7 +174,7 @@
           </li>
           <li class="nav-item">
             <a routerLink="/instances/censured" class="nav-link">
-              <i class="nav-icon fas fa-ban"></i>
+              <i class="nav-icon bi bi-slash-circle"></i>
               <p>
                 {{ "app.sidebar.censured_instances" | transloco }}
               </p>
@@ -174,7 +182,7 @@
           </li>
           <li class="nav-item">
             <a routerLink="/instances/hesitated" class="nav-link">
-              <i class="nav-icon fas fa-exclamation-triangle"></i>
+              <i class="nav-icon bi bi-exclamation-triangle"></i>
               <p>
                 {{"app.sidebar.hesitated_instances" | transloco}}
               </p>
@@ -182,7 +190,7 @@
           </li>
           <li class="nav-item">
             <a routerLink="/action-log/log" class="nav-link">
-              <i class="nav-icon fas fa-stream"></i>
+              <i class="nav-icon bi bi-list-ul"></i>
               <p>
                 {{"app.sidebar.action_log" | transloco}}
               </p>
@@ -190,7 +198,7 @@
           </li>
           <li class="nav-item">
             <a routerLink="/solicitations" class="nav-link">
-              <i class="nav-icon fas fa-handshake"></i>
+              <i class="nav-icon bi bi-envelope-paper"></i>
               <p>
                 {{"app.sidebar.solicitations" | transloco}}
               </p>
@@ -198,7 +206,7 @@
           </li>
           <li class="nav-item">
             <a routerLink="/glossary" class="nav-link">
-              <i class="nav-icon fas fa-book-open"></i>
+              <i class="nav-icon bi bi-book"></i>
               <p>
                 {{ "app.sidebar.glossary" | transloco }}
               </p>
@@ -206,7 +214,7 @@
           </li>
           <li class="nav-item">
             <a routerLink="/faq" class="nav-link">
-              <i class="nav-icon fas fa-question-circle"></i>
+              <i class="nav-icon bi bi-question-circle"></i>
               <p>
                 {{ "app.sidebar.faq" | transloco }}
               </p>
@@ -214,7 +222,7 @@
           </li>
           <li class="nav-item">
             <a routerLink="/badges" class="nav-link">
-              <i class="nav-icon fas fa-certificate"></i>
+              <i class="nav-icon bi bi-award"></i>
               <p>
                 {{ "app.sidebar.badges" | transloco }}
               </p>
@@ -222,7 +230,7 @@
           </li>
           <li class="nav-item" *ngIf="(availableAccounts | async)!.length">
             <a href="javascript:void(0)" (click)="openSwitchAccountModal(switchAccountModal)" class="nav-link">
-              <i class="nav-icon fas fa-exchange-alt"></i>
+              <i class="nav-icon bi bi-arrow-left-right"></i>
               <p>
                 {{ "app.sidebar.switch_account" | transloco }}
               </p>
@@ -231,7 +239,7 @@
             <ng-template #switchAccountModal let-modal>
                 <div class="modal-header">
                   <h4 class="modal-title" id="modal-basic-title">{{"app.switch_account.title" | transloco}}</h4>
-                  <i class="fas fa-times cursor-pointer"
+                  <i class="bi bi-x-lg cursor-pointer"
                      role="button"
                      tabindex="0"
                      [attr.aria-label]="'app.generic_buttons.close' | transloco"
@@ -261,7 +269,7 @@
           </li>
           <li class="nav-item" *ngIf="!loggedInInstance.anonymous">
             <a href="javascript:void(0)" (click)="logout()" class="nav-link">
-              <i class="nav-icon fas fa-sign-out-alt"></i>
+              <i class="nav-icon bi bi-box-arrow-right"></i>
               <p>
                 {{ "app.sidebar.logout" | transloco }}
               </p>
@@ -270,7 +278,7 @@
           <li><hr></li>
           <li class="nav-item">
             <a href="{{sourceCodeLink}}/releases" class="nav-link">
-              <i class="nav-icon fas fa-history"></i>
+              <i class="nav-icon bi bi-clock-history"></i>
               <p>
                 {{ "app.sidebar.changelog" | transloco }}
               </p>
@@ -278,7 +286,7 @@
           </li>
           <li class="nav-item">
             <a href="{{donateLink}}" class="nav-link">
-              <i class="nav-icon fas fa-donate"></i>
+              <i class="nav-icon bi bi-cash-coin"></i>
               <p>
                 {{ "app.sidebar.donate" | transloco }}
               </p>

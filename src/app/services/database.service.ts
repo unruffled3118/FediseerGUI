@@ -26,6 +26,7 @@ export class DatabaseService {
   private readonly censureListFiltersKey = 'censure_list_filters';
   private readonly availableAccountsKey = 'available_accounts';
   private readonly storedLanguageKey = 'language';
+  private readonly storedThemeKey = 'theme';
 
   // The Lemmy password is kept in memory only. It must not survive a reload or a tab session.
   private lemmyPasswordValue: string | null = null;
@@ -218,6 +219,28 @@ export class DatabaseService {
     }
 
     localStorage.setItem(this.storedLanguageKey, language);
+  }
+
+  /** The theme is a display preference, so it outlives the tab but never leaves this browser. */
+  public get storedTheme(): string | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+
+    return localStorage.getItem(this.storedThemeKey);
+  }
+
+  public set storedTheme(theme: string | null) {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    if (theme === null) {
+      this.removeStoredValue(this.storedThemeKey);
+      return;
+    }
+
+    localStorage.setItem(this.storedThemeKey, theme);
   }
 
   private migrateLegacyStorage(): void {

@@ -222,5 +222,7 @@
   "app.badges.style.full": "Full",
   "app.badges.style.icon": "Icon only",
   "app.badges.icon_only_note": "The api only renders the icon only style for the endorsement badge.",
-  "app.sidebar.toggle": "Toggle navigation"
+  "app.sidebar.toggle": "Toggle navigation",
+  "app.theme.switch_to_dark": "Switch to dark mode",
+  "app.theme.switch_to_light": "Switch to light mode"
 }

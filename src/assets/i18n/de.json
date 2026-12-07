@@ -222,5 +222,7 @@
   "app.badges.style.full": "Vollständig",
   "app.badges.style.icon": "Nur Symbol",
   "app.badges.icon_only_note": "Die Api kennt den Stil Nur-Symbol nur für das Endorsement-Badge.",
-  "app.sidebar.toggle": "Navigation umschalten"
+  "app.sidebar.toggle": "Navigation umschalten",
+  "app.theme.switch_to_dark": "Zum dunklen Modus wechseln",
+  "app.theme.switch_to_light": "Zum hellen Modus wechseln"
 }

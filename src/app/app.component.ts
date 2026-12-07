@@ -104,10 +104,14 @@ export class AppComponent implements OnInit {
     }
     this.selectedLanguage ??= this.transloco.config.defaultLang;
 
-    const darkModeDetected = typeof window === 'undefined' ? false : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    this.darkModeEnabled = darkModeDetected;
-    // AdminLTE 4 and Bootstrap 5.3 theme by attribute, so the whole document follows suit.
-    this.document.documentElement.setAttribute('data-bs-theme', darkModeDetected ? 'dark' : 'light');
+    const storedTheme = this.database.storedTheme;
+    this.applyTheme(storedTheme ?? this.preferredTheme());
+    if (storedTheme === null && typeof window !== 'undefined') {
+      // Until the reader picks a side, follow the operating system as it changes.
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+        this.applyTheme(event.matches ? 'dark' : 'light');
+      });
+    }
 
     if (typeof window !== 'undefined' && window.outerWidth <= this.autoCollapse) {
       await this.toggleSideMenu();
@@ -202,6 +206,27 @@ export class AppComponent implements OnInit {
     this.authenticationManager.logout();
     this.switchAccountModal?.close();
     await this.router.navigateByUrl('/auth/login');
+  }
+
+  public toggleTheme(): void {
+    const theme = this.darkModeEnabled ? 'light' : 'dark';
+    this.applyTheme(theme);
+    this.database.storedTheme = theme;
+  }
+
+  private applyTheme(theme: string): void {
+    const dark = theme === 'dark';
+    this.darkModeEnabled = dark;
+    // AdminLTE 4 and Bootstrap 5.3 theme by attribute, so the whole document follows suit.
+    this.document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+  }
+
+  private preferredTheme(): string {
+    if (typeof window === 'undefined') {
+      return 'light';
+    }
+
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
   public async toggleSideMenu(): Promise<void> {
