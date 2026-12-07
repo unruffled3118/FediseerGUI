@@ -166,7 +166,7 @@ This fork publishes its own image as
 The workflow in `.github/workflows/docker.yaml` publishes `ghcr.io/<repository owner>/fediseer-gui`:
 
 - a push to `master` publishes `:dev`
-- a `v*` tag publishes the version tags, for example `:0.22.0`, `:0.22` and `:0`
+- a `v*` tag publishes the version tags, for example `:0.22.0`, `:0.22` and `:0`, and moves `:latest`
 
 Upstream publishes its own image as [`ghcr.io/fediseer/fediseer-gui`](https://ghcr.io/fediseer/fediseer-gui),
 which does not contain this fork's changes. See [Releasing](#releasing) for how the tags are produced.
