@@ -1,30 +1,33 @@
-<div class="wrapper" *ngIf="(loggedInInstance | async) as loggedInInstance">
-  <!-- Navbar -->
-  <nav class="main-header navbar navbar-expand" [class.navbar-dark]="darkModeEnabled" [class.navbar-light]="!darkModeEnabled">
-    <!-- Left navbar links -->
-    <ul class="navbar-nav">
-      <li class="nav-item"> <!--{{ stimulus_target('page', 'sideMenuToggler') }}-->
-        <a class="nav-link" href="javascript:void(0)" role="button" (click)="toggleSideMenu()" #sideMenuToggle>
-          <i class="fas fa-bars"></i>
-        </a>
-      </li>
-      <li class="nav-item d-none d-sm-inline-block">
-        <a routerLink="/" class="nav-link">{{ "app.home" | transloco }}</a>
-      </li>
-    </ul>
+<div class="app-wrapper" *ngIf="(loggedInInstance | async) as loggedInInstance">
+  <!-- Header -->
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" href="javascript:void(0)" role="button"
+             [attr.aria-label]="'app.sidebar.toggle' | transloco"
+             (click)="toggleSideMenu()" #sideMenuToggle>
+            <i class="fas fa-bars"></i>
+          </a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+          <a routerLink="/" class="nav-link">{{ "app.home" | transloco }}</a>
+        </li>
+      </ul>
+    </div>
   </nav>
-  <!-- /.navbar -->
+  <!-- /.app-header -->
 
-  <!-- Main Sidebar Container -->
-  <aside class="main-sidebar sidebar-dark-primary elevation-4" #sideMenu>
-    <!-- Brand Logo -->
-    <a routerLink="/" class="brand-link">
-      <app-instance-logo />
-      <span class="brand-text font-weight-light">Fediseer <small class="tiny">{{"app.gui.version" | transloco:{appVersion: appVersion} }}</small></span>
-    </a>
+  <!-- Sidebar -->
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark" #sideMenu>
+    <div class="sidebar-brand">
+      <a routerLink="/" class="brand-link">
+        <app-instance-logo />
+        <span class="brand-text fw-light">Fediseer <small class="tiny">{{"app.gui.version" | transloco:{appVersion: appVersion} }}</small></span>
+      </a>
+    </div>
 
-    <!-- Sidebar -->
-    <div class="sidebar">
+    <div class="sidebar-wrapper">
       <!-- Sidebar user (optional) -->
       <div class="user-panel mt-3 pb-3 mb-3 d-flex">
         <div class="info">
@@ -52,8 +55,7 @@
 
       <!-- Sidebar Menu -->
       <nav class="mt-2">
-        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu"
-            data-accordion="false">
+        <ul class="nav sidebar-menu flex-column" role="menu">
           <!-- Add icons to the links using the .nav-icon class
                with font-awesome or any other icon font library -->
           <ng-container *ngIf="loggedInInstance.anonymous">
@@ -74,15 +76,13 @@
               </a>
             </li>
           </ng-container>
-          <div class="form-inline" *ngIf="!loggedInInstance.anonymous" [class.sidebar-search-open]="searchFocused" (focusin)="focusSearch()" #searchWrapper>
+          <div class="sidebar-search" *ngIf="!loggedInInstance.anonymous" [class.sidebar-search-open]="searchFocused" (focusin)="focusSearch()" #searchWrapper>
             <form [formGroup]="searchForm">
-              <div class="input-group" data-widget="sidebar-search">
-                <input formControlName="searchContent" #searchInput class="form-control form-control-sidebar" type="search" placeholder="{{'app.search' | transloco}}" />
-                <div class="input-group-append">
-                  <button class="btn btn-sidebar" (click)="searchAnywhere(searchInput.value)">
-                    <i class="fas fa-search fa-fw"></i>
-                  </button>
-                </div>
+              <div class="input-group">
+                <input formControlName="searchContent" #searchInput class="form-control" type="search" placeholder="{{'app.search' | transloco}}" />
+                <button class="btn btn-outline-secondary" type="button" [attr.aria-label]="'app.search' | transloco" (click)="searchAnywhere(searchInput.value)">
+                  <i class="fas fa-search fa-fw"></i>
+                </button>
               </div>
             </form>
             <div class="sidebar-search-results">
@@ -295,26 +295,24 @@
           </li>
         </ul>
       </nav>
-      <!-- /.sidebar-menu -->
     </div>
-    <!-- /.sidebar -->
+    <!-- /.sidebar-wrapper -->
   </aside>
+  <!-- /.app-sidebar -->
 
-  <!-- Content Wrapper. Contains page content -->
-  <div class="content-wrapper">
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
+  <!-- Main content -->
+  <main class="app-main">
+    <div class="app-content-header">
       <div class="container-fluid">
-        <div class="row mb-2">
-          <div class="col-sm-6">
-            <h1>{{title}}</h1>
+        <div class="row">
+          <div class="col-sm-8">
+            <h3 class="mb-0">{{title}}</h3>
           </div>
         </div>
       </div><!-- /.container-fluid -->
-    </section>
+    </div>
 
-    <!-- Main content -->
-    <section class="content">
+    <div class="app-content">
       <div class="container-fluid">
         <div class="row">
           <div class="col-md-12">
@@ -338,13 +336,13 @@
         </div>
         <!-- /.row -->
       </div><!-- /.container-fluid -->
-    </section>
-    <!-- /.content -->
-  </div>
-  <!-- /.content-wrapper -->
-  <footer class="main-footer">
-    <div class="float-right d-none d-sm-block">
-      Design: <strong><a href="https://adminlte.io" target="_blank">AdminLTE.io (3.2.0)</a></strong>
+    </div>
+    <!-- /.app-content -->
+  </main>
+  <!-- /.app-main -->
+  <footer class="app-footer">
+    <div class="float-end d-none d-sm-block">
+      Design: <strong><a href="https://adminlte.io" target="_blank" rel="noopener">AdminLTE.io (4.10.4)</a></strong>
     </div>
     <strong>
       <ng-container *ngIf="maintainer === '@rikudou@lemmings.world' else splitMaintainerAuthor">

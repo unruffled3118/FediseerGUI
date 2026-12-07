@@ -221,5 +221,6 @@
   "app.badges.endorsement": "Endorsements",
   "app.badges.style.full": "Full",
   "app.badges.style.icon": "Icon only",
-  "app.badges.icon_only_note": "The api only renders the icon only style for the endorsement badge."
+  "app.badges.icon_only_note": "The api only renders the icon only style for the endorsement badge.",
+  "app.sidebar.toggle": "Toggle navigation"
 }

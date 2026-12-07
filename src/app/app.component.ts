@@ -105,12 +105,9 @@ export class AppComponent implements OnInit {
     this.selectedLanguage ??= this.transloco.config.defaultLang;
 
     const darkModeDetected = typeof window === 'undefined' ? false : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (darkModeDetected) {
-      this.document.body.classList.add('dark-mode');
-    } else {
-      this.document.body.classList.remove('dark-mode');
-    }
     this.darkModeEnabled = darkModeDetected;
+    // AdminLTE 4 and Bootstrap 5.3 theme by attribute, so the whole document follows suit.
+    this.document.documentElement.setAttribute('data-bs-theme', darkModeDetected ? 'dark' : 'light');
 
     if (typeof window !== 'undefined' && window.outerWidth <= this.autoCollapse) {
       await this.toggleSideMenu();

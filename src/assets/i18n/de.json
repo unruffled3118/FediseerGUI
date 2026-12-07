@@ -221,5 +221,6 @@
   "app.badges.endorsement": "Endorsements",
   "app.badges.style.full": "Vollständig",
   "app.badges.style.icon": "Nur Symbol",
-  "app.badges.icon_only_note": "Die Api kennt den Stil Nur-Symbol nur für das Endorsement-Badge."
+  "app.badges.icon_only_note": "Die Api kennt den Stil Nur-Symbol nur für das Endorsement-Badge.",
+  "app.sidebar.toggle": "Navigation umschalten"
 }

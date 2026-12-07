@@ -1,3 +1,28 @@
+/* AdminLTE 4 has no sidebar search widget, so the box and its result list are ours. */
+.sidebar-search {
+  padding: 0 0.5rem 0.5rem;
+  position: relative;
+
+  .sidebar-search-results {
+    display: none;
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    z-index: 1050;
+    max-height: 20rem;
+    overflow-y: auto;
+  }
+
+  &.sidebar-search-open .sidebar-search-results {
+    display: block;
+  }
+}
+
+/* AdminLTE 4 dropped .user-panel, but the sidebar still needs the block spaced. */
+.user-panel {
+  padding: 0 0.5rem;
+}
+
 .user-panel .fediseer-badge {
   $margin: 0.5vh;
 
