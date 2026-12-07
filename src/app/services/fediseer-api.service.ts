@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import {InstanceDetailResponse} from "../response/instance-detail.response";
 import {environment} from "../../environments/environment";
-import {catchError, forkJoin, map, Observable, of, switchMap} from "rxjs";
+import {catchError, forkJoin, map, Observable, of, switchMap, timeout, TimeoutError} from "rxjs";
 import {AuthenticationManagerService} from "./authentication-manager.service";
 import {ErrorResponse} from "../response/error.response";
 import {InstanceListResponse} from "../response/instance-list.response";
@@ -45,6 +45,8 @@ export class FediseerApiService {
   public readonly maxPerPage: int = 100; // from api
   /** How many safelisted domains the reason autocomplete samples. */
   private readonly censuredDomainSample = 300;
+  /** A hung connection would otherwise keep a page loading for as long as the tab is open. */
+  private readonly requestTimeout = 30_000;
 
   constructor(
     private readonly httpClient: HttpClient,
@@ -634,6 +636,7 @@ export class FediseerApiService {
       headers: headers,
       observe: 'response',
     }).pipe(
+      timeout(this.requestTimeout),
       map (response => {
         return {
           success: response.ok,
@@ -642,14 +645,54 @@ export class FediseerApiService {
           statusCode: response.status,
         };
       }),
-      catchError((err: HttpErrorResponse) => {
-        return of({
-          success: false,
-          errorResponse: err.error,
-          statusCode: err.status,
-        });
-      }),
+      catchError((error: unknown) => of(this.failedResponse<T>(error))),
     );
+  }
+
+  /**
+   * A dead connection and a timeout both arrive here as errors rather than as a response
+   * with a body, so each one gets a message a reader can act on instead of a status code.
+   */
+  private failedResponse<T>(error: unknown): ApiResponse<T> {
+    if (error instanceof TimeoutError) {
+      return {
+        success: false,
+        errorResponse: {
+          message: `The Fediseer api did not answer within ${Math.round(this.requestTimeout / 1000)} seconds. It may be overloaded; try again in a moment.`,
+        },
+        statusCode: 408,
+      };
+    }
+
+    if (error instanceof HttpErrorResponse) {
+      return {
+        success: false,
+        errorResponse: this.describeHttpError(error),
+        statusCode: error.status,
+      };
+    }
+
+    return {
+      success: false,
+      errorResponse: {message: 'The request could not be sent.'},
+      statusCode: 0,
+    };
+  }
+
+  private describeHttpError(error: HttpErrorResponse): ErrorResponse {
+    // The api answers its own errors as {message: ...}, which is worth showing verbatim.
+    const body = error.error as ErrorResponse | null;
+    if (body !== null && typeof body === 'object' && typeof body.message === 'string') {
+      return body;
+    }
+
+    if (error.status === 0) {
+      return {
+        message: 'The Fediseer api could not be reached. A dropped connection or a dns problem is the usual cause.',
+      };
+    }
+
+    return {message: `The api answered with status ${error.status}.`};
   }
 
   private createUrl(endpoint: string): string {

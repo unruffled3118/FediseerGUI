@@ -21,10 +21,16 @@ export class ApiResponseHelperService {
       responses = [responses];
     }
     let hasErrors = false;
+    const reported = new Set<string>();
     for (const response of responses) {
       if (!response.success) {
         const message = response.errorResponse?.message ?? `The request failed with status ${response.statusCode}.`;
-        this.messageService.create(`There was an api error: ${message}`, mode);
+        // One dead connection fails every request on the page, and eight identical toasts
+        // tell the reader nothing the first one did not.
+        if (!reported.has(message)) {
+          reported.add(message);
+          this.messageService.create(`There was an api error: ${message}`, mode);
+        }
         hasErrors = true;
       }
     }

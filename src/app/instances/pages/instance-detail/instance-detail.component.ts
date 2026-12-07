@@ -119,9 +119,9 @@ export class InstanceDetailComponent implements OnInit {
         this.detail = responses[5].successResponse ?? null;
         this.myInstance = !this.authManager.currentInstanceSnapshot.anonymous && this.detail?.domain === this.authManager.currentInstanceSnapshot.name;
         this.myInstanceName = this.authManager.currentInstanceSnapshot.anonymous ? null : this.authManager.currentInstanceSnapshot.name;
-        this.hesitationsReceived = responses[6].successResponse!.instances.map(
+        this.hesitationsReceived = responses[6].successResponse?.instances.map(
           instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
-        );
+        ) ?? null;
         this.hesitationsGiven = responses[7].successResponse?.instances.map(
           instance => NormalizedInstanceDetailResponse.fromInstanceDetail(instance),
         ) ?? null;

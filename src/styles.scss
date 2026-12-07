@@ -24,6 +24,9 @@
 
 .app-content {
   padding: 1rem;
+  /* Whatever a page puts in here, it may not scroll the whole document sideways;
+     wide tables scroll inside their own .table-responsive wrapper instead. */
+  overflow-x: clip;
 }
 
 /* Cards stack flush here, whatever the reason, so the gap is stated explicitly. */
@@ -35,10 +38,16 @@
   margin-bottom: 0;
 }
 
-/* A grid column is a flex item with min-width:auto, so a wide table inside it takes the
-   table's min-content width. The column has to be able to shrink before
-   .table-responsive can scroll instead of pushing the page sideways. */
-.app-content .row > * {
+/* A wide table must not decide the width of the layout. Every flex and grid item between
+   the wrapper and the table is allowed to shrink, because the automatic minimum size
+   differs between engines: Chromium was happy with the column alone, while Firefox sizes
+   a column-flex .card-body to its content and widened the card instead of letting
+   .table-responsive scroll. */
+.app-main,
+.app-content,
+.app-content .row > *,
+.app-content .card,
+.app-content .card-body {
   min-width: 0;
 }
 
