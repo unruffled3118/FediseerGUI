@@ -1,0 +1,28 @@
+<app-loader *ngIf="loading else content"></app-loader>
+
+<ng-template #content>
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">{{ 'app.faq' | transloco }}</h3>
+      </div>
+      <div class="card-body">
+        <p>{{ 'app.faq.intro' | transloco }}</p>
+        <p class="text-warning mb-0" *ngIf="anyUntranslated">{{ 'app.faq.untranslated' | transloco }}</p>
+      </div>
+    </div>
+
+    <div class="card" *ngFor="let group of groups">
+      <div class="card-header">
+        <h3 class="card-title">{{ group.category }}</h3>
+      </div>
+      <div class="card-body">
+        <div class="faq-entry" *ngFor="let entry of group.entries">
+          <h4>{{ entry.question }}</h4>
+          <div class="faq-document" [innerHTML]="document(entry)"></div>
+          <p class="text-muted small mb-0" *ngIf="!entry.translated">{{ 'app.faq.untranslated_entry' | transloco }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

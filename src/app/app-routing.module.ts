@@ -40,6 +40,14 @@ const routes: Routes = [
     loadChildren: () => import('./glossary/glossary.module').then(m => m.GlossaryModule),
   },
   {
+    path: 'faq',
+    loadChildren: () => import('./faq/faq.module').then(m => m.FaqModule),
+  },
+  {
+    path: 'badges',
+    loadChildren: () => import('./badges/badges.module').then(m => m.BadgesModule),
+  },
+  {
     path: 'action-log',
     loadChildren: () => import('./action-log/action-log.module').then(m => m.ActionLogModule),
   },

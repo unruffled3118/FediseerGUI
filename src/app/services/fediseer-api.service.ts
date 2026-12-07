@@ -19,6 +19,7 @@ import {ActionLogFilter} from "../types/action-log.filter";
 import {int} from "../types/number";
 import {SafelistFilter} from "../types/safelist-filter";
 import {FediseerConfigResponse} from "../response/fediseer-config.response";
+import {FaqEntryResponse} from "../response/faq-entry.response";
 import {SafelistedDomainsResponse} from "../response/safelisted-domains.response";
 
 export interface ApiResponse<T> {
@@ -584,6 +585,10 @@ export class FediseerApiService {
 
   public getFediseerConfig(): Observable<ApiResponse<FediseerConfigResponse>> {
     return this.sendRequest(HttpMethod.Get, `config`);
+  }
+
+  public getFaq(language: string): Observable<ApiResponse<FaqEntryResponse[]>> {
+    return this.sendRequest(HttpMethod.Get, `faq`, {lang: language});
   }
 
   public createRebuttal(sourceInstance: string, rebuttal: string): Observable<ApiResponse<SuccessResponse>> {

@@ -1,0 +1,11 @@
+.faq-entry {
+  & + & {
+    margin-top: 1.5rem;
+  }
+
+  .faq-document {
+    :last-child {
+      margin-bottom: 0;
+    }
+  }
+}

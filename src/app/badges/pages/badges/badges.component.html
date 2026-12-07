@@ -1,0 +1,45 @@
+<div class="col-md-12">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">{{ 'app.badges' | transloco }}</h3>
+    </div>
+    <div class="card-body">
+      <p>{{ 'app.badges.intro' | transloco }}</p>
+      <p class="mb-0" *ngIf="anonymous">{{ 'app.badges.anonymous' | transloco }}</p>
+    </div>
+  </div>
+
+  <div class="card" *ngIf="!anonymous">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead>
+          <tr>
+            <th>{{ 'app.badges.preview' | transloco }}</th>
+            <th>{{ 'app.badges.badge' | transloco }}</th>
+            <th>{{ 'app.badges.style' | transloco }}</th>
+            <th>{{ 'app.badges.markdown' | transloco }}</th>
+            <th></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let variant of variants">
+            <td><img class="badge-preview" [src]="variant.url" [alt]="instance + ' on Fediseer'"/></td>
+            <td>{{ variant.badgeLabelKey | transloco }}</td>
+            <td>{{ variant.styleLabelKey | transloco }}</td>
+            <td><code class="badge-snippet">{{ snippet(variant) }}</code></td>
+            <td class="table-actions-cell">
+              <div class="table-actions">
+                <button class="btn btn-sm btn-outline-primary" type="button" (click)="copy(variant)">
+                  {{ 'app.badges.copy' | transloco }}
+                </button>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-muted small mt-2 mb-0">{{ 'app.badges.icon_only_note' | transloco }}</p>
+    </div>
+  </div>
+</div>
