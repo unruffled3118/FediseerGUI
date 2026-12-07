@@ -31,6 +31,9 @@
               "src/assets"
             ],
             "styles": [
+              "src/styles/adminlte.min.css",
+              "src/styles/dark.css",
+              "src/styles/bootstrap-icons.css",
               "src/styles.scss"
             ],
             "scripts": []

@@ -688,7 +688,7 @@ export class FediseerApiService {
 
     if (error.status === 0) {
       return {
-        message: 'The Fediseer api could not be reached. A dropped connection or a dns problem is the usual cause.',
+        message: 'The Fediseer api could not be reached. A dropped connection or a DNS problem is the usual cause.',
       };
     }
 

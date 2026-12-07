@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
-import {TranslocoService} from "@jsverse/transloco";
+import {Component, inject} from '@angular/core';
+import {map, Observable, startWith, switchMap} from 'rxjs';
 import {TitleService} from "../../../services/title.service";
+import {TranslatorService} from "../../../services/translator.service";
 
 @Component({
     selector: 'app-loader',
@@ -9,23 +10,21 @@ import {TitleService} from "../../../services/title.service";
     standalone: false
 })
 export class LoaderComponent {
-  constructor(
-    private readonly titleService: TitleService,
-    private readonly transloco: TranslocoService,
-  ) {
-  }
+  private readonly titleService = inject(TitleService);
+  private readonly translator = inject(TranslatorService);
 
   /**
-   * A bare spinner leaves the reader guessing, and the page title is already set by the
-   * time a page starts fetching, so the spinner can say what it is waiting for.
+   * TranslatorService waits until the language is in memory before it answers. Asking
+   * transloco directly during the first render logged "Missing translation" instead,
+   * because the dictionary had not been fetched yet.
    */
-  public get message(): string {
-    // Page titles read 'domain | Instance detail'; the first part is what is loading.
-    const title = this.titleService.title.split('|')[0].trim();
-    if (!title) {
-      return this.transloco.translate('app.loading');
-    }
-
-    return this.transloco.translate('app.loading.what', {what: title});
-  }
+  public readonly message$: Observable<string> = this.titleService.titleChanged.pipe(
+    // A page sets its title a moment after this component exists, so waiting for the
+    // change is what keeps the text from naming the previous page.
+    startWith(this.titleService.title),
+    map(title => title.split('|')[0].trim()),
+    switchMap(title => title.length === 0
+      ? this.translator.get('app.loading')
+      : this.translator.get('app.loading.what', {what: title})),
+  );
 }

@@ -17,6 +17,7 @@ import {
 import {TranslocoRouterLinkRenderer} from "./services/transloco-router-link-renderer";
 import {CodeTagTranspiler} from "./services/transloco-transpiler/code-tag.transpiler";
 import {NgOptimizedImage} from "@angular/common";
+import {environment} from "../environments/environment";
 
 @NgModule({ declarations: [
         AppComponent,
@@ -29,7 +30,10 @@ import {NgOptimizedImage} from "@angular/common";
         ReactiveFormsModule,
         TranslocoRootModule,
         NgOptimizedImage], providers: [
-        provideClientHydration(),
+        // ng serve answers with a client rendered page, so hydration has nothing to attach
+        // to there and Angular logs NG0505 on every load. Production builds keep it, which
+        // is where the SSR entrypoint can actually deliver a server rendered document.
+        ...(environment.production ? [provideClientHydration()] : []),
         defaultTranslocoMarkupTranspilers(),
         provideLinkRenderer(TranslocoRouterLinkRenderer),
         provideTranslationMarkupTranspiler(CodeTagTranspiler),
