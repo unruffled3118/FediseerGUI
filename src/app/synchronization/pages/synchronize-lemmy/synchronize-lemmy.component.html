@@ -133,7 +133,15 @@
             If you move away from this page after a failed operation, there's no way to retrieve the original blocklist.
           </strong>
         </p>
-        <p>
+        <p class="mb-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary me-2" (click)="copyOriginalBlocklist()">
+            Copy to clipboard
+          </button>
+          <button type="button" class="btn btn-sm btn-link p-0" (click)="showOriginalBlocklist = !showOriginalBlocklist">
+            {{ showOriginalBlocklist ? 'Hide' : 'Show' }} {{ originallyBlockedInstances.length }} domains
+          </button>
+        </p>
+        <p *ngIf="showOriginalBlocklist">
           <code>
             <ng-container *ngFor="let instance of originallyBlockedInstances">
               {{instance}}<br>

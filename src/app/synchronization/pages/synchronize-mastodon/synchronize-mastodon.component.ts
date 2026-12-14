@@ -26,6 +26,7 @@ import {mapWithConcurrency} from "../../../shared/helper/concurrency";
 import {ApiResponseHelperService} from "../../../services/api-response-helper.service";
 import {ApiResponse, FediseerApiService} from "../../../services/fediseer-api.service";
 import {SuccessResponse} from "../../../response/success.response";
+import {copyToClipboard} from "../../../shared/helper/clipboard";
 
 @Component({
     selector: 'app-synchronize-mastodon',
@@ -52,6 +53,18 @@ export class SynchronizeMastodonComponent implements OnInit {
   });
 
   public originallyBlockedInstances: MastodonBlocklistItem[] = [];
+  /** The full list is a backup, not something to read on the way past. */
+  public showOriginalBlocklist = false;
+
+  public async copyOriginalBlocklist(): Promise<void> {
+    const domains = this.originallyBlockedInstances.map(instance => instance.domain);
+    if (await copyToClipboard(domains.join('\n'))) {
+      this.messageService.createSuccess('Original blocklist copied to the clipboard.');
+      return;
+    }
+
+    this.messageService.createError('Could not reach the clipboard. Expand the list and copy it by hand.');
+  }
   public sourceBlockedInstances: MastodonBlocklistItem[] = [];
 
   public loading = true;

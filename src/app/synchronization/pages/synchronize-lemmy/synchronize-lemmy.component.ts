@@ -21,6 +21,7 @@ import {LemmySynchronizationSettings} from "../../../types/lemmy-synchronization
 import {NewToStringCallback} from "../../components/blocklist-diff/blocklist-diff.component";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 import {mapWithConcurrency} from "../../../shared/helper/concurrency";
+import {copyToClipboard} from "../../../shared/helper/clipboard";
 
 @Component({
     selector: 'app-synchronize',
@@ -43,6 +44,17 @@ export class SynchronizeLemmyComponent implements OnInit {
   public currentMode: SynchronizationMode | null = null;
   public purgeMode: boolean | null = null;
   public originallyBlockedInstances: string[] = [];
+  /** The full list is a backup, not something to read on the way past. */
+  public showOriginalBlocklist = false;
+
+  public async copyOriginalBlocklist(): Promise<void> {
+    if (await copyToClipboard(this.originallyBlockedInstances.join('\n'))) {
+      this.messageService.createSuccess('Original blocklist copied to the clipboard.');
+      return;
+    }
+
+    this.messageService.createError('Could not reach the clipboard. Expand the list and copy it by hand.');
+  }
   public sourceBlockedInstances: string[] = [];
   public myCensuredInstances: string[] = [];
   public instancesToBanPreview: InstanceDetailResponse[] | null = null;
