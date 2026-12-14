@@ -1,8 +1,7 @@
 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
   <span class="badge text-bg-success">{{ added.length }} to add</span>
-  <span *ngIf="highlightRemoved" class="badge"
-        [class.text-bg-danger]="purgeMode"
-        [class.text-bg-warning]="!purgeMode">{{ removed.length }} to remove</span>
+  <span *ngIf="highlightRemoved && purgeMode" class="badge text-bg-danger">{{ removed.length }} to remove</span>
+  <span *ngIf="highlightRemoved && !purgeMode" class="badge text-bg-warning">{{ removed.length }} only on your instance</span>
   <span class="badge text-bg-secondary">{{ unchanged.length }} unchanged</span>
   <button type="button" class="btn btn-sm btn-link p-0" (click)="toggleUnchanged()">
     {{ showUnchanged ? 'Hide' : 'Show' }} unchanged
