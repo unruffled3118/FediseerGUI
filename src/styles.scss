@@ -150,3 +150,45 @@ a:not(.btn):not(.nav-link):focus {
   border-color: #ffa8a8;
   color: #212529;
 }
+
+/* AdminLTE's print stylesheet paints .btn, .nav-link and .skip-link black and strips their
+   backgrounds, which is right on white paper and wrong on this theme: printing or saving to
+   PDF from dark mode put black text on #212529. The printout now switches to the light
+   palette and drops the chrome, so the sheets carry the page content on white paper. */
+@media print {
+  [data-bs-theme="dark"] {
+    color-scheme: light;
+
+    --bs-body-color: #212529;
+    --bs-body-color-rgb: 33, 37, 41;
+    --bs-body-bg: #fff;
+    --bs-body-bg-rgb: 255, 255, 255;
+    --bs-emphasis-color: #000;
+    --bs-emphasis-color-rgb: 0, 0, 0;
+    --bs-secondary-color: rgba(33, 37, 41, 0.75);
+    --bs-secondary-color-rgb: 33, 37, 41;
+    --bs-secondary-bg: #e9ecef;
+    --bs-secondary-bg-rgb: 233, 236, 239;
+    --bs-tertiary-color: rgba(33, 37, 41, 0.5);
+    --bs-tertiary-color-rgb: 33, 37, 41;
+    --bs-tertiary-bg: #f8f9fa;
+    --bs-tertiary-bg-rgb: 248, 249, 250;
+    --bs-heading-color: #212529;
+    --bs-link-color: #0d6efd;
+    --bs-link-color-rgb: 13, 110, 253;
+    --bs-link-hover-color: #0a58ca;
+    --bs-link-hover-color-rgb: 10, 88, 202;
+  }
+
+  .app-header,
+  .app-sidebar,
+  .app-footer {
+    display: none !important;
+  }
+
+  /* AdminLTE paints links in its own sky blue for the dark theme. That is 1.6:1 on white, so
+     the printout uses the light link colour from the tokens above, as the light theme does. */
+  [data-bs-theme="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link) {
+    color: var(--bs-link-color);
+  }
+}
