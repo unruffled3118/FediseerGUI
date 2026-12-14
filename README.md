@@ -7,7 +7,7 @@ This is a hard fork of [Fediseer/FediseerGUI](https://github.com/Fediseer/Fedise
 
 ## Screenshots
 
-Taken from a development build of 0.22.0 at 1440x900, browsing anonymously as `lemmy.dbzer0.com`.
+Taken from a development build at 1440x900, browsing anonymously as `lemmy.dbzer0.com`.
 The signed-in pages are not shown because they need an account.
 
 | Home, light | Home, dark |
@@ -164,7 +164,7 @@ This fork publishes its own image as
 The workflow in `.github/workflows/docker.yaml` publishes `ghcr.io/<repository owner>/fediseer-gui`:
 
 - a push to `master` publishes `:dev`
-- a `v*` tag publishes the version tags, for example `:0.22.0`, `:0.22` and `:0`, and moves `:latest`
+- a `v*` tag publishes the version tags, for example `:0.22.1`, `:0.22` and `:0`, and moves `:latest`
 
 Upstream publishes its own image as [`ghcr.io/fediseer/fediseer-gui`](https://ghcr.io/fediseer/fediseer-gui),
 which does not contain this fork's changes. See [Releasing](#releasing) for how the tags are produced.
@@ -180,7 +180,7 @@ Configuration is done using environment variables.
 | FEDISEER_MAINTAINER_URL | The link used for the maintainer name in the footer. | https://github.com/unruffled3118 |
 | FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES | The default instances to use in the censure list filters. List them as comma separated values, for example `lemmings.world,lemmy.dbzer0.com`. The special value `__all__` means all guaranteed instances. | `__all__` |
 | FEDISEER_SOURCE_CODE_LINK | The URL to the source code repository. | https://github.com/unruffled3118/FediseerGUI |
-| FEDISEER_APP_VERSION | The current version of the Fediseer GUI. | 0.22.0, from [environment.ts](src/environments/environment.ts) |
+| FEDISEER_APP_VERSION | The current version of the Fediseer GUI. | 0.22.1, from [environment.ts](src/environments/environment.ts) |
 | FEDISEER_ENABLE_SSR | Set to any value to enable server-side rendering. | `none` |
 | FEDISEER_DONATE_LINK | The link to the donation page, can be anything. | https://liberapay.com/Fediseer/ |
 
@@ -208,8 +208,8 @@ The version lives in four places and they move together in one commit:
 Tag the release commit and push that tag on its own:
 
 ```sh
-git tag -a v0.22.0 -m "0.22.0"
-git push origin v0.22.0
+git tag -a v0.22.1 -m "0.22.1"
+git push origin v0.22.1
 ```
 
 The tag is what publishes the versioned container images. Write the notes with a GitHub Release from the
