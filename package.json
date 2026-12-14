@@ -1,6 +1,6 @@
 {
   "name": "fediseer-gui",
-  "version": "0.22.3",
+  "version": "0.22.4",
   "description": "Fork of the Fediseer GUI, maintained by unruffled.",
   "repository": {
     "type": "git",
