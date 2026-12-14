@@ -28,6 +28,13 @@ export class InstanceLogoComponent implements OnInit {
 
   public async ngOnInit(): Promise<void> {
     this.authManager.currentInstance.subscribe(async instance => {
+      // An anonymous session has no instance for the api to find: find_instance
+      // answers 400 without a key. Keep the built-in mark instead of asking.
+      if (instance.anonymous) {
+        this.source = this.defaultSource;
+        return;
+      }
+
       const cacheItem = this.cache.getItem<string>(`instance.${instance.name}.logo`);
       if (cacheItem.isHit) {
         this.source = cacheItem.value!;
