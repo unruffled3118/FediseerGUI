@@ -70,6 +70,57 @@ describe('DatabaseService', () => {
     expect(service.availableAccounts[0].apiKey).toBe('secret');
   });
 
+  it('stores the key in localStorage too when the login is remembered', () => {
+    service.rememberLogin = true;
+    service.addAvailableAccount(new AuthenticatedInstance('lemmy.world', 'secret'));
+
+    expect(localStorage.getItem('account_keys_persistent')).toContain('secret');
+    expect(JSON.parse(sessionStorage.getItem('account_keys')!)).toEqual({'lemmy.world': 'secret'});
+  });
+
+  it('restores a remembered account in a fresh tab', () => {
+    service.rememberLogin = true;
+    service.addAvailableAccount(new AuthenticatedInstance('lemmy.world', 'secret'));
+    sessionStorage.clear();
+
+    const freshTab = new DatabaseService();
+
+    expect(freshTab.availableAccounts.map(account => account.name)).toEqual(['lemmy.world']);
+    expect(freshTab.availableAccounts[0].apiKey).toBe('secret');
+  });
+
+  it('restores a remembered current instance in a fresh tab', () => {
+    service.rememberLogin = true;
+    service.setStoredInstance(new AuthenticatedInstance('lemmy.world', 'secret'));
+    sessionStorage.clear();
+
+    const freshTab = new DatabaseService();
+
+    expect(freshTab.getStoredInstance()?.apiKey).toBe('secret');
+  });
+
+  it('forgets the persisted key when the opt-in is switched off', () => {
+    service.rememberLogin = true;
+    service.addAvailableAccount(new AuthenticatedInstance('lemmy.world', 'secret'));
+    service.setStoredInstance(new AuthenticatedInstance('lemmy.world', 'secret'));
+
+    service.rememberLogin = false;
+
+    expect(localStorage.getItem('remember_login')).toBeNull();
+    expect(localStorage.getItem('account_keys_persistent')).toBeNull();
+    expect(localStorage.getItem('instance_persistent')).toBeNull();
+  });
+
+  it('clears the remembered instance when the current instance is removed', () => {
+    service.rememberLogin = true;
+    service.setStoredInstance(new AuthenticatedInstance('lemmy.world', 'secret'));
+
+    service.removeStoredInstance();
+
+    expect(sessionStorage.getItem('instance')).toBeNull();
+    expect(localStorage.getItem('instance_persistent')).toBeNull();
+  });
+
   it('keeps the Mastodon token out of localStorage', () => {
     const settings = service.mastodonSynchronizationSettings;
     settings.oauthToken = 'secret-token';

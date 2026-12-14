@@ -20,6 +20,7 @@ import {isValidDomain} from "../../../shared/helper/domain";
 export class LoginComponent implements OnInit {
   public form = new FormGroup({
     apiKey: new FormControl<string>('', [Validators.required]),
+    remember: new FormControl<boolean>(false, {nonNullable: true}),
   })
   public loading = false;
 
@@ -59,6 +60,10 @@ export class LoginComponent implements OnInit {
         this.loading = false;
         return;
       }
+
+      // Chosen before the instance is stored, because that is what decides whether the
+      // key also goes to localStorage or stays in this tab's session.
+      this.database.rememberLogin = this.form.controls.remember.value;
 
       this.authenticationManager.currentInstance = new AuthenticatedInstance(
         domain,

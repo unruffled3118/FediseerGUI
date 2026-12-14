@@ -17,6 +17,12 @@
             </p>
           </small>
 
+          <div class="form-check mb-3">
+            <input type="checkbox" id="inputRemember" formControlName="remember" class="form-check-input"/>
+            <label for="inputRemember" class="form-check-label">{{ "app.auth.login.remember" | transloco }}</label>
+            <div class="form-text">{{ "app.auth.login.remember_hint" | transloco }}</div>
+          </div>
+
           <button class="btn btn-primary" type="submit">
             {{'app.auth.login.submit' | transloco}}
           </button>

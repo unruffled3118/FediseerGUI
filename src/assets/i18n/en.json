@@ -73,6 +73,8 @@
   "app.auth.login.info_text": "To manage your account, please log in. Otherwise you may just browse the public data in the sidebar.",
   "app.auth.login.register_cta": "Don't have an api key yet? [link:claimInstanceLink]Claim an instance here.[/link]",
   "app.auth.login.submit": "Sign in",
+  "app.auth.login.remember": "Keep me signed in on this browser",
+  "app.auth.login.remember_hint": "Stores the api key in this browser so it survives a new tab or a restart. Leave it off on a shared device.",
   "app.auth.login.success_message": "Successfully logged in.",
   "app.sidebar.switch_account": "Switch account",
   "app.switch_account.title": "Switch account",

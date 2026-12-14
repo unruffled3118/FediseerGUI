@@ -224,6 +224,12 @@ Account names, language and filter preferences are stored in localStorage. API k
 Mastodon access token are stored in sessionStorage, so closing the browser session logs you out
 and a new tab starts anonymous. The Lemmy password is kept in memory only for the current page.
 
+The login form has a "keep me signed in on this browser" checkbox for readers who would rather not
+paste the key again. Ticking it writes the key to localStorage as well, under
+`account_keys_persistent` and `instance_persistent`, so a new tab or a restart starts signed in.
+Unticking it on a later login deletes both. The default is unticked, because a key in localStorage is
+readable by any script on the origin, while a key in sessionStorage disappears with the tab.
+
 If you used a version before this fork, the old localStorage `instance` entry and account keys are
 migrated into sessionStorage and removed from localStorage on first load.
 

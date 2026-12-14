@@ -19,7 +19,10 @@ import {BehaviorSubject, Observable} from "rxjs";
 })
 export class DatabaseService {
   private readonly storedInstanceKey = 'instance';
+  private readonly storedInstancePersistentKey = 'instance_persistent';
   private readonly accountKeysKey = 'account_keys';
+  private readonly rememberedKeysKey = 'account_keys_persistent';
+  private readonly rememberLoginKey = 'remember_login';
   private readonly mastodonTokenKey = 'mastodon_oauth_token';
   private readonly lemmySynchronizationSettingsKey = 'sync_settings_lemmy';
   private readonly mastodonSynchronizationSettingsKey = 'sync_settings_mstdn';
@@ -42,9 +45,29 @@ export class DatabaseService {
     return this._availableAccountsObservable;
   }
 
+  /**
+   * Whether this browser keeps the api key after the tab closes. Off unless the reader
+   * ticks the box on the login form, so the safer session-only behaviour stays the
+   * default. Turning it off deletes whatever was persisted.
+   */
+  public get rememberLogin(): boolean {
+    return this.parseStored<boolean>(this.rememberLoginKey) === true;
+  }
+
+  public set rememberLogin(remember: boolean) {
+    if (remember) {
+      this.storeValue(this.rememberLoginKey, true);
+      return;
+    }
+
+    this.removeStoredValue(this.rememberLoginKey);
+    this.removeStoredValue(this.rememberedKeysKey);
+    this.removeStoredValue(this.storedInstancePersistentKey);
+  }
+
   public get availableAccounts(): Instance[] {
     const stored = this.parseStored<unknown>(this.availableAccountsKey);
-    const keys = this.getSessionAccountKeys();
+    const keys = this.getAccountKeys();
     const names = Array.isArray(stored)
       ? stored.filter((name): name is string => typeof name === 'string' && isValidDomain(name))
       : [];
@@ -86,6 +109,13 @@ export class DatabaseService {
 
     this.storeValue(this.availableAccountsKey, names);
     this.storeSession(this.accountKeysKey, keys);
+    // Only the opt-in path writes a key to localStorage, and switching that off clears
+    // the copy, so an unticked login leaves nothing behind for the next tab.
+    if (this.rememberLogin) {
+      this.storeValue(this.rememberedKeysKey, keys);
+    } else {
+      this.removeStoredValue(this.rememberedKeysKey);
+    }
     this._availableAccountsObservable?.next(
       instances.filter(instance => !instance.anonymous && names.includes(instance.name)),
     );
@@ -107,12 +137,25 @@ export class DatabaseService {
 
   public getStoredInstance(): Instance | null {
     const parsed = this.parseInstance(this.parseSession<unknown>(this.storedInstanceKey));
-    if (parsed === null) {
-      this.removeSession(this.storedInstanceKey);
+    if (parsed !== null) {
+      return parsed;
+    }
+    this.removeSession(this.storedInstanceKey);
+
+    if (!this.rememberLogin) {
       return null;
     }
 
-    return parsed;
+    // A remembered login outlives the tab. Copy it into this tab's session so the rest
+    // of the app keeps reading one place.
+    const persisted = this.parseInstance(this.parseStored<unknown>(this.storedInstancePersistentKey));
+    if (persisted === null) {
+      this.removeStoredValue(this.storedInstancePersistentKey);
+      return null;
+    }
+    this.storeSession(this.storedInstanceKey, persisted);
+
+    return persisted;
   }
 
   public get lemmyPassword(): string | null {
@@ -125,10 +168,16 @@ export class DatabaseService {
 
   public setStoredInstance(instance: Instance): void {
     this.storeSession(this.storedInstanceKey, instance);
+    if (this.rememberLogin) {
+      this.storeValue(this.storedInstancePersistentKey, instance);
+    } else {
+      this.removeStoredValue(this.storedInstancePersistentKey);
+    }
   }
 
   public removeStoredInstance(): void {
     this.removeSession(this.storedInstanceKey);
+    this.removeStoredValue(this.storedInstancePersistentKey);
   }
 
   public get mastodonSynchronizationSettings(): MastodonSynchronizationSettings {
@@ -262,7 +311,7 @@ export class DatabaseService {
     }
 
     const names: string[] = [];
-    const keys = this.getSessionAccountKeys();
+    const keys = this.getAccountKeys();
     for (const entry of legacyAccounts) {
       if (entry === null || typeof entry !== 'object') {
         continue;
@@ -309,8 +358,18 @@ export class DatabaseService {
     return new AuthenticatedInstance(entry.name, entry.apiKey);
   }
 
-  private getSessionAccountKeys(): Record<string, string> {
-    const stored = this.parseSession<Record<string, string>>(this.accountKeysKey);
+  /**
+   * The session copy wins over the remembered one. They should agree, and if they do not,
+   * the tab the reader is looking at is the fresher answer.
+   */
+  private getAccountKeys(): Record<string, string> {
+    return {
+      ...this.parseAccountKeys(this.parseStored<unknown>(this.rememberedKeysKey)),
+      ...this.parseAccountKeys(this.parseSession<unknown>(this.accountKeysKey)),
+    };
+  }
+
+  private parseAccountKeys(stored: unknown): Record<string, string> {
     if (stored === null || typeof stored !== 'object' || Array.isArray(stored)) {
       return {};
     }
