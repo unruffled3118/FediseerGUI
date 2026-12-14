@@ -4,7 +4,7 @@ export const environment = {
   apiUrl: 'https://fediseer.com/api',
   apiVersion: 'v1',
   appName: 'FediseerGUI-Dev',
-  appVersion: '0.22.2-dev',
+  appVersion: '0.22.3-dev',
   maintainer: 'unruffled@duck.com',
   maintainerUrl: 'https://github.com/unruffled3118',
   defaultCensuresListInstanceFilter: [FilterSpecialValueAllInstances],
