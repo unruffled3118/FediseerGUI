@@ -97,7 +97,7 @@ export class EditOwnInstanceComponent implements OnInit {
     }
 
     this.cachedApi.clearSafelistCache();
-    this.cachedApi.getAvailableTags({clear: true}).subscribe();
+    this.cachedApi.getAvailableTags({clear: true}).subscribe({error: () => undefined});
     this.cachedApi.getCurrentInstanceInfo(null, {clear: true}).subscribe();
 
     this.messageService.createSuccess('The data were successfully updated!')

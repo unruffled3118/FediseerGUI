@@ -117,11 +117,11 @@ export class CensuredInstancesComponent implements OnInit {
       recursive: storedFilters.recursive,
     });
 
-    await this.loadInstances(false);
+    await this.loadInstances();
 
     this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(query => {
       this.currentPage = query['page'] ? Number(query['page']) : 1;
-      this.loadInstances(false);
+      this.loadInstances();
     });
   }
 
@@ -162,7 +162,7 @@ export class CensuredInstancesComponent implements OnInit {
     });
   }
 
-  private async getSourceInstances(): Promise<string[]> {
+  private async getSourceInstances(): Promise<string[] | null> {
     const originalSourceInstances = this.filterForm.controls.instances.value ?? environment.defaultCensuresListInstanceFilter;
     let sourceInstances = originalSourceInstances;
     if (!sourceInstances.length) {
@@ -176,8 +176,7 @@ export class CensuredInstancesComponent implements OnInit {
       if (this.filterForm.controls.includeEndorsed.value) {
         const endorsedResponse = await toPromise(this.cachedApi.getEndorsementsByInstances(sourceInstances));
         if (this.apiResponseHelper.handleErrors([endorsedResponse])) {
-          this.loading = false;
-          return [];
+          return null;
         }
         sourceInstances = [...new Set([
           ...sourceInstances,
@@ -185,21 +184,17 @@ export class CensuredInstancesComponent implements OnInit {
         ])];
       }
       if (this.filterForm.controls.includeGuaranteed.value) {
-        const guaranteed = await Promise.all(originalSourceInstances.map(async sourceInstance => {
-          const guaranteedResponse = await toPromise(this.cachedApi.getGuaranteesByInstance(sourceInstance));
-          if (this.apiResponseHelper.handleErrors([guaranteedResponse])) {
-            this.loading = false;
-            return [sourceInstance];
-          }
-          return [
-            sourceInstance,
-            ...guaranteedResponse.successResponse!.instances.map(instance => instance.domain),
-          ];
-        }));
+        const responses = await Promise.all(
+          originalSourceInstances.map(sourceInstance => toPromise(this.cachedApi.getGuaranteesByInstance(sourceInstance))),
+        );
+        if (this.apiResponseHelper.handleErrors(responses)) {
+          return null;
+        }
 
         sourceInstances = [...new Set([
           ...sourceInstances,
-          ...(guaranteed.flat(Infinity) as string[]),
+          ...originalSourceInstances,
+          ...responses.flatMap(response => response.successResponse!.instances.map(instance => instance.domain)),
         ])];
       }
     }
@@ -207,11 +202,17 @@ export class CensuredInstancesComponent implements OnInit {
     return sourceInstances;
   }
 
-  public async loadInstances(redirect = true): Promise<void> {
+  public async loadInstances(): Promise<void> {
     this.loading = true;
 
+    const sourceInstances = await this.getSourceInstances();
+    if (sourceInstances === null) {
+      this.loading = false;
+      return;
+    }
+
     const response = await toPromise(this.cachedApi.getCensuresByInstances(
-      await this.getSourceInstances(),
+      sourceInstances,
       this.currentPage,
     ));
     if (this.apiResponseHelper.handleErrors([response])) {
@@ -234,13 +235,6 @@ export class CensuredInstancesComponent implements OnInit {
     if (this.instances.length !== this.api.defaultPerPage) {
       this.lastPageReached = true;
     }
-    if (redirect) {
-      await this.router.navigate([], {
-        relativeTo: this.activatedRoute,
-        queryParams: {page: 1},
-        queryParamsHandling: 'merge',
-      });
-    }
     this.loading = false;
   }
 
@@ -248,6 +242,6 @@ export class CensuredInstancesComponent implements OnInit {
     this.currentPage = 1;
     this.lastPageReached = false;
     this.pages = [];
-    await this.loadInstances(false);
+    await this.loadInstances();
   }
 }

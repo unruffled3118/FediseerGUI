@@ -115,6 +115,9 @@ Other fixes:
   own instance.
 - A multi-page safelist, censure or hesitation fetch that fails on a later page reports the
   failure instead of returning and caching a partial list.
+- A failed endorsed or guaranteed instance lookup aborts the censured and hesitated lists
+  instead of querying with an empty list, and Mastodon sync reports how many blocklist changes
+  applied before a failure.
 - The synchronize preview survives a failed fetch and can be retried.
 - Pending spinners clear after failed cancellations, an empty action log page, a failed move
   between lists and a failed tag suggestion fetch.

@@ -16,6 +16,7 @@ export class GlossaryComponent implements OnInit, AfterViewInit {
   public currentInstance: Instance = this.authManager.currentInstanceSnapshot;
 
   private fragment: string | null = null;
+  private viewInitialized = false;
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -29,18 +30,25 @@ export class GlossaryComponent implements OnInit, AfterViewInit {
 
   public async ngOnInit(): Promise<void> {
     this.titleService.title = this.translator.get('app.glossary');
-    this.route.fragment.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(fragment => { this.fragment = fragment; });
+    this.route.fragment.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(fragment => {
+      this.fragment = fragment;
+      if (this.viewInitialized) {
+        this.scrollToFragment();
+      }
+    });
   }
 
-  public async ngAfterViewInit(): Promise<void> {
+  public ngAfterViewInit(): void {
+    this.viewInitialized = true;
+    this.scrollToFragment();
+  }
+
+  private scrollToFragment(): void {
     if (!this.fragment) {
       return;
     }
 
     const element = document.querySelector(`#${this.fragment}`);
-    if (element === null) {
-      return;
-    }
-    element.scrollIntoView();
+    element?.scrollIntoView();
   }
 }

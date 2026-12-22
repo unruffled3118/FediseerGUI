@@ -326,11 +326,25 @@ export class SynchronizeMastodonComponent implements OnInit {
       this.form.controls.hesitationsMode.value ?? MastodonBlocklistSeverity.Silence,
     );
 
-    try {
-      await mapWithConcurrency(tasks, 5, task => task());
-      this.messageService.createSuccess('The blocklist was successfully updated.');
-    } catch {
-      this.messageService.createError('Failed to update the blocklist.')
+    const results = await mapWithConcurrency(tasks, 5, async task => {
+      try {
+        await task();
+        return null;
+      } catch (e) {
+        return (e as Error).message ?? 'unknown error';
+      }
+    });
+    const failures = results.filter((failure): failure is string => failure !== null);
+    if (failures.length === 0) {
+      this.messageService.createSuccess(tasks.length === 0
+        ? 'The blocklist already matches, nothing to change'
+        : 'The blocklist was successfully updated.');
+    } else {
+      const shown = failures.slice(0, 3).join('; ');
+      const more = failures.length > 3 ? ` and ${failures.length - 3} more` : '';
+      this.messageService.createError(
+        `Applied ${tasks.length - failures.length} of ${tasks.length} blocklist changes. ${shown}${more}`,
+      );
     }
 
     const newBlockedInstances = await this.getBlockedInstancesFromSource(this.authManager.currentInstanceSnapshot.name);

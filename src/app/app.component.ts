@@ -134,6 +134,7 @@ export class AppComponent implements OnInit {
       if (event instanceof NavigationEnd) {
         this.errorNotifications = [];
         this.successNotifications = [];
+        this.warningNotifications = [];
         if (typeof window !== 'undefined' && window.outerWidth <= this.autoCollapse) {
           this.hideMenu();
         }

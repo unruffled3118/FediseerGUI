@@ -9,7 +9,7 @@
           <ng-container *ngIf="!currentInstance.anonymous && currentInstanceDetail?.guarantor">
             If you're familiar with any instance and can guarantee for it, please do so.
           </ng-container>
-          <ng-container *ngIf="!currentInstance.anonymous && !currentInstanceDetail?.guarantor">
+          <ng-container *ngIf="!currentInstance.anonymous && currentInstanceDetail && !currentInstanceDetail.guarantor">
             You can ask for someone to guarantee for you here.
           </ng-container>
           <ng-container *ngIf="currentInstance.anonymous">
