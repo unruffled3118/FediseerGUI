@@ -56,6 +56,8 @@ Still open.
 
 ## Upstream (not ours)
 
-- `Fediseer/fediseer` `fediseer/apis/v1/solicitations.py` (`5f77027`): the duplicate-solicitation
-  cleanup initialises `existing_solicitation = None` and never assigns it, so the cleanup never
-  runs. Report upstream if it still matters.
+- `Fediseer/fediseer` `fediseer/apis/v1/solicitations.py` (`5f77027`): the delete added for
+  existing solicitations is unreachable, because both lookups above raise when a matching
+  request exists. A later request for a different guarantor or open-ended after the daily limit
+  leaves the earlier row behind. Fixed in upstream PR
+  [`Fediseer/fediseer#86`](https://github.com/Fediseer/fediseer/pull/86) (undecided).
