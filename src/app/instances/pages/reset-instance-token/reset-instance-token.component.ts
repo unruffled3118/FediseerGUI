@@ -9,7 +9,7 @@ import {toPromise} from "../../../types/resolvable";
 import {Router} from "@angular/router";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 import {DatabaseService} from "../../../services/database.service";
-import {isLemmyFamily} from "../../../shared/helper/software";
+import {userProfilePathSegment} from "../../../shared/helper/software";
 
 @Component({
     selector: 'app-reset-instance-token',
@@ -24,8 +24,7 @@ export class ResetInstanceTokenComponent implements OnInit {
     adminUsername: new FormControl<string>('', [Validators.required]),
   });
   public instance: string = this.authManager.currentInstanceSnapshot.name;
-  public software: string | null = null;
-  public lemmyFamily = false;
+  public profilePath: 'u' | '@' | null = null;
 
   constructor(
     private readonly titleService: TitleService,
@@ -47,8 +46,8 @@ export class ResetInstanceTokenComponent implements OnInit {
       return;
     }
 
-    this.software = response.successResponse!.software.toLowerCase();
-    this.lemmyFamily = isLemmyFamily(this.software);
+    const software = response.successResponse!.software.toLowerCase();
+    this.profilePath = userProfilePathSegment(software);
     this.loading = false;
   }
 

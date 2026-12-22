@@ -10,11 +10,11 @@
           </h3>
         </div>
         <div class="card-body">
-          <p *ngIf="lemmyFamily">
+          <p *ngIf="synchronizable">
             <transloco key="app.synchronize.intro" [params]="{
               synchronizeLink: {route: '/synchronize/lemmy'},
               synchronizePageTitle: 'app.synchronize.title' | transloco,
-              software: lemmyFamilyLabel
+              software: 'Lemmy'
             }" />
           </p>
           <p *ngIf="software === 'mastodon'">

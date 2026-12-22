@@ -81,6 +81,11 @@ Api and data:
 - PyLova instances are treated as Lemmy everywhere the code keyed off the literal string `lemmy`:
   the synchronize menu item, the censure and hesitation hints, the api key reset instructions and the
   instance logo.
+- Platform handling follows what each server actually implements. Lemmy gets the synchronize page:
+  it uses `/api/v3` on 0.19 and `/api/v4` on 1.0, where the blocked list is paginated and each changed
+  domain is blocked or unblocked with its own call. PyLova and PieFed keep the site icon, the
+  profile link path and the logo, but no longer offer synchronization, because their `/api/v3`
+  compatibility routes are read-only.
 - The suspicious instances page left the sidebar. Fediverse Observer was shut down, the endpoint now
   answers with an empty list and a Deprecation header, and a direct link to the old page explains that.
 - The action log fetches one page of 20 reports instead of two pages of 10. Same rows, one request.

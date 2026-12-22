@@ -15,7 +15,7 @@ import {NgbModal, NgbModalRef} from "@ng-bootstrap/ng-bootstrap";
 import {DatabaseService} from "./services/database.service";
 import {TranslocoService} from "@jsverse/transloco";
 import {CachedFediseerApiService} from "./services/cached-fediseer-api.service";
-import {isLemmyFamily} from "./shared/helper/software";
+import {canSynchronizeBlocklist} from "./shared/helper/software";
 import {FormControl, FormGroup} from "@angular/forms";
 
 @Component({
@@ -50,7 +50,7 @@ export class AppComponent implements OnInit {
   public endorsementsBadgeUrl: string | null = null;
   public guaranteesBadgeUrl: string | null = null;
   public software: string | null = null;
-  public lemmyFamily = false;
+  public synchronizable = false;
   public maintainerLink: string | null = environment.maintainerUrl;
   public availableAccounts: Observable<Instance[]> = this.database.availableAccountsObservable;
 
@@ -155,7 +155,7 @@ export class AppComponent implements OnInit {
         }
 
         this.software = response.successResponse!.software.toLowerCase();
-        this.lemmyFamily = isLemmyFamily(this.software);
+        this.synchronizable = canSynchronizeBlocklist(this.software);
       });
     });
 

@@ -22,6 +22,7 @@ import {NewToStringCallback} from "../../components/blocklist-diff/blocklist-dif
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 import {mapWithConcurrency} from "../../../shared/helper/concurrency";
 import {copyToClipboard} from "../../../shared/helper/clipboard";
+import {lemmyMajorVersion} from "../../../shared/helper/software";
 
 @Component({
     selector: 'app-synchronize',
@@ -40,6 +41,9 @@ export class SynchronizeLemmyComponent implements OnInit {
   public loading = true;
   public loadingPreview = false;
   public loadingPreviewLemmyToFediseer = true;
+
+  /** Lemmy 1.0 moved the blocklist calls from /api/v3 to /api/v4. */
+  private usesV4 = false;
 
   public currentMode: SynchronizationMode | null = null;
   public purgeMode: boolean | null = null;
@@ -90,6 +94,7 @@ export class SynchronizeLemmyComponent implements OnInit {
       password: this.database.lemmyPassword ?? '',
     });
 
+    this.usesV4 = await this.detectV4(this.authManager.currentInstanceSnapshot.name);
     const instances = await this.getBlockedInstancesFromSource(this.authManager.currentInstanceSnapshot.name);
     this.loading = false;
     if (instances === null) {
@@ -170,9 +175,24 @@ export class SynchronizeLemmyComponent implements OnInit {
     }
   }
 
+  /**
+   * Lemmy 1.0 dropped /api/v3/federated_instances and PUT /api/v3/site, so the site
+   * version picks the API. A failed site fetch is left for the blocklist request to report.
+   */
+  private async detectV4(instance: string): Promise<boolean> {
+    try {
+      const site = await toPromise(this.lemmyApi.getSiteInfo(instance));
+      return lemmyMajorVersion(site.version) >= 1;
+    } catch {
+      return false;
+    }
+  }
+
   private async getBlockedInstancesFromSource(instance: string): Promise<string[] | null> {
     try {
-      return await toPromise(this.lemmyApi.getBlockedInstances(instance));
+      return this.usesV4
+        ? await toPromise(this.lemmyApi.getBlockedInstancesV4(instance))
+        : await toPromise(this.lemmyApi.getBlockedInstancesV3(instance));
     } catch (e) {
       const error = (e as HttpErrorResponse).error.error;
       this.messageService.createError(`There was an error: ${error}`);
@@ -214,15 +234,7 @@ export class SynchronizeLemmyComponent implements OnInit {
           : [...new Set([...originalInstances, ...instancesToBan.all.map(instance => instance.domain)])]
       ;
 
-      try {
-        await toPromise(this.lemmyApi.updateBlocklist(myInstance, jwt, newInstances));
-      } catch (e) {
-        const error = (e as HttpErrorResponse).error.error;
-        this.messageService.createError(`There was an error: ${error}`);
-        return;
-      }
-
-      this.messageService.createSuccess('The list was successfully synchronized');
+      await this.applyBlocklist(myInstance, jwt, originalInstances, newInstances);
 
       const newBlockedInstances = await this.getBlockedInstancesFromSource(this.authManager.currentInstanceSnapshot.name);
       if (newBlockedInstances === null) {
@@ -233,6 +245,60 @@ export class SynchronizeLemmyComponent implements OnInit {
     } finally {
       this.loading = false;
     }
+  }
+
+  /** 0.19 replaces the list in one call; 1.0 takes one block or unblock call per changed domain. */
+  private async applyBlocklist(
+    myInstance: string,
+    jwt: string,
+    originalInstances: string[],
+    newInstances: string[],
+  ): Promise<void> {
+    if (!this.usesV4) {
+      try {
+        await toPromise(this.lemmyApi.updateBlocklistV3(myInstance, jwt, newInstances));
+        this.messageService.createSuccess('The list was successfully synchronized');
+      } catch (e) {
+        const error = (e as HttpErrorResponse).error.error;
+        this.messageService.createError(`There was an error: ${error}`);
+      }
+      return;
+    }
+
+    const changes = [
+      ...newInstances
+        .filter(domain => !originalInstances.includes(domain))
+        .map(domain => ({domain, block: true})),
+      ...originalInstances
+        .filter(domain => !newInstances.includes(domain))
+        .map(domain => ({domain, block: false})),
+    ];
+    if (changes.length === 0) {
+      this.messageService.createSuccess('The blocklist already matches, nothing to change');
+      return;
+    }
+
+    const results = await mapWithConcurrency(changes, 5, async change => {
+      try {
+        await toPromise(this.lemmyApi.setInstanceBlockedV4(myInstance, jwt, change.domain, change.block));
+        return null;
+      } catch (e) {
+        const error = (e as HttpErrorResponse).error?.error ?? (e as Error).message;
+        return `${change.block ? 'block' : 'unblock'} ${change.domain}: ${error}`;
+      }
+    });
+    const failures = results.filter((failure): failure is string => failure !== null);
+
+    if (failures.length === 0) {
+      this.messageService.createSuccess('The list was successfully synchronized');
+      return;
+    }
+
+    const shown = failures.slice(0, 3).join('; ');
+    const more = failures.length > 3 ? ` and ${failures.length - 3} more` : '';
+    this.messageService.createError(
+      `Applied ${changes.length - failures.length} of ${changes.length} blocklist changes. ${shown}${more}`,
+    );
   }
 
   public async synchronizeFromLemmy(): Promise<void> {

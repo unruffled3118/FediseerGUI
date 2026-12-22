@@ -15,7 +15,7 @@ import {InstanceMoveEvent} from "../../../shared/components/instance-move-to-lis
 import {TranslatorService} from "../../../services/translator.service";
 import {int} from "../../../types/number";
 import {updatePageList} from "../../../shared/helper/page-list";
-import {isLemmyFamily} from "../../../shared/helper/software";
+import {canSynchronizeBlocklist} from "../../../shared/helper/software";
 
 @Component({
     selector: 'app-my-censures',
@@ -29,8 +29,7 @@ export class MyCensuresComponent implements OnInit {
   public guaranteed = false;
   public loading = true;
   public software: string | null = null;
-  public lemmyFamily = false;
-  public lemmyFamilyLabel = '';
+  public synchronizable = false;
 
   public currentPage: int = 1;
   public maxPage = 1;
@@ -118,7 +117,6 @@ export class MyCensuresComponent implements OnInit {
 
     this.guaranteed = response.successResponse!.guarantor !== undefined;
     this.software = response.successResponse!.software.toLowerCase();
-    this.lemmyFamily = isLemmyFamily(this.software);
-    this.lemmyFamilyLabel = this.software === 'pylova' ? 'PyLova' : 'Lemmy';
+    this.synchronizable = canSynchronizeBlocklist(this.software);
   }
 }

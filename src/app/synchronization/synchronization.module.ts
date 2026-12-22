@@ -14,7 +14,7 @@ const routes: Routes = [
   {
     path: 'lemmy',
     component: SynchronizeLemmyComponent,
-    canActivate: [Guards.isLoggedIn()],
+    canActivate: [Guards.isLoggedIn(), Guards.canSynchronizeLemmy()],
   },
   {
     path: 'mastodon',

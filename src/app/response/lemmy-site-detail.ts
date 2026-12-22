@@ -4,4 +4,5 @@ export interface LemmySiteDetail {
       icon: string | null | undefined;
     };
   };
+  version?: string;
 }

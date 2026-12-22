@@ -3,7 +3,7 @@ import {LemmyApiService} from "../../../services/lemmy-api.service";
 import {AuthenticationManagerService} from "../../../services/authentication-manager.service";
 import {CachedFediseerApiService} from "../../../services/cached-fediseer-api.service";
 import {PermanentCacheService} from "../../../services/cache/permanent-cache.service";
-import {isLemmyFamily} from "../../helper/software";
+import {hasCompatSiteApi} from "../../helper/software";
 import {toPromise} from "../../../types/resolvable";
 
 @Component({
@@ -48,7 +48,7 @@ export class InstanceLogoComponent implements OnInit {
 
       let source: string | null = null;
       const software = detail.successResponse!.software.toLowerCase();
-      if (isLemmyFamily(software)) {
+      if (hasCompatSiteApi(software)) {
         source = await this.getIconForLemmy(detail.successResponse!.domain);
       }
 

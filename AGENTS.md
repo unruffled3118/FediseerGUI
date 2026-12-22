@@ -35,8 +35,9 @@
 
 ## Platform APIs are not interchangeable
 
-The `lemmy` and `pylova` values in `software.ts` share the read-only calls only.
-Before sharing a write path, check what the platform actually serves:
+The `hasCompatSiteApi` check covers `lemmy`, `pylova` and `piefed` for the read-only
+`/api/v3/site` call the logo uses; `canSynchronizeBlocklist` is `lemmy` only. Before
+sharing a write path, check what the platform actually serves:
 
 - Lemmy 0.19.x has the whole `/api/v3` API the synchronize page uses: `GET` and
   `PUT /api/v3/site`, `GET /api/v3/federated_instances`, `POST /api/v3/user/login`.
