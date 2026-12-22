@@ -61,7 +61,12 @@ export class EditOwnInstanceComponent implements OnInit {
     this.titleService.title = `Editing ${this.detail.domain}`;
     this.originalTags = this.detail.tags;
     // this.availableTags = this.detail.tags;
-    this.availableTags = await toPromise(this.cachedApi.getAvailableTags());
+    try {
+      this.availableTags = await toPromise(this.cachedApi.getAvailableTags());
+    } catch {
+      // Suggestions are optional; the page still works with the tags already on the instance.
+      this.availableTags = this.detail.tags;
+    }
     this.loading = false;
   }
 

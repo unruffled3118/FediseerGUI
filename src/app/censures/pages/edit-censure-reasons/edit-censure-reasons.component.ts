@@ -81,7 +81,7 @@ export class EditCensureReasonsComponent implements OnInit {
       }
 
       this.form.patchValue({
-        instance: existing.domain,
+        instance: targetInstance,
         reasons: NormalizedInstanceDetailResponse.fromInstanceDetail(existing).unmergedCensureReasons,
         evidence: NormalizedInstanceDetailResponse.fromInstanceDetail(existing).censuresEvidence,
       });

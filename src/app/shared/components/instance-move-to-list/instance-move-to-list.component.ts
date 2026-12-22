@@ -84,6 +84,7 @@ export class InstanceMoveToListComponent implements OnInit {
         ]);
 
         if (this.apiResponseHelper.handleErrors([guarantees, endorsements])) {
+          this.loading = false;
           return;
         }
 

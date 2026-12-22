@@ -111,6 +111,15 @@ Tooling and versions:
 
 Other fixes:
 
+- Editing a censure or hesitation targets the domain you censured or hesitated on, not your
+  own instance.
+- A multi-page safelist, censure or hesitation fetch that fails on a later page reports the
+  failure instead of returning and caching a partial list.
+- The synchronize preview survives a failed fetch and can be retried.
+- Pending spinners clear after failed cancellations, an empty action log page, a failed move
+  between lists and a failed tag suggestion fetch.
+- The instance detail page reads the censures visibility from the right field, and the
+  solicitations table no longer reads through a missing instance record.
 - Pagination on the safelisted instances page survives a filter change.
 - The Mastodon "Reject media" option sends `reject_media`.
 - The Docker entrypoint reads `FEDISEER_DEFAULT_CENSURE_LIST_FILTER_INSTANCES` and no longer appends

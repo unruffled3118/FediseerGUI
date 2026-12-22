@@ -142,6 +142,8 @@ export class AppComponent implements OnInit {
     this.authenticationManager.currentInstance.subscribe(instance => {
       this.endorsementsBadgeUrl = null;
       this.guaranteesBadgeUrl = null;
+      this.software = null;
+      this.synchronizable = false;
 
       if (instance.anonymous) {
         return;

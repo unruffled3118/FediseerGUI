@@ -82,32 +82,30 @@ export class SuspiciousInstancesComponent implements OnInit {
 
   public async toggleCensure(instance: string): Promise<void> {
     const censured: boolean = this.censuredByMe.indexOf(instance) > -1;
-    if (censured) {
-      this.loading = true;
-      const response: ApiResponse<SuccessResponse> = await toPromise(this.api.cancelCensure(instance));
-      if (!response.success) {
-        this.messageService.createError(`There was an api error: ${response.errorResponse!.message}`);
-        return;
-      }
-    } else {
+    if (!censured) {
       await this.router.navigateByUrl(`/censures/censure?instance=${instance}`);
       return;
     }
 
-    if (censured) {
+    this.loading = true;
+    try {
+      const response: ApiResponse<SuccessResponse> = await toPromise(this.api.cancelCensure(instance));
+      if (!response.success) {
+        this.messageService.createError(`There was an api error: ${response.errorResponse?.message ?? response.statusCode}`);
+        return;
+      }
+
       this.cachedApi.getCensuredDomains(
         [this.currentInstance.name],
         {clear: true},
       ).subscribe({
-        next: domains => {
-          this.censuredByMe = domains;
-          this.loading = false;
-        },
+        next: domains => this.censuredByMe = domains,
         error: () => {
           this.censuredByMe = this.censuredByMe.filter(censuredInstance => censuredInstance !== instance);
-          this.loading = false;
         },
       });
+    } finally {
+      this.loading = false;
     }
   }
 

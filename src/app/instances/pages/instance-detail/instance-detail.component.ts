@@ -64,6 +64,8 @@ export class InstanceDetailComponent implements OnInit {
         this.endorsementsReceived = [];
         this.endorsementsGiven = [];
         this.guaranteesGiven = [];
+        this.hesitationsReceived = [];
+        this.hesitationsGiven = [];
         this.detail = null;
 
         const instanceDomain = params['instance'] as string;
@@ -151,40 +153,45 @@ export class InstanceDetailComponent implements OnInit {
 
   public async removeRebuttal(sourceInstance: string) {
     this.loading = true;
+    try {
+      const removeResponse = await toPromise(this.api.removeRebuttal(sourceInstance));
+      if (this.apiResponseHelper.handleErrors([removeResponse])) {
+        return;
+      }
 
-    await toPromise(this.api.removeRebuttal(sourceInstance));
-    const responses = await Promise.all([
-      toPromise(this.cachedApi.getHesitationsForInstance(this.authManager.currentInstanceSnapshot.name, {clear: true})),
-      toPromise(this.cachedApi.getCensuresForInstance(this.authManager.currentInstanceSnapshot.name, {clear: true})),
-    ]);
-    this.cachedApi.clearHesitationsByInstanceCache(sourceInstance);
-    this.cachedApi.clearCensuresByInstanceCache(sourceInstance);
+      const responses = await Promise.all([
+        toPromise(this.cachedApi.getHesitationsForInstance(this.authManager.currentInstanceSnapshot.name, {clear: true})),
+        toPromise(this.cachedApi.getCensuresForInstance(this.authManager.currentInstanceSnapshot.name, {clear: true})),
+      ]);
+      this.cachedApi.clearHesitationsByInstanceCache(sourceInstance);
+      this.cachedApi.clearCensuresByInstanceCache(sourceInstance);
 
-    if (this.apiResponseHelper.handleErrors(responses)) {
+      if (this.apiResponseHelper.handleErrors(responses)) {
+        return;
+      }
+
+      this.censuresReceived = responses[1].successResponse!.instances.map(
+        instance => {
+          const result = NormalizedInstanceDetailResponse.fromInstanceDetail(instance);
+          if (result.domain === sourceInstance) {
+            result.rebuttal = null;
+          }
+
+          return result;
+        },
+      );
+      this.hesitationsReceived = responses[0].successResponse!.instances.map(
+        instance => {
+          const result = NormalizedInstanceDetailResponse.fromInstanceDetail(instance);
+          if (result.domain === sourceInstance) {
+            result.rebuttal = null;
+          }
+
+          return result;
+        },
+      );
+    } finally {
       this.loading = false;
-      return;
     }
-
-    this.censuresReceived = responses[1].successResponse!.instances.map(
-      instance => {
-        const result = NormalizedInstanceDetailResponse.fromInstanceDetail(instance);
-        if (result.domain === sourceInstance) {
-          result.rebuttal = null;
-        }
-
-        return result;
-      },
-    );
-    this.hesitationsReceived = responses[0].successResponse!.instances.map(
-      instance => {
-        const result = NormalizedInstanceDetailResponse.fromInstanceDetail(instance);
-        if (result.domain === sourceInstance) {
-          result.rebuttal = null;
-        }
-
-        return result;
-      },
-    );
-    this.loading = false;
   }
 }

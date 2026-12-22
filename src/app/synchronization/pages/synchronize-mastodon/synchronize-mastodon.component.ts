@@ -344,6 +344,7 @@ export class SynchronizeMastodonComponent implements OnInit {
 
   public async loadDiffs(instancesToBan: FilterFormResult): Promise<void> {
     if (this.currentMode === null) {
+      this.loadingPreview = false;
       return;
     }
     this.instancesToBanPreview = [...instancesToBan.censured, ...instancesToBan.hesitated];
@@ -352,44 +353,45 @@ export class SynchronizeMastodonComponent implements OnInit {
 
   public async synchronizeFromMastodon() {
     this.loading = true;
+    try {
+      const instances = this.sourceBlockedInstances.filter(
+        instance => !this.myCensuredInstances.includes(instance.domain),
+      );
 
-    const instances = this.sourceBlockedInstances.filter(
-      instance => !this.myCensuredInstances.includes(instance.domain),
-    );
+      const promises: Promise<ApiResponse<SuccessResponse>>[] = [];
+      for (const instance of instances) {
+        let reasons: string[] = [];
+        if (instance.private_comment) {
+          reasons.push(instance.private_comment);
+        }
+        if (instance.public_comment) {
+          reasons.push(instance.public_comment);
+        }
 
-    const promises: Promise<ApiResponse<SuccessResponse>>[] = [];
-    for (const instance of instances) {
-      let reasons: string[] = [];
-      if (instance.private_comment) {
-        reasons.push(instance.private_comment);
+        reasons = reasons.join(',').split(',').map(reason => reason.trim().toLowerCase());
+        promises.push(toPromise(this.fediseerApi.censureInstance(instance.domain, reasons.length ? reasons.join(',') : null)));
       }
-      if (instance.public_comment) {
-        reasons.push(instance.public_comment);
-      }
 
-      reasons = reasons.join(',').split(',').map(reason => reason.trim().toLowerCase());
-      promises.push(toPromise(this.fediseerApi.censureInstance(instance.domain, reasons.length ? reasons.join(',') : null)));
-    }
-
-    const responses = await Promise.all(promises);
-    if (this.apiResponseHelper.handleErrors(responses)) {
-      this.loading = false;
-      return;
-    }
-
-    this.cachedFediseerApi.getAllCensuresByInstances(
-      [this.authManager.currentInstanceSnapshot.name],
-      {clear: true},
-    ).subscribe(response => {
-      if (!response.success) {
-        this.messageService.createWarning(`Couldn't fetch new list of your censured instances, please reload the page to get fresh data.`);
+      const responses = await Promise.all(promises);
+      if (this.apiResponseHelper.handleErrors(responses)) {
         return;
       }
 
-      this.myCensuredInstances = response.successResponse!.instances.map(instance => instance.domain);
-    });
+      this.cachedFediseerApi.getAllCensuresByInstances(
+        [this.authManager.currentInstanceSnapshot.name],
+        {clear: true},
+      ).subscribe(response => {
+        if (!response.success) {
+          this.messageService.createWarning(`Couldn't fetch new list of your censured instances, please reload the page to get fresh data.`);
+          return;
+        }
 
-    this.messageService.createSuccess(`Your Mastodon blocklist was successfully synchronized to Fediseer. Please add reasons to the newly imported censures (if you haven't done so on Mastodon) to help your fellow admins.`);
-    this.loading = false;
+        this.myCensuredInstances = response.successResponse!.instances.map(instance => instance.domain);
+      });
+
+      this.messageService.createSuccess(`Your Mastodon blocklist was successfully synchronized to Fediseer. Please add reasons to the newly imported censures (if you haven't done so on Mastodon) to help your fellow admins.`);
+    } finally {
+      this.loading = false;
+    }
   }
 }

@@ -260,25 +260,37 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
 
     const endorsed = this.loadEndorsed(myInstance);
 
-    this.cache[myInstanceCacheKey] ??= await (async () => {
-      const wantsCensures = hesitationsMode !== true;
-      const wantsHesitations = hesitationsMode === true
-        || (hesitationsMode === null && this.form.controls.includeHesitations.value);
+    let ownInstances = this.cache[myInstanceCacheKey];
+    if (ownInstances === undefined) {
+      ownInstances = await (async () => {
+        const wantsCensures = hesitationsMode !== true;
+        const wantsHesitations = hesitationsMode === true
+          || (hesitationsMode === null && this.form.controls.includeHesitations.value);
 
-      // Both lists feed the same preview, so ask for them together. They used to be
-      // fetched one after the other, which doubled the wait on a slow api.
-      const [censures, hesitations] = await Promise.all([
-        wantsCensures ? this.getCensuresByInstances([myInstance]) : Promise.resolve([]),
-        wantsHesitations ? this.getHesitationsByInstances([myInstance]) : Promise.resolve([]),
-      ]);
+        // Both lists feed the same preview, so ask for them together. They used to be
+        // fetched one after the other, which doubled the wait on a slow api.
+        const [censures, hesitations] = await Promise.all([
+          wantsCensures ? this.getCensuresByInstances([myInstance]) : Promise.resolve([]),
+          wantsHesitations ? this.getHesitationsByInstances([myInstance]) : Promise.resolve([]),
+        ]);
 
-      if (censures === null || hesitations === null) {
-        return null;
+        if (censures === null || hesitations === null) {
+          return null;
+        }
+
+        return [...censures, ...hesitations];
+      })();
+      if (ownInstances !== null) {
+        // A failed fetch must not be cached, so a retry asks the api again.
+        this.cache[myInstanceCacheKey] = ownInstances;
       }
+    }
+    if (ownInstances === null) {
+      return null;
+    }
 
-      return [...censures, ...hesitations];
-    })();
-    this.cache[cacheKey] ??= await (async () => {
+    let resultList = this.cache[cacheKey];
+    if (resultList === undefined) {
       let sourceFrom: string[];
       switch (mode) {
         case SynchronizationMode.Own:
@@ -328,10 +340,10 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
       }
 
       const myEndorsed = (await endorsed).map(instance => instance.domain);
-      const result = [...this.cache[myInstanceCacheKey]!, ...foreignInstanceBlocklist];
+      const result = [...ownInstances, ...foreignInstanceBlocklist];
       const handled: string[] = [];
 
-      return result.filter(instance => {
+      resultList = result.filter(instance => {
         if (myEndorsed.includes(instance.domain)) {
           return false;
         }
@@ -342,9 +354,10 @@ export class FilterFormComponent<TSettings extends SynchronizationSettings> impl
         handled.push(instance.domain);
         return true;
       });
-    })();
+      this.cache[cacheKey] = resultList;
+    }
 
-    return this.cache[cacheKey]!;
+    return resultList;
   }
 
   /**

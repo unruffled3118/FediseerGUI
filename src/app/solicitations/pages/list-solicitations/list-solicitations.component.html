@@ -6,10 +6,10 @@
       <div class="card-body">
         <p>
           On this page you can see list of instances that are asking for someone to guarantee them.
-          <ng-container *ngIf="!currentInstance.anonymous && currentInstanceDetail!.guarantor">
+          <ng-container *ngIf="!currentInstance.anonymous && currentInstanceDetail?.guarantor">
             If you're familiar with any instance and can guarantee for it, please do so.
           </ng-container>
-          <ng-container *ngIf="!currentInstance.anonymous && !currentInstanceDetail!.guarantor">
+          <ng-container *ngIf="!currentInstance.anonymous && !currentInstanceDetail?.guarantor">
             You can ask for someone to guarantee for you here.
           </ng-container>
           <ng-container *ngIf="currentInstance.anonymous">
@@ -29,17 +29,17 @@
               <th>Does have captcha</th>
               <th>Account approval required</th>
               <th>Instance status</th>
-              <th *ngIf="!currentInstance.anonymous && currentInstanceDetail!.guarantor">Guarantee</th>
+              <th *ngIf="!currentInstance.anonymous && currentInstanceDetail?.guarantor">Guarantee</th>
             </tr>
             </thead>
             <tbody>
-            <tr *ngIf="!currentInstance.anonymous && !currentInstanceDetail!.guarantor">
-              <td [colSpan]="8">
+            <tr *ngIf="!currentInstance.anonymous && !currentInstanceDetail?.guarantor">
+              <td [colSpan]="!currentInstance.anonymous && currentInstanceDetail?.guarantor ? 9 : 8">
                 <a class="btn btn-primary" routerLink="/solicitations/create">Ask for a guarantee</a>
               </td>
             </tr>
             <tr *ngIf="!instances.length">
-              <td [colSpan]="!currentInstance.anonymous && currentInstanceDetail!.guarantor ? 8 : 7">
+              <td [colSpan]="!currentInstance.anonymous && currentInstanceDetail?.guarantor ? 9 : 8">
                 There are currently no instances asking for a guarantee.
               </td>
             </tr>
@@ -68,7 +68,7 @@
               <td>
                 <app-instance-status [status]="instance.state" />
               </td>
-              <td *ngIf="!currentInstance.anonymous && currentInstanceDetail!.guarantor">
+              <td *ngIf="!currentInstance.anonymous && currentInstanceDetail?.guarantor">
                 <button (click)="guaranteeFor(instance.domain)" class="btn btn-primary">Guarantee</button>
               </td>
             </tr>

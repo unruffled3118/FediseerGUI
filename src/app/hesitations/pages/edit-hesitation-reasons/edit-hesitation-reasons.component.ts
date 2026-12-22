@@ -79,7 +79,7 @@ export class EditHesitationReasonsComponent implements OnInit {
       }
 
       this.form.patchValue({
-        instance: existing.domain,
+        instance: targetInstance,
         reasons: NormalizedInstanceDetailResponse.fromInstanceDetail(existing).unmergedHesitationReasons,
         evidence: NormalizedInstanceDetailResponse.fromInstanceDetail(existing).hesitationsEvidence,
       });

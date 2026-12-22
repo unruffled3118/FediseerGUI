@@ -99,9 +99,10 @@ export class ActionLogComponent implements OnInit {
       if (!this.actionLog.length) {
         this.messageService.createWarning(this.translator.get('error.pagination.no_more_pages'));
         this.lastPageReached = true;
+        this.loading = false;
         if (this.currentPage !== 1) {
-          this.goToPage(this.currentPage - 1);
           this.pages.pop();
+          this.goToPage(this.currentPage - 1);
         }
         return;
       }

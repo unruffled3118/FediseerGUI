@@ -88,6 +88,7 @@ export class HesitatedInstancesComponent implements OnInit {
 
     this.filterForm.valueChanges.pipe(
       debounceTime(500),
+      takeUntilDestroyed(this.destroyRef),
     ).subscribe(values => {
       this.database.censureListFilters = {
         instances: values.instances ?? environment.defaultCensuresListInstanceFilter,
@@ -124,21 +125,26 @@ export class HesitatedInstancesComponent implements OnInit {
 
   public async toggleHesitation(instance: string): Promise<void> {
     const hesitated: boolean = this.hesitatedByMe.indexOf(instance) > -1;
-    if (hesitated) {
-      this.loading = true;
-      const response: ApiResponse<SuccessResponse> = await toPromise(this.api.cancelHesitation(instance));
-      if (!response.success) {
-        this.messageService.createError(`There was an api error: ${response.errorResponse!.message}`);
-        return;
-      }
-      this.cachedApi.getHesitatedDomains([this.authManager.currentInstanceSnapshot.name], {clear: true}).subscribe();
-    } else {
+    if (!hesitated) {
       await this.router.navigateByUrl(`/hesitations/hesitate?instance=${instance}`);
       return;
     }
 
-    if (hesitated) {
-      this.hesitatedByMe = this.hesitatedByMe.filter(endorsedInstance => endorsedInstance !== instance);
+    this.loading = true;
+    try {
+      const response: ApiResponse<SuccessResponse> = await toPromise(this.api.cancelHesitation(instance));
+      if (!response.success) {
+        this.messageService.createError(`There was an api error: ${response.errorResponse?.message ?? response.statusCode}`);
+        return;
+      }
+
+      this.cachedApi.getHesitatedDomains([this.authManager.currentInstanceSnapshot.name], {clear: true}).subscribe({
+        next: domains => this.hesitatedByMe = domains,
+        error: () => {
+          this.hesitatedByMe = this.hesitatedByMe.filter(hesitatedInstance => hesitatedInstance !== instance);
+        },
+      });
+    } finally {
       this.loading = false;
     }
   }
@@ -234,6 +240,7 @@ export class HesitatedInstancesComponent implements OnInit {
   }
 
   public async submitFilterForm() {
+    this.currentPage = 1;
     this.lastPageReached = false;
     this.pages = [];
     await this.loadInstances(false);

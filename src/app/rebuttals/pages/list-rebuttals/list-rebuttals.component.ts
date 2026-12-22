@@ -57,17 +57,21 @@ export class ListRebuttalsComponent implements OnInit {
 
   public async removeRebuttal(instance: NormalizedInstanceDetailResponse): Promise<void> {
     this.loading.set(true);
-    const response = await toPromise(this.api.removeRebuttal(instance.domain));
-    this.apiResponseHelper.handleErrors(response);
+    try {
+      const response = await toPromise(this.api.removeRebuttal(instance.domain));
+      if (this.apiResponseHelper.handleErrors(response)) {
+        return;
+      }
 
-    await Promise.all([
-      toPromise(this.cachedApi.getHesitationsForInstance(this.currentInstance(), {clear: true})),
-      toPromise(this.cachedApi.getCensuresForInstance(this.currentInstance(), {clear: true})),
-    ]);
-    this.cachedApi.clearCensuresByInstanceCache(instance.domain);
-    this.cachedApi.clearHesitationsByInstanceCache(instance.domain);
-    this.rawInstances.update(value => [...value.filter(rawInstance => rawInstance.domain !== instance.domain)]);
-
-    this.loading.set(false);
+      await Promise.all([
+        toPromise(this.cachedApi.getHesitationsForInstance(this.currentInstance(), {clear: true})),
+        toPromise(this.cachedApi.getCensuresForInstance(this.currentInstance(), {clear: true})),
+      ]);
+      this.cachedApi.clearCensuresByInstanceCache(instance.domain);
+      this.cachedApi.clearHesitationsByInstanceCache(instance.domain);
+      this.rawInstances.update(value => [...value.filter(rawInstance => rawInstance.domain !== instance.domain)]);
+    } finally {
+      this.loading.set(false);
+    }
   }
 }

@@ -303,9 +303,10 @@ export class FediseerApiService {
           map (responses => {
             const instances = [...firstPage.instances];
             for (const response of responses) {
-              if (response.success) {
-                instances.push(...response.successResponse!.instances);
+              if (!response.success) {
+                return response;
               }
+              instances.push(...response.successResponse!.instances);
             }
 
             return {
@@ -345,9 +346,10 @@ export class FediseerApiService {
           map (responses => {
             const domains = [...firstPage.domains];
             for (const response of responses) {
-              if (response.success) {
-                domains.push(...response.successResponse!.domains);
+              if (!response.success) {
+                return response;
               }
+              domains.push(...response.successResponse!.domains);
             }
 
             return {

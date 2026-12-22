@@ -157,9 +157,9 @@
                 <app-tooltip text="{{'app.censures_visibility.help' | transloco}}" />
               </td>
               <td>
-                <ng-container *ngIf="detail.visibility_hesitations === ListVisibility.Open">{{'app.list_visibility.open' | transloco}}</ng-container>
-                <ng-container *ngIf="detail.visibility_hesitations === ListVisibility.Endorsed">{{'app.list_visibility.endorsed' | transloco}}</ng-container>
-                <ng-container *ngIf="detail.visibility_hesitations === ListVisibility.Private">{{'app.list_visibility.private' | transloco}}</ng-container>
+                <ng-container *ngIf="detail.visibility_censures === ListVisibility.Open">{{'app.list_visibility.open' | transloco}}</ng-container>
+                <ng-container *ngIf="detail.visibility_censures === ListVisibility.Endorsed">{{'app.list_visibility.endorsed' | transloco}}</ng-container>
+                <ng-container *ngIf="detail.visibility_censures === ListVisibility.Private">{{'app.list_visibility.private' | transloco}}</ng-container>
               </td>
             </tr>
             </tbody>

@@ -85,6 +85,7 @@ export class SafelistedInstancesComponent implements OnInit {
         const response = await toPromise(this.cachedApi.getEndorsementsByInstances([this.currentInstance.name]));
         if (this.apiResponseHelper.handleErrors([response])) {
           this.loading = false;
+          this.loadingFilters = false;
           return;
         }
         this.endorsedByMe = response.successResponse!.instances.map(instance => instance.domain);
@@ -93,6 +94,7 @@ export class SafelistedInstancesComponent implements OnInit {
       const response = await toPromise(this.cachedApi.getSafelistedInstances(filters, this.currentPage));
       if (this.apiResponseHelper.handleErrors([response])) {
         this.loading = false;
+        this.loadingFilters = false;
         return;
       }
 

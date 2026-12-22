@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {DatabaseService} from "../../../services/database.service";
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {TitleService} from "../../../services/title.service";
@@ -65,6 +66,8 @@ export class SynchronizeLemmyComponent implements OnInit {
 
   public lemmyToFediseerSyncNewListCallback: NewToStringCallback<string>  = instance => instance;
 
+  private readonly destroyRef = inject(DestroyRef);
+
   public saveSettingsCallback: SaveSettingsCallback<LemmySynchronizationSettings> = (database, settings) => {
     database.lemmySynchronizationSettings = settings;
   }
@@ -116,6 +119,7 @@ export class SynchronizeLemmyComponent implements OnInit {
 
     this.form.valueChanges.pipe(
       debounceTime(500),
+      takeUntilDestroyed(this.destroyRef),
     ).subscribe(values => {
       this.database.lemmyPassword = values.password ?? '';
       const settings = this.database.lemmySynchronizationSettings;
@@ -141,7 +145,7 @@ export class SynchronizeLemmyComponent implements OnInit {
         this.form.controls.totp.value,
       ));
     } catch (e) {
-      const error = (e as HttpErrorResponse).error.error;
+      const error = this.errorMessage(e);
       switch (error) {
         case 'missing_totp_token':
           this.messageService.createError(`You're missing the TOTP token.`);
@@ -160,6 +164,18 @@ export class SynchronizeLemmyComponent implements OnInit {
     }
   }
 
+  /** The instance's error body can be {error: ...}, a string, or a ProgressEvent on a dead link. */
+  private errorMessage(error: unknown): string {
+    const body = (error as HttpErrorResponse).error;
+    if (body !== null && typeof body === 'object' && 'error' in body) {
+      return String((body as {error: unknown}).error);
+    }
+    if (typeof body === 'string' && body.length > 0) {
+      return body;
+    }
+    return (error as Error).message ?? 'unknown error';
+  }
+
   private async isAdmin(instance: string, jwt: string): Promise<boolean | null> {
     try {
       if (!await toPromise(this.lemmyApi.isCurrentUserAdmin(instance, jwt))) {
@@ -169,7 +185,7 @@ export class SynchronizeLemmyComponent implements OnInit {
 
       return true;
     } catch (e) {
-      const error = (e as HttpErrorResponse).error.error;
+      const error = this.errorMessage(e);
       this.messageService.createError(`There was an error: ${error}`);
       return null;
     }
@@ -194,7 +210,7 @@ export class SynchronizeLemmyComponent implements OnInit {
         ? await toPromise(this.lemmyApi.getBlockedInstancesV4(instance))
         : await toPromise(this.lemmyApi.getBlockedInstancesV3(instance));
     } catch (e) {
-      const error = (e as HttpErrorResponse).error.error;
+      const error = this.errorMessage(e);
       this.messageService.createError(`There was an error: ${error}`);
       return null;
     }
@@ -259,7 +275,7 @@ export class SynchronizeLemmyComponent implements OnInit {
         await toPromise(this.lemmyApi.updateBlocklistV3(myInstance, jwt, newInstances));
         this.messageService.createSuccess('The list was successfully synchronized');
       } catch (e) {
-        const error = (e as HttpErrorResponse).error.error;
+        const error = this.errorMessage(e);
         this.messageService.createError(`There was an error: ${error}`);
       }
       return;
@@ -303,44 +319,45 @@ export class SynchronizeLemmyComponent implements OnInit {
 
   public async synchronizeFromLemmy(): Promise<void> {
     this.loading = true;
+    try {
+      const myInstance = this.authManager.currentInstanceSnapshot.name;
 
-    const myInstance = this.authManager.currentInstanceSnapshot.name;
-
-    const jwt = await this.getJwt();
-    if (jwt === null) {
-      return;
-    }
-    if (!await this.isAdmin(myInstance, jwt)) {
-      return;
-    }
-
-    const instances = this.sourceBlockedInstances.filter(
-      instance => !this.myCensuredInstances.includes(instance),
-    );
-
-    const responses = await mapWithConcurrency(
-      instances,
-      5,
-      instance => toPromise(this.fediseerApi.censureInstance(instance, null)),
-    );
-    if (this.apiResponseHelper.handleErrors(responses)) {
-      this.loading = false;
-      return;
-    }
-
-    this.cachedFediseerApi.getAllCensuresByInstances(
-      [this.authManager.currentInstanceSnapshot.name],
-      {clear: true},
-    ).subscribe(response => {
-      if (!response.success) {
-        this.messageService.createWarning(`Couldn't fetch new list of your censured instances, please reload the page to get fresh data.`);
+      const jwt = await this.getJwt();
+      if (jwt === null) {
+        return;
+      }
+      if (!await this.isAdmin(myInstance, jwt)) {
         return;
       }
 
-      this.myCensuredInstances = response.successResponse!.instances.map(instance => instance.domain);
-    });
+      const instances = this.sourceBlockedInstances.filter(
+        instance => !this.myCensuredInstances.includes(instance),
+      );
 
-    this.messageService.createSuccess('Your Lemmy blocklist was successfully synchronized to Fediseer. Please add reasons to the newly imported censures to help your fellow admins.');
-    this.loading = false;
+      const responses = await mapWithConcurrency(
+        instances,
+        5,
+        instance => toPromise(this.fediseerApi.censureInstance(instance, null)),
+      );
+      if (this.apiResponseHelper.handleErrors(responses)) {
+        return;
+      }
+
+      this.cachedFediseerApi.getAllCensuresByInstances(
+        [this.authManager.currentInstanceSnapshot.name],
+        {clear: true},
+      ).subscribe(response => {
+        if (!response.success) {
+          this.messageService.createWarning(`Couldn't fetch new list of your censured instances, please reload the page to get fresh data.`);
+          return;
+        }
+
+        this.myCensuredInstances = response.successResponse!.instances.map(instance => instance.domain);
+      });
+
+      this.messageService.createSuccess('Your Lemmy blocklist was successfully synchronized to Fediseer. Please add reasons to the newly imported censures to help your fellow admins.');
+    } finally {
+      this.loading = false;
+    }
   }
 }
